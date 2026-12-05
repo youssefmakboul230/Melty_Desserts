@@ -7,6 +7,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://melty-desserts.youssefmakboul53.workers.dev",
     "NEXT_PUBLIC_SUPABASE_URL": "https://wysgmkxtvuexudgfnqfe.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_X0bye6noWSTzK6kuPVcgog_do-E2Spa"
   }
