@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { nextStatuses, type OrderStatus } from "@/lib/order-status";
 import { formatMoney } from "@/lib/store/money";
 import { getOrderDetail, proofUrl } from "@/server/admin-data";
-import { addNoteAction, cancelOrderAction, changeStatusAction, markCodCollectedAction, markRefundedAction, recordWhatsappProofAction, verifyPaymentAction } from "@/server/admin-actions";
+import { addNoteAction, adjustOrderAction, cancelOrderAction, changeStatusAction, markCodCollectedAction, markRefundedAction, recordWhatsappProofAction, verifyPaymentAction } from "@/server/admin-actions";
 import { requireStaffPage } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +34,9 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const steps = nextStatuses(status).filter((s) => s !== "CANCELLED" && s !== "AWAITING_PAYMENT" && s !== "AWAITING_PAYMENT_VERIFICATION" && !(s === "CONFIRMED"));
   const proofs = await Promise.all(d.proofs.map(async (p) => ({ p, url: can("payments.view") ? await proofUrl(p.storage_path as string | null) : null })));
   const hidden = (<><input type="hidden" name="id" value={o.id} /><input type="hidden" name="locale" value={locale} /></>);
-  const okText = sp.ok && ["status", "note", "cancelled", "verified", "rejected", "requested", "proof", "refunded", "collected"].includes(sp.ok) ? (sp.ok === "refunded" ? t("refundDone") : sp.ok === "collected" ? t("collectedDone") : t(`messages.${sp.ok}`)) : null;
-  const errText = sp.err && ["forbidden", "invalid", "failed", "reason", "state", "file", "duplicate"].includes(sp.err) ? t(`errors.${sp.err}`) : null;
+  const okText = sp.ok && ["status", "note", "adjusted", "cancelled", "verified", "rejected", "requested", "proof", "refunded", "collected"].includes(sp.ok) ? (sp.ok === "refunded" ? t("refundDone") : sp.ok === "collected" ? t("collectedDone") : t(`messages.${sp.ok}`)) : null;
+  const errText = sp.err && ["forbidden", "invalid", "failed", "reason", "state", "file", "duplicate", "locked", "amount", "nochange"].includes(sp.err) ? t(`errors.${sp.err}`) : null;
+  const canAdjust = can("orders.adjust_price") && status !== "CANCELLED" && status !== "DELIVERED" && !(o.payment_method === "INSTAPAY" && status !== "AWAITING_PAYMENT");
   const canCancel = can("orders.cancel") && status !== "CANCELLED" && status !== "DELIVERED";
   const reasonOf = (r: { label_en: string; label_ar: string }) => (ar ? r.label_ar : r.label_en);
   const cancelledReason = o.cancellation_reason || (d.reasons.find((r) => r.code === o.cancellation_reason_code) ? reasonOf(d.reasons.find((r) => r.code === o.cancellation_reason_code)!) : o.cancellation_reason_code);
@@ -157,6 +158,25 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <h2 className="text-xl font-bold">{t("history")}</h2>
             <ol className="space-y-2 text-sm">{d.history.map((h, n) => <li key={n}><span className="font-semibold">{ts(h.to_status)}</span> <span className="text-plum-500">· {date(h.created_at)} · {t("by", { who: who(h.changed_by) })}</span>{h.reason ? <span className="block text-plum-500">{h.reason}</span> : null}</li>)}</ol>
           </section>
+
+          {(canAdjust || d.adjustments.length > 0) && (
+            <section className={card}>
+              <h2 className="text-xl font-bold">{t("adjust.title")}</h2>
+              {canAdjust ? (
+                <form action={adjustOrderAction} className="space-y-3">
+                  {hidden}<p className="text-xs text-plum-500">{t("adjust.hint")}</p>
+                  <label className="block text-sm font-semibold">{t("adjust.fee")}<input name="fee" type="number" step="0.01" min="0" defaultValue={Number(o.delivery_fee)} className={`${field} mt-1 font-normal`} /></label>
+                  <label className="block text-sm font-semibold">{t("adjust.extra")}<input name="extra" type="number" step="0.01" min="0" defaultValue="0" className={`${field} mt-1 font-normal`} /></label>
+                  <label className="block text-sm font-semibold">{t("adjust.reason")}<input name="reason" required maxLength={300} className={`${field} mt-1 font-normal`} /></label>
+                  <div className="flex flex-wrap gap-2"><button className={btn}>{t("adjust.apply")}</button><button name="free" value="1" formNoValidate className="rounded-full border border-plum px-5 py-2 text-sm font-semibold">{t("adjust.free")}</button></div>
+                </form>
+              ) : <p className="text-sm text-plum-500">{t("adjust.locked")}</p>}
+              {d.adjustments.length > 0 && (
+                <div className="space-y-2 border-t border-plum/10 pt-3 text-sm"><h3 className="font-semibold">{t("adjust.log")}</h3>
+                  <ul className="space-y-2">{d.adjustments.map((a) => <li key={a.id} className="rounded-xl bg-blush/30 p-3"><p>{t("adjust.logLine", { oldFee: formatMoney(Number(a.old_delivery_fee), locale), newFee: formatMoney(Number(a.new_delivery_fee), locale), oldDisc: formatMoney(Number(a.old_discount), locale), newDisc: formatMoney(Number(a.new_discount), locale), oldTotal: formatMoney(Number(a.old_total), locale), newTotal: formatMoney(Number(a.new_total), locale) })}</p><p className="mt-1 text-xs text-plum-500">{a.reason} · {who(a.created_by)} · {date(a.created_at)}</p></li>)}</ul></div>
+              )}
+            </section>
+          )}
 
           {canCancel && (
             <details className="rounded-2xl border border-red-200 bg-white p-5">

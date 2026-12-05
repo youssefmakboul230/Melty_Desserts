@@ -49,7 +49,7 @@ type Rec = Record<string, any>;
 export type OrderDetail = {
   order: Rec; items: Rec[]; history: { to_status: string; from_status: string | null; created_at: string; changed_by: string | null; reason: string | null }[];
   notes: { id: string; note: string; created_at: string; created_by: string | null }[]; proofs: Rec[]; payments: Rec[];
-  reasons: { code: string; label_en: string; label_ar: string }[]; people: Record<string, string>;
+  adjustments: Rec[]; reasons: { code: string; label_en: string; label_ar: string }[]; people: Record<string, string>;
 };
 
 export async function getOrderDetail(id: string): Promise<OrderDetail | null> {
@@ -57,24 +57,26 @@ export async function getOrderDetail(id: string): Promise<OrderDetail | null> {
   const db = await staffDb();
   const { data: order } = await db.from("orders").select("*").eq("id", id).maybeSingle();
   if (!order) return null;
-  const [items, history, notes, proofs, payments, reasons] = await Promise.all([
+  const [items, history, notes, proofs, payments, reasons, adjustments] = await Promise.all([
     db.from("order_items").select("*").eq("order_id", id),
     db.from("order_status_history").select("*").eq("order_id", id).order("created_at"),
     db.from("order_notes").select("*").eq("order_id", id).order("created_at", { ascending: false }),
     db.from("payment_proofs").select("*").eq("order_id", id).order("submitted_at", { ascending: false }),
     db.from("payments").select("*").eq("order_id", id).order("created_at"),
     db.from("cancellation_reasons").select("code, label_en, label_ar").eq("is_active", true).order("display_order"),
+    db.from("order_adjustments").select("*").eq("order_id", id).order("created_at"),
   ]);
   const ids = new Set<string>();
   for (const h of history.data ?? []) if (h.changed_by) ids.add(h.changed_by);
   for (const n of notes.data ?? []) if (n.created_by) ids.add(n.created_by);
+  for (const a of adjustments.data ?? []) if (a.created_by) ids.add(a.created_by);
   if (order.cancelled_by) ids.add(order.cancelled_by);
   const people: Record<string, string> = {};
   if (ids.size) {
     const { data: ps } = await db.from("profiles").select("id, full_name").in("id", [...ids]);
     for (const p of ps ?? []) people[p.id] = p.full_name || p.id.slice(0, 8);
   }
-  return { order, items: items.data ?? [], history: history.data ?? [], notes: notes.data ?? [], proofs: proofs.data ?? [], payments: payments.data ?? [], reasons: reasons.data ?? [], people };
+  return { order, items: items.data ?? [], history: history.data ?? [], notes: notes.data ?? [], proofs: proofs.data ?? [], payments: payments.data ?? [], adjustments: adjustments.data ?? [], reasons: reasons.data ?? [], people };
 }
 
 /** Short-lived (5 min) signed link, created with the reviewer's own session: storage RLS requires payments.view. */

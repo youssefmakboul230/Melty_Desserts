@@ -3,7 +3,7 @@
  * A test (tests/db/structure.test.ts) fails if this list drifts from the `permissions` table seeded by the migrations.
  */
 export const PERMISSIONS = [
-  "orders.view", "orders.create", "orders.update_status", "orders.cancel", "orders.export",
+  "orders.view", "orders.create", "orders.update_status", "orders.cancel", "orders.export", "orders.adjust_price",
   "payments.view", "payments.verify", "payments.refund_record",
   "catalog.view", "catalog.manage",
   "inventory.view", "inventory.manage",

@@ -54,7 +54,7 @@ describe("schema-wide security invariants (guard against future migrations weake
     const direct = await rows<{ table_name: string }>(
       `select table_name from information_schema.role_table_grants
        where grantee='authenticated' and table_schema='public' and privilege_type in ('INSERT','UPDATE')
-         and table_name in ('inventory','inventory_movements','audit_logs','loyalty_accounts','loyalty_transactions','order_items','order_status_history','storage_deletion_logs','cleanup_runs','order_access_tokens','whatsapp_webhook_events')`,
+         and table_name in ('inventory','inventory_movements','audit_logs','loyalty_accounts','loyalty_transactions','order_items','order_status_history','storage_deletion_logs','cleanup_runs','order_access_tokens','whatsapp_webhook_events','order_adjustments')`,
     );
     expect(direct).toEqual([]);
   });
@@ -66,7 +66,7 @@ describe("schema-wide security invariants (guard against future migrations weake
          where n.nspname='public' and p.prokind='f' and has_function_privilege('${who}', p.oid, 'execute') order by 1`,
       )).map((r) => r.proname);
     expect(await exec("anon")).toEqual(["has_permission", "variant_stock_status"]);
-    expect(await exec("authenticated")).toEqual(["adjust_stock", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "my_permissions", "variant_stock_status", "verify_payment"]);
+    expect(await exec("authenticated")).toEqual(["adjust_order", "adjust_stock", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "my_permissions", "variant_stock_status", "verify_payment"]);
   });
 
   it("the seeded permission keys match the TypeScript permission list", async () => {

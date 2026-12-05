@@ -171,7 +171,8 @@
         "verified": "Payment confirmed. The order is now confirmed.",
         "rejected": "Payment rejected. The customer can upload again.",
         "requested": "New screenshot requested.",
-        "proof": "Proof recorded. The order is waiting for verification."
+        "proof": "Proof recorded. The order is waiting for verification.",
+        "adjusted": "Price updated."
       },
       "errors": {
         "forbidden": "You don't have permission for this.",
@@ -180,7 +181,22 @@
         "reason": "A reason is required.",
         "state": "The order was already changed by someone else. Reload and try again.",
         "file": "The file must be a JPEG, PNG or WebP image up to 10 MB.",
-        "duplicate": "This screenshot was already uploaded for this order."
+        "duplicate": "This screenshot was already uploaded for this order.",
+        "locked": "The price of this order can't be changed anymore.",
+        "amount": "Invalid amount (it can't make the total negative).",
+        "nochange": "Nothing to change."
+      },
+      "adjust": {
+        "title": "Change price for this order",
+        "hint": "Only affects this order. The change is logged with your name and reason.",
+        "fee": "Delivery fee (EGP)",
+        "extra": "Extra discount (EGP)",
+        "reason": "Reason (required)",
+        "apply": "Apply change",
+        "free": "Make delivery free",
+        "locked": "The price can no longer be changed for this order.",
+        "log": "Price changes",
+        "logLine": "Delivery {oldFee} → {newFee}, discount {oldDisc} → {newDisc}, total {oldTotal} → {newTotal}"
       }
     },
     "payments": {

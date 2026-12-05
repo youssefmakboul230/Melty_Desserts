@@ -27,7 +27,7 @@ async function guarded<T>(perm: Permission, loc: string, path: string, body: (us
   }
   return body(user);
 }
-const dbError = (e: { message?: string; code?: string } | null) => (!e ? null : e.code === "42501" || /permission|not allowed|row-level/i.test(e.message ?? "") ? "forbidden" : /REASON_REQUIRED/.test(e.message ?? "") ? "reason" : /NOT_AWAITING|invalid status|ORDER_NOT_FOUND/.test(e.message ?? "") ? "state" : "failed");
+const dbError = (e: { message?: string; code?: string } | null) => (!e ? null : e.code === "42501" || /permission|not allowed|row-level/i.test(e.message ?? "") ? "forbidden" : /REASON_REQUIRED/.test(e.message ?? "") ? "reason" : /NOT_AWAITING|invalid status|ORDER_NOT_FOUND/.test(e.message ?? "") ? "state" : /ORDER_LOCKED/.test(e.message ?? "") ? "locked" : /INVALID_AMOUNT/.test(e.message ?? "") ? "amount" : /NO_CHANGE/.test(e.message ?? "") ? "nochange" : "failed");
 
 // ------------------------------------------------------------------ orders
 export async function changeStatusAction(f: FormData) {
@@ -126,6 +126,24 @@ export async function recordWhatsappProofAction(f: FormData) {
     }
   });
   done(path, loc, "ok", "proof");
+}
+
+/** Waive/change the delivery fee or add a discount on ONE order. The database logs who/why and enforces the rules. */
+export async function adjustOrderAction(f: FormData) {
+  const loc = locale.catch("en").parse(f.get("locale")); const id = uuid.safeParse(str(f, "id"));
+  const reason = text(300).min(1).safeParse(str(f, "reason"));
+  const free = f.get("free") === "1";
+  const fee = free ? z.number().parse(0) : optNum(100000).safeParse(str(f, "fee"));
+  const extra = optNum(100000).safeParse(str(f, "extra"));
+  if (!id.success || !extra.success || (!free && !(fee as { success: boolean }).success)) done(id.success ? `orders/${id.data}` : "orders", loc, "err", "invalid");
+  const path = `orders/${id.data}`;
+  if (!reason.success) done(path, loc, "err", "reason");
+  const newFee = free ? 0 : (fee as { data: number | null }).data;
+  await guarded("orders.adjust_price", loc, path, async () => {
+    const { error } = await (await staffDb()).rpc("adjust_order", { p_order: id.data, p_delivery_fee: newFee, p_extra_discount: extra.data, p_reason: reason.data });
+    const k = dbError(error); if (k) done(path, loc, "err", k);
+  });
+  done(path, loc, "ok", "adjusted");
 }
 
 export async function markCodCollectedAction(f: FormData) {
