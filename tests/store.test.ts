@@ -119,3 +119,33 @@ describe("search and listing", () => {
     expect(paginate([], 1, 12)).toMatchObject({ pages: 1, total: 0 });
   });
 });
+
+import { intervalMs, pickSlides } from "../src/lib/store/hero-slides";
+
+describe("hero slider selection", () => {
+  const mk = (id: string, o: Partial<{ isFeatured: boolean; isBestSeller: boolean; displayOrder: number; createdAt: string }> = {}) =>
+    ({ id, isFeatured: false, isBestSeller: false, displayOrder: 0, createdAt: "2026-01-01", ...o });
+  it("uses featured products in display order by default", () => {
+    const all = [mk("a"), mk("b", { isFeatured: true, displayOrder: 2 }), mk("c", { isFeatured: true, displayOrder: 1 })];
+    expect(pickSlides(all).map((p) => p.id)).toEqual(["c", "b"]);
+  });
+  it("falls back to best sellers, then newest", () => {
+    expect(pickSlides([mk("a"), mk("b", { isBestSeller: true })]).map((p) => p.id)).toEqual(["b"]);
+    expect(pickSlides([mk("old", { createdAt: "2026-01-01" }), mk("new", { createdAt: "2026-06-01" })]).map((p) => p.id)).toEqual(["new", "old"]);
+  });
+  it("manual mode keeps the admin's order and skips unknown or hidden ids", () => {
+    const all = [mk("a"), mk("b"), mk("c")];
+    expect(pickSlides(all, { mode: "manual", product_ids: ["c", "ghost", "a"] }).map((p) => p.id)).toEqual(["c", "a"]);
+    expect(pickSlides(all, { mode: "manual", product_ids: ["ghost"] }).length).toBe(3);   // nothing valid -> automatic
+  });
+  it("caps the slider at 8 products", () => {
+    expect(pickSlides(Array.from({ length: 20 }, (_, i) => mk(String(i), { isFeatured: true, displayOrder: i }))).length).toBe(8);
+  });
+  it("clamps the interval to 3-10 seconds and defaults to 4", () => {
+    expect(intervalMs()).toBe(4000);
+    expect(intervalMs({ interval_seconds: 1 })).toBe(3000);
+    expect(intervalMs({ interval_seconds: 99 })).toBe(10000);
+    expect(intervalMs({ interval_seconds: 5 })).toBe(5000);
+    expect(intervalMs({ interval_seconds: Number.NaN })).toBe(4000);
+  });
+});

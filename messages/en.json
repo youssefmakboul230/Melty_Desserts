@@ -1,7 +1,7 @@
 {
   "Brand": {
     "name": "Melty Desserts",
-    "tagline": "Premium chocolate, made to melt."
+    "tagline": "Fine desserts, handcrafted."
   },
   "Language": {
     "switch": "العربية",
@@ -51,7 +51,10 @@
       "cartCount": "Cart, {count, plural, =0 {empty} one {1 item} other {# items}}",
       "menu": "Menu",
       "close": "Close",
-      "search": "Search"
+      "search": "Search",
+      "offers": "Offers",
+      "bestSellers": "Best sellers",
+      "newArrivals": "New arrivals"
     },
     "closed": "The store is currently closed.",
     "common": {
@@ -89,12 +92,13 @@
       "follow": "Follow us",
       "orderWhatsapp": "Order or ask us on WhatsApp",
       "emptyTitle": "Our shelves are being stocked",
-      "emptyBody": "Products will appear here soon. Please check back shortly."
+      "emptyBody": "Products will appear here soon. Please check back shortly.",
+      "kinds": "Chocolates|Cookie pops|Candy|Dried fruits|Gift boxes"
     },
     "shop": {
       "title": "Shop",
       "searchLabel": "Search products",
-      "searchPlaceholder": "Search chocolates, boxes, nuts…",
+      "searchPlaceholder": "Search desserts, gift boxes…",
       "category": "Category",
       "allCategories": "All categories",
       "sortBy": "Sort by",
@@ -182,6 +186,20 @@
     "notFound": {
       "title": "Page not found",
       "body": "The page you are looking for does not exist or has moved."
+    },
+    "pages": {
+      "offersTitle": "Special offers",
+      "offersLead": "Limited-time prices on selected favourites.",
+      "bestTitle": "Best sellers",
+      "bestLead": "The pieces our customers come back for.",
+      "newTitle": "New arrivals",
+      "newLead": "Freshly added to the collection."
+    },
+    "slider": {
+      "label": "Featured products",
+      "prev": "Previous product",
+      "next": "Next product",
+      "goTo": "Show product {n}"
     }
   }
 }

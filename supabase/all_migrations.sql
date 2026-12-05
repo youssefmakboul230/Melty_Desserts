@@ -1232,3 +1232,45 @@ insert into public.website_content (key, content, is_active, display_order) valu
     "ar": {"about": "شوكولاتة وحلويات فاخرة تذوب في فمك."}
   }', true, 70)
 on conflict (key) do nothing;
+
+-- ===== 20261205120000_content_refresh.sql =====
+-- Brand copy refresh: Melty Desserts is a general dessert brand (chocolate, cookies, cookie pops, candy, dried fruits, gift boxes), not chocolate only.
+-- The homepage now shows only the hero and offers; the old "brand intro" and "why choose us" blocks are retired (kept in the table, inactive).
+update public.website_content set content = '{
+    "en": {"eyebrow": "Melty Desserts", "title": "The Art of Fine Desserts", "subtitle": "Chocolates, cookies, candies and dried fruits, handcrafted and presented to make every moment feel special.", "cta": "Explore the collection"},
+    "ar": {"eyebrow": "ميلتي ديزرتس", "title": "فنّ الحلويات الراقية", "subtitle": "شوكولاتة وكوكيز وكاندي وفواكه مجففة، تُصنع بإتقان وتُقدَّم بأناقة لتمنح كل لحظة طابعاً مميزاً.", "cta": "اكتشف المجموعة"}
+  }' where key = 'home.hero';
+update public.website_content set is_active = false where key in ('home.brand_intro', 'home.why_choose_us');
+update public.website_content set content = '{
+    "en": {"title": "About Melty Desserts", "body": "Melty Desserts is a premium dessert house. We create chocolates, cookies, cookie pops, candies, dried fruits and gift boxes, handcrafted and presented with care so every order feels special."},
+    "ar": {"title": "عن ميلتي ديزرتس", "body": "ميلتي ديزرتس دار حلويات فاخرة. نصنع الشوكولاتة والكوكيز والكوكيز بوبس والكاندي والفواكه المجففة وبوكسات الهدايا، بصنعة متقنة وتقديم أنيق ليبدو كل طلب مميزاً."}
+  }' where key = 'site.about';
+update public.website_content set content = '{
+    "en": {"about": "Fine desserts, handcrafted."},
+    "ar": {"about": "حلويات راقية بصنعة متقنة."}
+  }' where key = 'site.footer';
+
+-- ===== 20261205130000_content_refresh_2.sql =====
+-- Copy refinement: new hero headline/subtitle, cookie pops only (no plain cookies), no hero eyebrow.
+update public.website_content set content = '{
+    "en": {"eyebrow": "", "title": "Where Every Bite Melts into Elegance", "subtitle": "Chocolates, cookie pops, candy and dried fruits, crafted with care and wrapped in style for every occasion.", "cta": "Explore the collection"},
+    "ar": {"eyebrow": "", "title": "حيث تذوب الأناقة في كل قضمة", "subtitle": "شوكولاتة وكوكيز بوبس وكاندي وفواكه مجففة، مصنوعة بعناية ومغلّفة بأناقة تناسب كل مناسبة.", "cta": "اكتشف المجموعة"}
+  }' where key = 'home.hero';
+update public.website_content set content = '{
+    "en": {"title": "About Melty Desserts", "body": "Melty Desserts is a premium dessert house. We create chocolates, cookie pops, candy, dried fruits and gift boxes, crafted with care and presented beautifully so every order feels special."},
+    "ar": {"title": "عن ميلتي ديزرتس", "body": "ميلتي ديزرتس دار حلويات فاخرة. نصنع الشوكولاتة والكوكيز بوبس والكاندي والفواكه المجففة وبوكسات الهدايا، بعناية وتقديم أنيق ليبدو كل طلب مميزاً."}
+  }' where key = 'site.about';
+
+-- ===== 20261205140000_hero_slider_setting.sql =====
+-- Homepage hero product slider settings (edited from the admin dashboard in a later milestone).
+-- mode: 'featured' = products flagged "featured" (falls back to best sellers, then newest); 'manual' = the exact product_ids, in order.
+-- interval_seconds: time each product stays on screen (clamped to 3-10 by the site).
+insert into public.website_content (key, content, is_active, display_order) values
+ ('home.hero_slider', '{"mode": "featured", "product_ids": [], "interval_seconds": 4}', true, 15)
+on conflict (key) do nothing;
+
+-- ===== 20261205150000_hero_headline_fix.sql =====
+-- Arabic hero headline: "قطعة" (piece) instead of "قضمة" (bite).
+update public.website_content
+set content = jsonb_set(content, '{ar,title}', '"حيث تذوب الأناقة في كل قطعة"')
+where key = 'home.hero';

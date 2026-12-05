@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const desc = p.description?.slice(0, 160);
   return {
     title: p.name, description: desc, alternates: pageAlternates(locale, `/product/${slug}`),
-    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US", images: p.images[0] ? [{ url: p.images[0].url }] : undefined },
-    twitter: { card: p.images[0] ? "summary_large_image" : "summary", title: p.name, description: desc },
+    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og.png"), width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title: p.name, description: desc },
   };
 }
 
@@ -62,7 +62,7 @@ export default async function ProductPage({ params }: Props) {
           {" "}<span aria-hidden="true">/</span> <span aria-current="page">{p.name}</span>
         </nav>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <ProductGallery images={p.images} name={p.name} placeholderLabel={t("common.noImage")} logoSrc="/brand/logo.jpg" labelThumb={t("product.details")} />
+          <ProductGallery images={p.images} name={p.name} placeholderLabel={t("common.noImage")} labelThumb={t("product.details")} />
           <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="flex flex-wrap gap-2">
               {p.isBestSeller && <span className="rounded-full bg-plum px-3 py-1 text-xs font-semibold text-blush">{t("common.bestSeller")}</span>}

@@ -13,58 +13,51 @@ export const readParams = (sp: Record<string, string | string[] | undefined>): L
 });
 
 /** Shared by /shop and /category/[slug]. All filtering is done in the URL (GET form), so it works without JavaScript. */
-export async function ProductListing({ locale, basePath, params, fixedCategorySlug }: { locale: string; basePath: string; params: ListingParams; fixedCategorySlug?: string }) {
+export async function ProductListing({ locale, basePath, params, fixedCategorySlug, scope }: { locale: string; basePath: string; params: ListingParams; fixedCategorySlug?: string; scope?: "best" | "offers" | "new" }) {
   const t = await getTranslations({ locale, namespace: "Store" });
-  const [all, categories] = await Promise.all([getActiveProducts(locale), getCategories(locale)]);
+  const [everything, categories] = await Promise.all([getActiveProducts(locale), getCategories(locale)]);
+  const all = scope === "best" ? everything.filter((p) => p.isBestSeller) : everything;
 
   const slug = fixedCategorySlug ?? params.category;
   const category = slug ? categories.find((c) => c.slug === slug) : undefined;
-  const sort = parseSort(params.sort);
-  const onSale = params.sale === "1";
+  const sort = params.sort ? parseSort(params.sort) : scope === "new" ? "newest" : "featured";
+  const onSale = scope === "offers" || params.sale === "1";
   const rows = filterAndSort(all, { q: params.q, categoryId: category?.id, sort, onSale });
   const pg = paginate(rows, Number(params.page), PAGE_SIZE);
   const visible = await withStock(pg.items);
 
   const qs = (over: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
-    const merged: Record<string, string | undefined> = { q: params.q, category: fixedCategorySlug ? undefined : params.category, sort: sort === "featured" ? undefined : sort, sale: onSale ? "1" : undefined, ...over };
+    const merged: Record<string, string | undefined> = { q: params.q, category: fixedCategorySlug ? undefined : params.category, sort: sort === (scope === "new" ? "newest" : "featured") ? undefined : sort, sale: onSale && scope !== "offers" ? "1" : undefined, ...over };
     for (const [k, v] of Object.entries(merged)) if (v) sp.set(k, v);
     const s = sp.toString();
     return s ? `${basePath}?${s}` : basePath;
   };
-  const filtersActive = !!(params.q || (!fixedCategorySlug && category) || onSale || sort !== "featured");
-  const field = "h-11 rounded-full border-2 border-plum/25 bg-white px-4 text-sm outline-none focus:border-plum";
+  const filtersActive = !!(params.q || (!fixedCategorySlug && category) || (onSale && scope !== "offers") || sort !== (scope === "new" ? "newest" : "featured"));
+  const field = "h-11 rounded-full border border-plum/20 bg-cream px-4 text-sm outline-none focus:border-plum focus:ring-2 focus:ring-plum/20";
 
   return (
     <div className="space-y-8">
-      <form method="get" action={`/${locale}${basePath}`} role="search" aria-label={t("shop.searchLabel")} className="flex flex-wrap items-end gap-3 rounded-3xl bg-blush-50 p-4">
+      <form method="get" action={`/${locale}${basePath}`} role="search" aria-label={t("shop.searchLabel")} className="flex flex-wrap items-end gap-3 rounded-3xl bg-white p-4 shadow-sm shadow-plum/5 ring-1 ring-plum/5">
         <label className="min-w-56 flex-1 text-sm font-medium">
           <span className="mb-1 block">{t("shop.searchLabel")}</span>
           <input type="search" name="q" defaultValue={params.q ?? ""} maxLength={80} placeholder={t("shop.searchPlaceholder")} className={`${field} w-full`} />
         </label>
-        {!fixedCategorySlug && (
-          <label className="text-sm font-medium">
-            <span className="mb-1 block">{t("shop.category")}</span>
-            <select name="category" defaultValue={category?.slug ?? ""} className={field}>
-              <option value="">{t("shop.allCategories")}</option>
-              {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-            </select>
-          </label>
-        )}
+        {!fixedCategorySlug && category && <input type="hidden" name="category" value={category.slug} />}
         <label className="text-sm font-medium">
           <span className="mb-1 block">{t("shop.sortBy")}</span>
           <select name="sort" defaultValue={sort} className={field}>{SORT_KEYS.map((k) => <option key={k} value={k}>{t(`shop.sort.${k}`)}</option>)}</select>
         </label>
-        <label className="flex h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" name="sale" value="1" defaultChecked={onSale} className="h-5 w-5 accent-plum" />{t("shop.onSale")}</label>
+        {scope !== "offers" && <label className="flex h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" name="sale" value="1" defaultChecked={onSale} className="h-5 w-5 accent-plum" />{t("shop.onSale")}</label>}
         <button className="h-11 rounded-full bg-plum px-6 font-semibold text-blush transition hover:bg-plum-700">{t("shop.apply")}</button>
         {filtersActive && <Link href={basePath} className="h-11 content-center text-sm underline underline-offset-4">{t("shop.reset")}</Link>}
       </form>
 
       {!fixedCategorySlug && categories.length > 0 && (
         <nav aria-label={t("shop.category")} className="-mx-1 flex flex-wrap gap-2">
-          <Link href={qs({ category: undefined, page: undefined })} aria-current={!category ? "page" : undefined} className={`rounded-full border-2 px-4 py-1.5 text-sm font-medium transition ${!category ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"}`}>{t("shop.allCategories")}</Link>
+          <Link href={qs({ category: undefined, page: undefined })} aria-current={!category ? "page" : undefined} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${!category ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>{t("shop.allCategories")}</Link>
           {categories.map((c) => (
-            <Link key={c.id} href={qs({ category: c.slug, page: undefined })} aria-current={category?.id === c.id ? "page" : undefined} className={`rounded-full border-2 px-4 py-1.5 text-sm font-medium transition ${category?.id === c.id ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"}`}>{c.name}</Link>
+            <Link key={c.id} href={qs({ category: c.slug, page: undefined })} aria-current={category?.id === c.id ? "page" : undefined} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${category?.id === c.id ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>{c.name}</Link>
           ))}
         </nav>
       )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PageHeading } from "@/components/store/page-heading";
 import { ProductListing, readParams } from "@/components/store/product-listing";
 import { pageAlternates } from "@/lib/seo";
 
@@ -15,8 +16,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Store.shop" });
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
+    <div className="mx-auto max-w-7xl space-y-8 px-4 pb-10 sm:px-6 lg:px-8">
+      <PageHeading title={t("title")} />
       <ProductListing locale={locale} basePath="/shop" params={readParams(await searchParams)} />
     </div>
   );

@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "Melty Desserts", template: "%s | Melty Desserts" },
   description: "Premium chocolate and desserts.",
   applicationName: "Melty Desserts",
+  openGraph: { siteName: "Melty Desserts", type: "website", images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Melty Desserts" }] },
+  twitter: { card: "summary_large_image", images: ["/brand/og.png"] },
 };
 
 export function generateStaticParams() {

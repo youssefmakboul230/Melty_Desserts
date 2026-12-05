@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/store/logo";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageAlternates } from "@/lib/seo";
@@ -20,8 +21,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{c?.title ?? t("title")}</h1>
         {c?.body && <p className="whitespace-pre-line text-lg leading-relaxed text-plum-500">{c.body}</p>}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo.jpg" alt="Melty Desserts" width={1062} height={1280} className="mx-auto h-auto w-56 rounded-3xl md:w-full" loading="lazy" />
+      <div aria-hidden="true" className="mx-auto flex aspect-square w-56 items-center justify-center rounded-full bg-blush text-plum md:w-full"><LogoMark className="h-3/5 w-auto" /></div>
     </div>
   );
 }

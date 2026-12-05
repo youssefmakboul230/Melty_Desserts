@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.from("categories").select("slug, updated_at").eq("is_active", true).limit(500),
   ]);
   return [
-    entry("", undefined, 1), entry("/shop", undefined, 0.9), entry("/about", undefined, 0.5), entry("/contact", undefined, 0.5),
+    entry("", undefined, 1), entry("/shop", undefined, 0.9), entry("/offers", undefined, 0.7), entry("/best-sellers", undefined, 0.7), entry("/new", undefined, 0.7), entry("/about", undefined, 0.5), entry("/contact", undefined, 0.5),
     ...(categories.data ?? []).map((c) => entry(`/category/${c.slug}`, c.updated_at, 0.8)),
     ...(products.data ?? []).map((p) => entry(`/product/${p.slug}`, p.updated_at, 0.8)),
   ];

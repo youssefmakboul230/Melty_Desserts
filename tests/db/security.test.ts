@@ -508,9 +508,9 @@ describe("storefront availability function (public)", () => {
     await s.anon();
     await s.denied("select * from public.inventory");
   });
-  it("seeded website content: hero etc. public, testimonials/offers hidden until activated", async () => {
+  it("website content: only active blocks (hero, about, footer) are public; retired blocks and testimonials/offers stay hidden", async () => {
     await s.anon();
     const keys = (await s.q<{ key: string }>("select key from public.website_content order by key")).rows.map((r) => r.key);
-    expect(keys).toEqual(["home.brand_intro", "home.hero", "home.why_choose_us", "site.about", "site.footer"]);
+    expect(keys).toEqual(["home.hero", "home.hero_slider", "site.about", "site.footer"]);   // retired blocks are inactive, so anon cannot see them
   });
 });

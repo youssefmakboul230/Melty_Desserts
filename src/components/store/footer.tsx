@@ -2,8 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ContactSettings } from "@/server/content";
 import { whatsappDigits } from "@/server/content";
-import { DripEdge } from "./drip";
-import { Wordmark } from "./header";
+import { Logo } from "./logo";
 
 export async function Footer({ locale, contact, about }: { locale: string; contact: ContactSettings; about?: string }) {
   const t = await getTranslations({ locale, namespace: "Store" });
@@ -15,17 +14,19 @@ export async function Footer({ locale, contact, about }: { locale: string; conta
   ].filter(Boolean) as { label: string; href: string }[];
   const safeHref = (h: string) => (/^https?:\/\//i.test(h) ? h : null);
   return (
-    <footer className="on-plum mt-24 bg-plum text-blush">
-      <DripEdge className="-mt-px h-8 rotate-180 text-blush" />
+    <footer className="on-plum mt-24 rounded-t-[2.5rem] bg-plum text-blush">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
         <div className="space-y-4">
-          <Wordmark className="text-blush" />
+          <Logo className="text-blush" markClass="h-12" />
           <p className="max-w-xs text-sm text-blush/80">{about ?? t("footer.payments")}</p>
         </div>
         <nav aria-label={t("footer.explore")} className="space-y-3 text-sm">
           <h2 className="font-display text-base font-semibold">{t("footer.explore")}</h2>
           <ul className="space-y-2 text-blush/85">
             <li><Link href="/shop" className="hover:underline">{t("nav.shop")}</Link></li>
+            <li><Link href="/offers" className="hover:underline">{t("nav.offers")}</Link></li>
+            <li><Link href="/best-sellers" className="hover:underline">{t("nav.bestSellers")}</Link></li>
+            <li><Link href="/new" className="hover:underline">{t("nav.newArrivals")}</Link></li>
             <li><Link href="/about" className="hover:underline">{t("nav.about")}</Link></li>
             <li><Link href="/contact" className="hover:underline">{t("nav.contact")}</Link></li>
             <li><Link href="/cart" className="hover:underline">{t("nav.cart")}</Link></li>

@@ -3,21 +3,25 @@
 /* Melty Desserts brand: blush #F7D9E3 and plum #4B1D3F, with tints derived from the two. */
 @theme {
   --color-blush: #f7d9e3;
-  --color-blush-50: #fdf3f7;
-  --color-blush-100: #fae6ee;
+  --color-blush-50: #ffffff;
+  --color-blush-100: #fbeaf0;
   --color-blush-200: #f0bdd0;
+  --color-cream: #fff9f6;
+  --color-gold: #b98a52;
   --color-plum: #4b1d3f;
   --color-plum-700: #3a1730;
   --color-plum-500: #6b3a5c;
   --color-plum-300: #8a5a7d;
   --font-sans: var(--font-inter), var(--font-cairo), system-ui, sans-serif;
   --font-display: var(--font-playfair), var(--font-cairo), Georgia, serif;
-  --animate-drip: drip 4.5s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-melt: melt 5s ease-in-out infinite;
   --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-:root { --background: var(--color-blush); --foreground: var(--color-plum); }
+:root { --background: var(--color-cream); --foreground: var(--color-plum); }
 html { scroll-behavior: smooth; }
+.font-latin { font-family: var(--font-inter), system-ui, sans-serif; }
 html[dir="rtl"] { --font-sans: var(--font-cairo), var(--font-inter), system-ui, sans-serif; --font-display: var(--font-cairo), Georgia, serif; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--color-plum); color: var(--color-blush); }
@@ -25,12 +29,8 @@ body { background: var(--background); color: var(--foreground); font-family: var
 :focus-visible { outline: 3px solid var(--color-plum); outline-offset: 3px; border-radius: 6px; }
 .on-plum :focus-visible { outline-color: var(--color-blush); }
 
-@keyframes drip {
-  0%, 12% { transform: translateY(-6px) scale(0.6); opacity: 0; }
-  28% { transform: translateY(0) scale(1); opacity: 1; }
-  80% { transform: translateY(150px) scale(1); opacity: 1; }
-  100% { transform: translateY(190px) scale(0.85); opacity: 0; }
-}
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes melt { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 

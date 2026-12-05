@@ -1,16 +1,16 @@
 "use client";
+import { LogoMark } from "./logo";
 import { useState } from "react";
 
 type Img = { id: string; url: string; alt: string };
 
 /** Image gallery. Shows the originals as uploaded; keyboard- and screen-reader accessible. */
-export function ProductGallery({ images, name, placeholderLabel, logoSrc, labelThumb }: { images: Img[]; name: string; placeholderLabel: string; logoSrc: string; labelThumb: string }) {
+export function ProductGallery({ images, name, placeholderLabel, labelThumb }: { images: Img[]; name: string; placeholderLabel: string; labelThumb: string }) {
   const [active, setActive] = useState(0);
   if (images.length === 0) {
     return (
-      <div role="img" aria-label={placeholderLabel} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-blush-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoSrc} alt="" aria-hidden="true" className="h-3/4 w-3/4 object-contain opacity-30 mix-blend-multiply" />
+      <div role="img" aria-label={placeholderLabel} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-blush to-blush-100">
+        <LogoMark className="h-1/2 w-auto text-plum/25" />
         <span className="absolute inset-x-0 bottom-4 text-center text-sm font-medium text-plum-300">{placeholderLabel}</span>
       </div>
     );
