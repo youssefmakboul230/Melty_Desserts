@@ -1,0 +1,29 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cloudflare build (Linux, the supported OpenNext platform)
+        run: cp .env.example .env.local && npm run cf:build
+      - name: Worker size gate (Free plan limit is 3 MiB gzip)
+        run: |
+          npx wrangler deploy --dry-run --outdir /tmp/dry | tee /tmp/size.txt
+          KB=$(grep -oP 'gzip: \K[0-9]+' /tmp/size.txt)
+          echo "gzip KiB: $KB"; test "$KB" -lt 2800
+      - name: Dependency audit (high+ fails the build)
+        run: npm audit --audit-level=high --omit=dev
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

@@ -1,0 +1,44 @@
+{
+  "Brand": {
+    "name": "Melty Desserts",
+    "tagline": "Premium chocolate, made to melt."
+  },
+  "Home": {
+    "comingSoon": "Our store is being prepared. Something sweet is coming soon."
+  },
+  "Language": {
+    "switch": "العربية"
+  },
+  "Admin": {
+    "signInTitle": "Staff sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "forgotPassword": "Forgot password?",
+    "sendResetLink": "Send reset link",
+    "resetPassword": "Set a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "updatePassword": "Update password",
+    "passwordRules": "At least 10 characters with upper-case, lower-case and a number.",
+    "dashboard": "Admin dashboard",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {email}",
+    "yourPermissions": "Your permissions",
+    "placeholder": "The ERP modules arrive in the next milestones.",
+    "errors": {
+      "invalid": "Email or password is incorrect.",
+      "forbidden": "This account does not have admin access.",
+      "link": "This link is invalid or has expired. Request a new one.",
+      "weak": "Password does not meet the requirements.",
+      "mismatch": "Passwords do not match.",
+      "session": "Your reset session expired. Request a new link.",
+      "failed": "Could not update the password. Try again."
+    },
+    "messages": {
+      "sent": "If that email belongs to an account, a reset link has been sent.",
+      "reset": "Password updated. Please sign in."
+    }
+  }
+}
