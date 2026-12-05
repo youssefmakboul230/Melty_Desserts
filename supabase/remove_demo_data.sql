@@ -9,3 +9,7 @@ begin
   delete from public.categories where slug like 'demo-%';
 end $$;
 select (select count(*) from public.products) as products_left, (select count(*) from public.categories) as categories_left;
+
+-- Checkout demo data (seed.checkout.dev.sql): demo zones and the DEMO10 code. Past orders keep their own zone snapshot.
+delete from public.delivery_zones where name_en like '%(Demo)';
+delete from public.discount_codes where code = 'DEMO10' and uses = 0;

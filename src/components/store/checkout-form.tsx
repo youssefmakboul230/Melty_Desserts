@@ -1,0 +1,165 @@
+"use client";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/store/money";
+import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
+import { useCart } from "./cart-provider";
+
+export type CheckoutZone = { id: string; name: string; fee: number; freeFrom: number | null; minMinutes: number | null; maxMinutes: number | null };
+type Method = "COD" | "INSTAPAY";
+
+const field = "w-full rounded-2xl border border-plum/20 bg-white px-4 py-3 text-base outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 aria-[invalid=true]:border-red-600";
+
+export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
+  const t = useTranslations("Store.checkout");
+  const locale = useLocale() as "en" | "ar";
+  const router = useRouter();
+  const { items, ready, clear } = useCart();
+  const [zoneId, setZoneId] = useState("");
+  const [method, setMethod] = useState<Method>("COD");
+  const [codeInput, setCodeInput] = useState("");
+  const [code, setCode] = useState("");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<{ kind: string; fields?: string[]; issues?: QuoteIssue[] } | null>(null);
+  const [key] = useState(() => crypto.randomUUID());
+  const reqId = useRef(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const sig = JSON.stringify({ items, zoneId, code, locale });
+  useEffect(() => {
+    if (!ready || items.length === 0) return;
+    const id = ++reqId.current;
+    const timer = setTimeout(async () => {
+      const r = await quoteAction({ items, zoneId: zoneId || null, code, locale });
+      if (id === reqId.current && r.ok) setQuote(r.quote);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [sig, ready, items, zoneId, code, locale]);
+
+  if (!ready) return <p className="py-20 text-center text-plum-300">…</p>;
+  if (items.length === 0) {
+    return (
+      <div className="space-y-4 py-20 text-center">
+        <p className="text-lg">{t("empty")}</p>
+        <Link href="/shop" className="inline-block rounded-full bg-plum px-8 py-3 font-semibold text-blush">{t("shopNow")}</Link>
+      </div>
+    );
+  }
+  if (zones.length === 0) return <p className="rounded-3xl bg-white p-6 text-center">{t("noZones")}</p>;
+
+  const fresh = quote;      // the last numbers stay visible while a new price loads
+  const zone = zones.find((z) => z.id === zoneId);
+  const codeIssue = fresh?.issues.find((i) => i.code === "CODE_INVALID" || i.code === "CODE_MIN_SUBTOTAL");
+  const itemIssues = fresh?.issues.filter((i) => i.variant_id) ?? [];
+  const nameOf = (id?: string) => fresh?.lines.find((l) => l.variantId === id)?.name ?? "";
+  const bad = (f: string) => !!error?.fields?.includes(f);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const fd = new FormData(e.currentTarget);
+    if (!zoneId) { setError({ kind: "invalid", fields: ["zoneId"] }); return; }
+    setBusy(true); setError(null);
+    const res = await placeOrderAction({
+      name: fd.get("name"), phone: fd.get("phone"), whatsapp: fd.get("whatsapp") || undefined, zoneId, addressLine: fd.get("addressLine"),
+      addressDetails: fd.get("addressDetails") || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
+      items, locale, idempotencyKey: key, website: fd.get("website") ?? "",
+    });
+    if (res.ok) {
+      clear();
+      router.push(`/order/${res.orderNumber}?t=${res.token}`);
+      return;
+    }
+    setBusy(false);
+    setError({ kind: res.error, fields: res.fields, issues: res.issues });
+    if (res.error === "invalid") formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }
+
+  return (
+    <form ref={formRef} onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="space-y-8">
+        <fieldset className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <legend className="font-display text-xl font-bold">{t("contact")}</legend>
+          <label className="block space-y-1.5 text-sm font-medium">{t("name")}
+            <input name="name" required minLength={2} maxLength={160} autoComplete="name" aria-invalid={bad("name")} className={field} />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5 text-sm font-medium">{t("phone")}
+              <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" aria-invalid={bad("phone")} aria-describedby="phone-hint" className={`${field} text-start`} />
+              <span id="phone-hint" className="block text-xs font-normal text-plum-300">{bad("phone") ? t("errors.phone") : t("phoneHint")}</span>
+            </label>
+            <label className="block space-y-1.5 text-sm font-medium">{t("whatsapp")}
+              <input name="whatsapp" type="tel" inputMode="tel" dir="ltr" aria-invalid={bad("whatsapp")} className={`${field} text-start`} />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <legend className="font-display text-xl font-bold">{t("delivery")}</legend>
+          <label className="block space-y-1.5 text-sm font-medium">{t("zone")}
+            <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
+              <option value="">{t("zonePlaceholder")}</option>
+              {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
+            </select>
+            {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium">{t("address")}
+            <input name="addressLine" required minLength={5} maxLength={300} autoComplete="street-address" aria-invalid={bad("addressLine")} className={field} />
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium">{t("addressDetails")}
+            <input name="addressDetails" maxLength={300} className={field} />
+          </label>
+          <label className="block space-y-1.5 text-sm font-medium">{t("notes")}
+            <textarea name="notes" rows={2} maxLength={500} className={field} />
+          </label>
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <legend className="font-display text-xl font-bold">{t("payment")}</legend>
+          {(["COD", "INSTAPAY"] as const).map((m) => (
+            <label key={m} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${method === m ? "border-plum bg-blush/40" : "border-plum/15 hover:border-plum/40"}`}>
+              <input type="radio" name="payment" value={m} checked={method === m} onChange={() => setMethod(m)} className="mt-1 h-5 w-5 accent-plum" />
+              <span><span className="block font-semibold">{m === "COD" ? t("cod") : t("instapay")}</span><span className="block text-sm text-plum-500">{m === "COD" ? t("codHint") : t("instapayHint")}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 opacity-0" />
+      </div>
+
+      <aside className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5 lg:sticky lg:top-24" aria-live="polite">
+        <h2 className="font-display text-xl font-bold">{t("summary")}</h2>
+        <ul className="divide-y divide-plum/10 text-sm">
+          {fresh?.lines.map((l) => (
+            <li key={l.variantId} className="flex justify-between gap-3 py-2"><span>{l.name}{l.label ? <span className="text-plum-300"> · {l.label}</span> : null} <span className="text-plum-300">×{l.qty}</span></span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>
+          )) ?? <li className="py-2 text-plum-300">…</li>}
+        </ul>
+        <div className="flex gap-2">
+          <input value={codeInput} onChange={(e) => setCodeInput(e.target.value.toUpperCase())} maxLength={32} placeholder={t("code")} aria-label={t("code")} dir="ltr" className={`${field} py-2 text-sm`} />
+          <button type="button" onClick={() => setCode(codeInput.trim())} className="shrink-0 rounded-full border border-plum px-5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("apply")}</button>
+        </div>
+        {code && codeIssue && <p role="alert" className="text-sm text-red-700">{codeIssue.code === "CODE_MIN_SUBTOTAL" ? t("codeMin", { amount: formatMoney(codeIssue.min_subtotal ?? 0, locale) }) : t("codeInvalid")}</p>}
+        {code && fresh?.code && <p className="text-sm text-green-800">{t("codeApplied")}: {fresh.code}</p>}
+        <dl className="space-y-2 border-t border-plum/10 pt-3 text-sm">
+          <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(fresh?.subtotal ?? 0, locale)}</dd></div>
+          <div className="flex justify-between"><dt>{t("deliveryFee")}</dt><dd className="tabular-nums">{!zoneId ? <span className="text-plum-300">{t("chooseZone")}</span> : fresh?.deliveryFee === 0 ? t("free") : formatMoney(fresh?.deliveryFee ?? 0, locale)}</dd></div>
+          {zone?.freeFrom != null && fresh?.deliveryFee !== 0 && <p className="text-xs text-plum-300">{t("freeFrom", { amount: formatMoney(zone.freeFrom, locale) })}</p>}
+          {(fresh?.discount ?? 0) > 0 && <div className="flex justify-between text-green-800"><dt>{t("discount")}</dt><dd className="tabular-nums">−{formatMoney(fresh!.discount, locale)}</dd></div>}
+          <div className="flex justify-between border-t border-plum/10 pt-3 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(fresh?.total ?? 0, locale)}</dd></div>
+        </dl>
+        {itemIssues.length > 0 && (
+          <ul role="alert" className="space-y-1 rounded-2xl bg-red-50 p-3 text-sm text-red-800">
+            {itemIssues.map((i, n) => <li key={n}>{i.code === "INSUFFICIENT_STOCK" ? t("errors.stock", { count: i.available ?? 0, name: nameOf(i.variant_id) }) : t("errors.soldOut", { name: nameOf(i.variant_id) || "" })}</li>)}
+            <li><Link href="/cart" className="underline">{t("backToCart")}</Link></li>
+          </ul>
+        )}
+        {error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t(`errors.${error.kind as "invalid"}`)}{bad("zoneId") ? ` ${t("errors.zone")}` : ""}</p>}
+        <button disabled={busy || itemIssues.length > 0} className="w-full rounded-full bg-plum px-6 py-4 text-base font-semibold text-blush shadow-lg shadow-plum/25 transition hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-60">
+          {busy ? t("placing") : t("place")}
+        </button>
+        <p className="text-center text-xs text-plum-300">{t("terms")}</p>
+      </aside>
+    </form>
+  );
+}

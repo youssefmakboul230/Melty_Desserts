@@ -33,4 +33,20 @@ union all
 select 'anon can execute only has_permission() and variant_stock_status()',
        case when string_agg(p.proname, ',' order by p.proname) = 'has_permission,variant_stock_status' then 'PASS' else 'FAIL: ' || coalesce(string_agg(p.proname, ','), 'none') end
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute');
+where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')
+union all
+select 'checkout functions are service-role only (anon/authenticated cannot place orders directly)',
+       case when count(*) = 0 then 'PASS' else 'FAIL: ' || string_agg(p.proname, ',') end
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.proname in ('compute_quote','place_order','record_payment_proof')
+  and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
+union all
+select 'only verify_payment() lets a signed-in person decide a payment',
+       case when has_function_privilege('authenticated', 'public.verify_payment(uuid,text,text)', 'execute')
+             and not has_function_privilege('anon', 'public.verify_payment(uuid,text,text)', 'execute') then 'PASS' else 'FAIL' end
+union all
+select 'discount_codes has row level security',
+       case when relrowsecurity then 'PASS' else 'FAIL' end from pg_class where oid = 'public.discount_codes'::regclass
+union all
+select 'order notification and payment message templates are seeded (en + ar)',
+       case when count(*) >= 20 then 'PASS' else 'FAIL: ' || count(*) end from public.message_templates;

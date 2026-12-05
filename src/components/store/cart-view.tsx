@@ -120,8 +120,9 @@ export function CartPage() {
           <span className="text-2xl font-bold tabular-nums">{formatMoney(view?.subtotal ?? 0, locale)}</span>
         </div>
         <p className="text-sm text-blush/80">{t("cart.deliveryNote")}</p>
-        <button type="button" disabled className="w-full cursor-not-allowed rounded-full bg-blush px-6 py-3 font-semibold text-plum opacity-60">{t("cart.checkout")}</button>
-        <p className="text-center text-xs text-blush/70">{t("cart.checkoutSoon")}</p>
+        {view?.hasIssues
+          ? <button type="button" disabled className="w-full cursor-not-allowed rounded-full bg-blush px-6 py-3 font-semibold text-plum opacity-60">{t("cart.checkout")}</button>
+          : <Link href="/checkout" className="block w-full rounded-full bg-blush px-6 py-3 text-center font-semibold text-plum transition hover:bg-white">{t("cart.checkout")}</Link>}
         <Link href="/shop" className="block text-center text-sm underline underline-offset-4">{t("cart.continue")}</Link>
       </aside>
     </div>

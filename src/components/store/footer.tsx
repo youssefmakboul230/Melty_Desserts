@@ -30,6 +30,7 @@ export async function Footer({ locale, contact, about }: { locale: string; conta
             <li><Link href="/about" className="hover:underline">{t("nav.about")}</Link></li>
             <li><Link href="/contact" className="hover:underline">{t("nav.contact")}</Link></li>
             <li><Link href="/cart" className="hover:underline">{t("nav.cart")}</Link></li>
+            <li><Link href="/track" className="hover:underline">{t("nav.track")}</Link></li>
           </ul>
         </nav>
         <div className="space-y-3 text-sm">
