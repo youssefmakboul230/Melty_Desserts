@@ -22,3 +22,8 @@ The publishable key is client-safe. **Never commit** the secret key.
 ## Database (Milestone 2)
 Migrations live in `supabase/migrations/`. Apply them in the Supabase SQL Editor and verify; step-by-step in [docs/MILESTONE-2.md](docs/MILESTONE-2.md).
 `npm test` runs 78 tests, including 60 that execute the real migrations on a local Postgres (PGlite) and attack the RLS/business rules.
+
+## Deploy (Cloudflare Workers)
+The Worker is built with OpenNext (`npm run cf:build`) and deployed with `npx wrangler deploy`.
+Pushes to `main` deploy automatically through Cloudflare Workers Builds (Build command: `npm ci && npm run cf:build`, Deploy command: `npx wrangler deploy`).
+Secrets go in Cloudflare (Worker > Settings > Variables and Secrets), never in git.
