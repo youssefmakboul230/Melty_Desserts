@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import { addItem, clampQty, countItems, MAX_LINES, MAX_QTY, parseStoredCart, removeItem, setQty } from "../src/lib/store/cart-core";
+import { formatMoney, toCents } from "../src/lib/store/money";
+import { discountPercent, isOnSale, lineTotal, subtotal, unitPrice } from "../src/lib/store/pricing";
+import { filterAndSort, normalizeText, paginate, parseSort, type Listable } from "../src/lib/store/search";
+
+const A = "00000000-0000-4000-8000-000000000001";
+const B = "00000000-0000-4000-8000-000000000002";
+
+describe("pricing", () => {
+  it("uses the sale price only when it is a genuine discount", () => {
+    expect(unitPrice({ price: 100, salePrice: 80 })).toBe(80);
+    expect(unitPrice({ price: 100, salePrice: null })).toBe(100);
+    expect(unitPrice({ price: 100, salePrice: 100 })).toBe(100);
+    expect(unitPrice({ price: 100, salePrice: 120 })).toBe(100); // a "sale" above list price is ignored
+    expect(unitPrice({ price: 100, salePrice: -5 })).toBe(100);
+  });
+  it("computes discount percentages", () => {
+    expect(discountPercent({ price: 340, salePrice: 299 })).toBe(12);
+    expect(discountPercent({ price: 100, salePrice: null })).toBe(0);
+    expect(isOnSale({ price: 100, salePrice: 99.99 })).toBe(true);
+  });
+  it("never drifts on decimals (integer piaster math)", () => {
+    expect(lineTotal(0.1, 3)).toBe(0.3);
+    expect(subtotal([{ unit: 19.99, qty: 3 }, { unit: 0.1, qty: 2 }])).toBe(60.17);
+    expect(toCents(0.29)).toBe(29); // 0.29 * 100 === 28.999999999999996 in floating point
+    expect(toCents(19.99)).toBe(1999);
+  });
+  it("formats EGP in both languages", () => {
+    expect(formatMoney(180, "en")).toMatch(/180/);
+    expect(formatMoney(180, "en")).toMatch(/EGP/);
+    expect(formatMoney(180.5, "en")).toMatch(/180\.50/);
+    expect(formatMoney(180, "ar")).toMatch(/١٨٠/);
+  });
+});
+
+describe("cart state", () => {
+  it("adds, merges and clamps quantities", () => {
+    let c = addItem([], A, 2);
+    c = addItem(c, A, 3);
+    expect(c).toEqual([{ variantId: A, qty: 5 }]);
+    expect(addItem(c, A, 500)[0].qty).toBe(MAX_QTY);
+    expect(addItem([], A, 10, 4)[0].qty).toBe(4); // capped by available stock
+  });
+  it("ignores invalid variant ids and caps the number of lines", () => {
+    expect(addItem([], "not-a-uuid")).toEqual([]);
+    expect(addItem([], "'; drop table orders; --")).toEqual([]);
+    let c: ReturnType<typeof addItem> = [];
+    for (let i = 0; i < MAX_LINES + 5; i++) c = addItem(c, `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    expect(c.length).toBe(MAX_LINES);
+  });
+  it("sets, removes and counts", () => {
+    let c = addItem(addItem([], A, 2), B, 1);
+    expect(countItems(c)).toBe(3);
+    c = setQty(c, A, 7);
+    expect(c.find((i) => i.variantId === A)?.qty).toBe(7);
+    c = setQty(c, A, 0);
+    expect(c.map((i) => i.variantId)).toEqual([B]);
+    expect(removeItem(c, B)).toEqual([]);
+  });
+  it("clampQty handles garbage", () => {
+    expect(clampQty(NaN)).toBe(1);
+    expect(clampQty(-3)).toBe(1);
+    expect(clampQty(2.9)).toBe(2);
+    expect(clampQty(Infinity)).toBe(1);
+  });
+  it("parseStoredCart survives tampered localStorage", () => {
+    expect(parseStoredCart(null)).toEqual([]);
+    expect(parseStoredCart("{not json")).toEqual([]);
+    expect(parseStoredCart('{"a":1}')).toEqual([]);
+    expect(parseStoredCart(JSON.stringify([{ variantId: A, qty: 2 }, { variantId: A, qty: 9 }, { variantId: "x", qty: 1 }, { variantId: B, qty: 9999 }, null, { qty: 1 }, { variantId: B, qty: "5" }])))
+      .toEqual([{ variantId: A, qty: 2 }, { variantId: B, qty: MAX_QTY }]);
+  });
+  it("does not store prices", () => {
+    expect(Object.keys(addItem([], A, 1)[0]).sort()).toEqual(["qty", "variantId"]);
+  });
+});
+
+describe("search and listing", () => {
+  const mk = (name: string, extra: Partial<Listable> = {}): Listable => ({
+    name, displayOrder: 0, createdAt: "2026-01-01", fromPrice: 100, onSale: false, categoryIds: [], searchText: name, ...extra,
+  });
+  const items = [
+    mk("Dark Chocolate Hearts", { displayOrder: 2, fromPrice: 180, categoryIds: ["c1"], createdAt: "2026-02-01" }),
+    mk("Gift Box", { displayOrder: 1, fromPrice: 420, categoryIds: ["c2"], onSale: true, createdAt: "2026-03-01" }),
+    mk("قلوب الشوكولاتة الداكنة", { displayOrder: 3, fromPrice: 150, categoryIds: ["c1"], searchText: "قلوب الشوكولاتة الداكنة Dark Hearts", createdAt: "2026-01-15" }),
+  ];
+  it("normalizes Arabic text so common spelling variants match", () => {
+    expect(normalizeText("أَلْوَان")).toBe(normalizeText("الوان"));
+    expect(normalizeText("مكسّرات")).toBe(normalizeText("مكسرات"));
+    expect(normalizeText("شوكولاتة")).toBe(normalizeText("شوكولاته"));
+    expect(normalizeText("  Dark   CHOCOLATE ")).toBe("dark chocolate");
+  });
+  it("filters by text (either language), category and sale", () => {
+    expect(filterAndSort(items, { q: "dark" }).map((p) => p.name)).toHaveLength(2);
+    expect(filterAndSort(items, { q: "الشوكولاته" }).map((p) => p.name)).toEqual(["قلوب الشوكولاتة الداكنة"]);
+    expect(filterAndSort(items, { categoryId: "c1" })).toHaveLength(2);
+    expect(filterAndSort(items, { onSale: true }).map((p) => p.name)).toEqual(["Gift Box"]);
+    expect(filterAndSort(items, { q: "nothing" })).toEqual([]);
+  });
+  it("sorts", () => {
+    expect(filterAndSort(items, { sort: "price_asc" }).map((p) => p.fromPrice)).toEqual([150, 180, 420]);
+    expect(filterAndSort(items, { sort: "price_desc" }).map((p) => p.fromPrice)).toEqual([420, 180, 150]);
+    expect(filterAndSort(items, { sort: "newest" })[0].name).toBe("Gift Box");
+    expect(filterAndSort(items, { sort: "featured" })[0].name).toBe("Gift Box");
+  });
+  it("parseSort rejects unknown values", () => {
+    expect(parseSort("price_asc")).toBe("price_asc");
+    expect(parseSort("drop table")).toBe("featured");
+    expect(parseSort(undefined)).toBe("featured");
+  });
+  it("paginates and clamps page numbers", () => {
+    const list = Array.from({ length: 25 }, (_, i) => i);
+    expect(paginate(list, 1, 12).items).toHaveLength(12);
+    expect(paginate(list, 3, 12).items).toEqual([24]);
+    expect(paginate(list, 99, 12).page).toBe(3);
+    expect(paginate(list, -4, 12).page).toBe(1);
+    expect(paginate(list, NaN, 12).page).toBe(1);
+    expect(paginate([], 1, 12)).toMatchObject({ pages: 1, total: 0 });
+  });
+});

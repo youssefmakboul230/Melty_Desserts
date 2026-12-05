@@ -30,7 +30,7 @@ select 'audit_logs is append-only (trigger present)',
        case when count(*) >= 2 then 'PASS' else 'FAIL' end
 from pg_trigger where tgrelid = 'public.audit_logs'::regclass and not tgisinternal
 union all
-select 'anon can execute only has_permission()',
-       case when string_agg(p.proname, ',') = 'has_permission' then 'PASS' else 'FAIL: ' || coalesce(string_agg(p.proname, ','), 'none') end
+select 'anon can execute only has_permission() and variant_stock_status()',
+       case when string_agg(p.proname, ',' order by p.proname) = 'has_permission,variant_stock_status' then 'PASS' else 'FAIL: ' || coalesce(string_agg(p.proname, ','), 'none') end
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute');

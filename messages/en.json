@@ -3,11 +3,9 @@
     "name": "Melty Desserts",
     "tagline": "Premium chocolate, made to melt."
   },
-  "Home": {
-    "comingSoon": "Our store is being prepared. Something sweet is coming soon."
-  },
   "Language": {
-    "switch": "العربية"
+    "switch": "العربية",
+    "label": "Switch language to Arabic"
   },
   "Admin": {
     "signInTitle": "Staff sign in",
@@ -39,6 +37,151 @@
     "messages": {
       "sent": "If that email belongs to an account, a reset link has been sent.",
       "reset": "Password updated. Please sign in."
+    }
+  },
+  "Store": {
+    "skip": "Skip to content",
+    "nav": {
+      "home": "Home",
+      "shop": "Shop",
+      "categories": "Categories",
+      "about": "About",
+      "contact": "Contact",
+      "cart": "Cart",
+      "cartCount": "Cart, {count, plural, =0 {empty} one {1 item} other {# items}}",
+      "menu": "Menu",
+      "close": "Close",
+      "search": "Search"
+    },
+    "closed": "The store is currently closed.",
+    "common": {
+      "addToCart": "Add to cart",
+      "added": "Added to your cart",
+      "viewCart": "View cart",
+      "soldOut": "Sold out",
+      "lowStock": "Only a few left",
+      "inStock": "In stock",
+      "from": "From",
+      "sale": "Sale",
+      "off": "{percent}% off",
+      "new": "New",
+      "bestSeller": "Best seller",
+      "featured": "Featured",
+      "quantity": "Quantity",
+      "increase": "Increase quantity",
+      "decrease": "Decrease quantity",
+      "remove": "Remove",
+      "viewAll": "View all",
+      "viewProduct": "View {name}",
+      "noImage": "Photo coming soon",
+      "backToShop": "Back to the shop"
+    },
+    "home": {
+      "featured": "Featured favorites",
+      "bestSellers": "Best sellers",
+      "newArrivals": "New arrivals",
+      "categories": "Shop by category",
+      "offers": "Special offers",
+      "offersEmpty": "",
+      "shopAll": "Shop all products",
+      "why": "Why Melty Desserts",
+      "testimonials": "What our customers say",
+      "follow": "Follow us",
+      "orderWhatsapp": "Order or ask us on WhatsApp",
+      "emptyTitle": "Our shelves are being stocked",
+      "emptyBody": "Products will appear here soon. Please check back shortly."
+    },
+    "shop": {
+      "title": "Shop",
+      "searchLabel": "Search products",
+      "searchPlaceholder": "Search chocolates, boxes, nuts…",
+      "category": "Category",
+      "allCategories": "All categories",
+      "sortBy": "Sort by",
+      "sort": {
+        "featured": "Featured",
+        "newest": "Newest",
+        "price_asc": "Price: low to high",
+        "price_desc": "Price: high to low"
+      },
+      "onSale": "On sale only",
+      "apply": "Apply",
+      "reset": "Reset",
+      "results": "{count, plural, =0 {No products} one {1 product} other {# products}}",
+      "noResults": "No products match your search",
+      "noResultsHint": "Try a different word or clear the filters.",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "pagination": "Pagination"
+    },
+    "product": {
+      "options": "Options",
+      "size": "Size / weight",
+      "weight": "{grams} g",
+      "description": "Description",
+      "ingredients": "Ingredients",
+      "allergens": "Allergens",
+      "storage": "Storage",
+      "details": "Product details",
+      "related": "You may also like",
+      "sku": "SKU",
+      "selected": "Selected option",
+      "availability": "Availability",
+      "notFoundTitle": "Product not found"
+    },
+    "cart": {
+      "title": "Your cart",
+      "empty": "Your cart is empty",
+      "emptyHint": "Browse the shop and add something sweet.",
+      "continue": "Continue shopping",
+      "subtotal": "Subtotal",
+      "items": "{count, plural, one {1 item} other {# items}}",
+      "deliveryNote": "Delivery fee and any discounts are calculated at checkout, after you choose your delivery area.",
+      "checkout": "Checkout",
+      "checkoutSoon": "Checkout opens in the next update.",
+      "loading": "Updating your cart…",
+      "unavailable": "No longer available",
+      "qtyAdjusted": "Quantity adjusted to what is available",
+      "issues": "We updated your cart to match current prices and availability.",
+      "total": "Line total",
+      "error": "We could not load your cart. Please try again.",
+      "retry": "Try again"
+    },
+    "footer": {
+      "explore": "Explore",
+      "contact": "Contact",
+      "follow": "Follow us",
+      "whatsapp": "WhatsApp",
+      "phone": "Phone",
+      "email": "Email",
+      "policies": "Policies",
+      "returns": "Returns",
+      "privacy": "Privacy",
+      "rights": "© {year} Melty Desserts. All rights reserved.",
+      "payments": "Pay by cash on delivery or InstaPay."
+    },
+    "whatsapp": {
+      "label": "Chat with Melty Desserts on WhatsApp",
+      "message": "Hello Melty Desserts! I have a question."
+    },
+    "about": {
+      "title": "About us"
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "We are happy to help with orders, gifts and questions.",
+      "none": "Contact details will be added soon.",
+      "address": "Address"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "We could not load this page. Please try again.",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "The page you are looking for does not exist or has moved."
     }
   }
 }

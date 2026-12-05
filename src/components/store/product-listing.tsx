@@ -1,0 +1,92 @@
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { filterAndSort, paginate, parseSort, SORT_KEYS } from "@/lib/store/search";
+import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
+import { ProductGrid } from "./product-grid";
+
+export const PAGE_SIZE = 12;
+export type ListingParams = { q?: string; category?: string; sort?: string; sale?: string; page?: string };
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+export const readParams = (sp: Record<string, string | string[] | undefined>): ListingParams => ({
+  q: one(sp.q)?.slice(0, 80), category: one(sp.category)?.slice(0, 80), sort: one(sp.sort), sale: one(sp.sale), page: one(sp.page),
+});
+
+/** Shared by /shop and /category/[slug]. All filtering is done in the URL (GET form), so it works without JavaScript. */
+export async function ProductListing({ locale, basePath, params, fixedCategorySlug }: { locale: string; basePath: string; params: ListingParams; fixedCategorySlug?: string }) {
+  const t = await getTranslations({ locale, namespace: "Store" });
+  const [all, categories] = await Promise.all([getActiveProducts(locale), getCategories(locale)]);
+
+  const slug = fixedCategorySlug ?? params.category;
+  const category = slug ? categories.find((c) => c.slug === slug) : undefined;
+  const sort = parseSort(params.sort);
+  const onSale = params.sale === "1";
+  const rows = filterAndSort(all, { q: params.q, categoryId: category?.id, sort, onSale });
+  const pg = paginate(rows, Number(params.page), PAGE_SIZE);
+  const visible = await withStock(pg.items);
+
+  const qs = (over: Record<string, string | undefined>) => {
+    const sp = new URLSearchParams();
+    const merged: Record<string, string | undefined> = { q: params.q, category: fixedCategorySlug ? undefined : params.category, sort: sort === "featured" ? undefined : sort, sale: onSale ? "1" : undefined, ...over };
+    for (const [k, v] of Object.entries(merged)) if (v) sp.set(k, v);
+    const s = sp.toString();
+    return s ? `${basePath}?${s}` : basePath;
+  };
+  const filtersActive = !!(params.q || (!fixedCategorySlug && category) || onSale || sort !== "featured");
+  const field = "h-11 rounded-full border-2 border-plum/25 bg-white px-4 text-sm outline-none focus:border-plum";
+
+  return (
+    <div className="space-y-8">
+      <form method="get" action={`/${locale}${basePath}`} role="search" aria-label={t("shop.searchLabel")} className="flex flex-wrap items-end gap-3 rounded-3xl bg-blush-50 p-4">
+        <label className="min-w-56 flex-1 text-sm font-medium">
+          <span className="mb-1 block">{t("shop.searchLabel")}</span>
+          <input type="search" name="q" defaultValue={params.q ?? ""} maxLength={80} placeholder={t("shop.searchPlaceholder")} className={`${field} w-full`} />
+        </label>
+        {!fixedCategorySlug && (
+          <label className="text-sm font-medium">
+            <span className="mb-1 block">{t("shop.category")}</span>
+            <select name="category" defaultValue={category?.slug ?? ""} className={field}>
+              <option value="">{t("shop.allCategories")}</option>
+              {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="text-sm font-medium">
+          <span className="mb-1 block">{t("shop.sortBy")}</span>
+          <select name="sort" defaultValue={sort} className={field}>{SORT_KEYS.map((k) => <option key={k} value={k}>{t(`shop.sort.${k}`)}</option>)}</select>
+        </label>
+        <label className="flex h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" name="sale" value="1" defaultChecked={onSale} className="h-5 w-5 accent-plum" />{t("shop.onSale")}</label>
+        <button className="h-11 rounded-full bg-plum px-6 font-semibold text-blush transition hover:bg-plum-700">{t("shop.apply")}</button>
+        {filtersActive && <Link href={basePath} className="h-11 content-center text-sm underline underline-offset-4">{t("shop.reset")}</Link>}
+      </form>
+
+      {!fixedCategorySlug && categories.length > 0 && (
+        <nav aria-label={t("shop.category")} className="-mx-1 flex flex-wrap gap-2">
+          <Link href={qs({ category: undefined, page: undefined })} aria-current={!category ? "page" : undefined} className={`rounded-full border-2 px-4 py-1.5 text-sm font-medium transition ${!category ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"}`}>{t("shop.allCategories")}</Link>
+          {categories.map((c) => (
+            <Link key={c.id} href={qs({ category: c.slug, page: undefined })} aria-current={category?.id === c.id ? "page" : undefined} className={`rounded-full border-2 px-4 py-1.5 text-sm font-medium transition ${category?.id === c.id ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"}`}>{c.name}</Link>
+          ))}
+        </nav>
+      )}
+
+      <p role="status" className="text-sm text-plum-500">{t("shop.results", { count: pg.total })}</p>
+
+      {visible.length === 0 ? (
+        <div className="space-y-2 py-16 text-center">
+          <h2 className="font-display text-2xl font-semibold">{t("shop.noResults")}</h2>
+          <p className="text-plum-300">{t("shop.noResultsHint")}</p>
+        </div>
+      ) : (
+        <ProductGrid products={visible} locale={locale} priorityCount={4} />
+      )}
+
+      {pg.pages > 1 && (
+        <nav aria-label={t("shop.pagination")} className="flex items-center justify-center gap-4 pt-4">
+          {pg.page > 1 ? <Link href={qs({ page: String(pg.page - 1) })} rel="prev" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold hover:bg-plum hover:text-blush">{t("shop.prev")}</Link> : <span />}
+          <span className="text-sm tabular-nums">{t("shop.page", { page: pg.page, pages: pg.pages })}</span>
+          {pg.page < pg.pages ? <Link href={qs({ page: String(pg.page + 1) })} rel="next" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold hover:bg-plum hover:text-blush">{t("shop.next")}</Link> : <span />}
+        </nav>
+      )}
+    </div>
+  );
+}

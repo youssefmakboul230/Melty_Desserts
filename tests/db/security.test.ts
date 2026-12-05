@@ -469,3 +469,48 @@ describe("Storage policies", () => {
     await s.denied("insert into storage.objects (bucket_id, name) values ('payment-proofs','x.jpg')");
   });
 });
+
+describe("storefront availability function (public)", () => {
+  const status = async (ids: string[]) =>
+    (await s.q<{ variant_id: string; in_stock: boolean; low_stock: boolean; max_qty: number }>(
+      "select * from public.variant_stock_status($1::uuid[])", [ids])).rows;
+
+  it("anonymous visitors can check availability but see no exact stock above 20", async () => {
+    await s.service();
+    await s.q("select adjust_stock($1, 500, 'RECEIVE')", [f.variant]);
+    await s.anon();
+    expect(await status([f.variant])).toEqual([{ variant_id: f.variant, in_stock: true, low_stock: false, max_qty: 20 }]);
+  });
+  it("reports out-of-stock and low-stock correctly", async () => {
+    await s.anon();
+    expect((await status([f.variant]))[0]).toMatchObject({ in_stock: false, low_stock: false, max_qty: 0 });
+    await s.service();
+    await s.q("select adjust_stock($1, 3, 'RECEIVE')", [f.variant]);
+    await s.anon();
+    expect((await status([f.variant]))[0]).toMatchObject({ in_stock: true, low_stock: true, max_qty: 3 });
+  });
+  it("hidden/inactive products and unknown ids reveal nothing", async () => {
+    await s.su();
+    const hiddenVariant = (await s.q<{ id: string }>("select id from public.product_variants where sku='SKU-H'")).rows[0].id;
+    await s.anon();
+    expect(await status([hiddenVariant, "00000000-0000-4000-8000-00000000dead"])).toEqual([]);
+    await s.su();
+    await s.q("update public.product_variants set is_active=false where id=$1", [f.variant]);
+    await s.anon();
+    expect(await status([f.variant])).toEqual([]);
+  });
+  it("is bounded: refuses oversized lookups", async () => {
+    await s.anon();
+    const many = Array.from({ length: 101 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    expect(await status(many)).toEqual([]);
+  });
+  it("anon still cannot read the inventory table itself", async () => {
+    await s.anon();
+    await s.denied("select * from public.inventory");
+  });
+  it("seeded website content: hero etc. public, testimonials/offers hidden until activated", async () => {
+    await s.anon();
+    const keys = (await s.q<{ key: string }>("select key from public.website_content order by key")).rows.map((r) => r.key);
+    expect(keys).toEqual(["home.brand_intro", "home.hero", "home.why_choose_us", "site.about", "site.footer"]);
+  });
+});
