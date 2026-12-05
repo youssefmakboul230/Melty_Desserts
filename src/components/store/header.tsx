@@ -15,6 +15,7 @@ export async function Header({ locale }: { locale: string }) {
     { href: "/new", label: t("nav.newArrivals") },
     { href: "/about", label: t("nav.about") },
     { href: "/contact", label: t("nav.contact") },
+    { href: "/track", label: t("nav.track") },
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-plum/10 bg-cream/85 backdrop-blur-md">

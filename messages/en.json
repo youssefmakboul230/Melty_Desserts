@@ -549,13 +549,14 @@
     },
     "track": {
       "title": "Track your order",
-      "lead": "Enter your order number and the mobile number you used.",
+      "lead": "Enter your order number to see where your order is. Add your mobile number too to see the full details.",
       "number": "Order number",
       "numberPlaceholder": "MD-10001",
-      "phone": "Mobile number",
+      "phone": "Mobile number (optional)",
       "submit": "Track order",
       "notFound": "We couldn't find an order with these details.",
-      "needLink": "To upload a payment screenshot, open the private link you received after ordering, or contact us on WhatsApp."
+      "needLink": "To upload a payment screenshot, open the private link you received after ordering, or contact us on WhatsApp.",
+      "addPhone": "Add the mobile number you ordered with to see the items and delivery details."
     }
   },
   "Status": {

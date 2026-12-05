@@ -80,51 +80,51 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-8">
-        <fieldset className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
-          <legend className="font-display text-xl font-bold">{t("contact")}</legend>
-          <label className="block space-y-1.5 text-sm font-medium">{t("name")}
+        <section role="group" aria-labelledby="co-h1" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <h2 id="co-h1" className="font-display text-xl font-bold">{t("contact")}</h2>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("name")}
             <input name="name" required minLength={2} maxLength={160} autoComplete="name" aria-invalid={bad("name")} className={field} />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block space-y-1.5 text-sm font-medium">{t("phone")}
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("phone")}
               <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" aria-invalid={bad("phone")} aria-describedby="phone-hint" className={`${field} text-start`} />
               <span id="phone-hint" className="block text-xs font-normal text-plum-300">{bad("phone") ? t("errors.phone") : t("phoneHint")}</span>
             </label>
-            <label className="block space-y-1.5 text-sm font-medium">{t("whatsapp")}
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("whatsapp")}
               <input name="whatsapp" type="tel" inputMode="tel" dir="ltr" aria-invalid={bad("whatsapp")} className={`${field} text-start`} />
             </label>
           </div>
-        </fieldset>
+        </section>
 
-        <fieldset className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
-          <legend className="font-display text-xl font-bold">{t("delivery")}</legend>
-          <label className="block space-y-1.5 text-sm font-medium">{t("zone")}
+        <section role="group" aria-labelledby="co-h2" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <h2 id="co-h2" className="font-display text-xl font-bold">{t("delivery")}</h2>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("zone")}
             <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
               <option value="">{t("zonePlaceholder")}</option>
               {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
             </select>
             {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
           </label>
-          <label className="block space-y-1.5 text-sm font-medium">{t("address")}
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("address")}
             <input name="addressLine" required minLength={5} maxLength={300} autoComplete="street-address" aria-invalid={bad("addressLine")} className={field} />
           </label>
-          <label className="block space-y-1.5 text-sm font-medium">{t("addressDetails")}
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("addressDetails")}
             <input name="addressDetails" maxLength={300} className={field} />
           </label>
-          <label className="block space-y-1.5 text-sm font-medium">{t("notes")}
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("notes")}
             <textarea name="notes" rows={2} maxLength={500} className={field} />
           </label>
-        </fieldset>
+        </section>
 
-        <fieldset className="space-y-3 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
-          <legend className="font-display text-xl font-bold">{t("payment")}</legend>
+        <section role="group" aria-labelledby="co-h3" className="space-y-3 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
+          <h2 id="co-h3" className="font-display text-xl font-bold">{t("payment")}</h2>
           {(["COD", "INSTAPAY"] as const).map((m) => (
             <label key={m} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${method === m ? "border-plum bg-blush/40" : "border-plum/15 hover:border-plum/40"}`}>
               <input type="radio" name="payment" value={m} checked={method === m} onChange={() => setMethod(m)} className="mt-1 h-5 w-5 accent-plum" />
               <span><span className="block font-semibold">{m === "COD" ? t("cod") : t("instapay")}</span><span className="block text-sm text-plum-500">{m === "COD" ? t("codHint") : t("instapayHint")}</span></span>
             </label>
           ))}
-        </fieldset>
+        </section>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 opacity-0" />
       </div>
 

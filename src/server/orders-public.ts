@@ -44,14 +44,20 @@ export async function getOrderByToken(number: string, token: string, locale: str
   return loadOrder({ number }, locale);
 }
 
-/** "Track my order": order number + the phone number used when ordering. The same neutral failure for every mismatch. */
-export async function trackOrder(number: string, phone: string, locale: string): Promise<OrderView | null> {
+/**
+ * "Track my order". Order numbers are sequential, so the number alone must never reveal personal data:
+ * - number only  -> status and progress only (`full: false`; the caller must not show name, phone, address or items)
+ * - number + the phone used when ordering -> full details (`full: true`)
+ * A wrong phone behaves exactly like an unknown order.
+ */
+export async function trackOrder(number: string, phone: string, locale: string): Promise<{ order: OrderView; full: boolean } | null> {
   const n = number.trim().toUpperCase();
-  const p = normalizePhone(phone);
-  if (!ORDER_NUMBER_RE.test(n) || !p) return null;
-  if (!process.env.SUPABASE_SECRET_KEY) return null;
+  if (!ORDER_NUMBER_RE.test(n) || !process.env.SUPABASE_SECRET_KEY) return null;
   const view = await loadOrder({ number: n }, locale);
-  return view && view.phone === p ? view : null;
+  if (!view) return null;
+  if (!phone.trim()) return { order: view, full: false };
+  const p = normalizePhone(phone);
+  return p && view.phone === p ? { order: view, full: true } : null;
 }
 
 export async function getInstapayInfo(locale: string): Promise<InstapayInfo | null> {

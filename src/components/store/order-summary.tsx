@@ -5,7 +5,7 @@ import type { OrderView } from "@/server/orders-public";
 const STEPS = ["CONFIRMED", "PREPARING", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY", "DELIVERED"] as const;
 
 /** Read-only order details shared by the order page and "track my order". Shows nothing internal (no staff notes, no ids). */
-export async function OrderSummary({ order, locale }: { order: OrderView; locale: string }) {
+export async function OrderSummary({ order, locale, limited = false }: { order: OrderView; locale: string; limited?: boolean }) {
   const t = await getTranslations({ locale, namespace: "Store.order" });
   const ts = await getTranslations({ locale, namespace: "Status" });
   const reached = new Set(order.timeline.map((x) => x.status));
@@ -35,6 +35,7 @@ export async function OrderSummary({ order, locale }: { order: OrderView; locale
         )}
       </section>
 
+      {!limited && <>
       <section className="rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
         <h2 className="mb-3 font-display text-xl font-bold">{t("items")}</h2>
         <ul className="divide-y divide-plum/10 text-sm">
@@ -58,6 +59,7 @@ export async function OrderSummary({ order, locale }: { order: OrderView; locale
         <p className="mt-2">{order.zone}: {order.address}{order.details ? `، ${order.details}` : ""}</p>
         {order.notes && <p className="mt-2 text-plum-500">{order.notes}</p>}
       </section>
+      </>}
     </div>
   );
 }
