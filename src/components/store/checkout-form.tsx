@@ -114,7 +114,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
         <section role="group" aria-labelledby="co-h2" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
           <h2 id="co-h2" className="font-display text-xl font-bold">{t("where")}</h2>
           <LocationPicker value={pin} onChange={setPin} onAddress={(a) => setStreet((cur) => cur.trim() ? cur : a)} labels={labels} lang={locale} />
-          <p className="text-sm text-plum-500">{distance ? t("distanceHint", { base: formatMoney(config.baseFee, locale), perKm: formatMoney(config.perKm, locale) }) : t("locationOptional")}</p>
+          {!distance && <p className="text-sm text-plum-500">{t("locationOptional")}</p>}
           {!distance && (
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("zone")}
               <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
