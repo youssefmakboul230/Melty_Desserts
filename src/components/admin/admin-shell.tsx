@@ -3,29 +3,29 @@ import { LanguageSwitcher } from "@/components/store/language-switcher";
 import { Link } from "@/i18n/navigation";
 import type { Permission } from "@/lib/permissions";
 import { signOutAction } from "@/server/auth-actions";
+import { SectionBar } from "./section-bar";
 
-const NAV: { href: string; key: string; any: Permission[] }[] = [
-  { href: "/admin", key: "dashboard", any: [] },
-  { href: "/admin/orders", key: "orders", any: ["orders.view"] },
-  { href: "/admin/queue/new", key: "queue", any: ["orders.view"] },
-  { href: "/admin/payments", key: "payments", any: ["payments.view", "payments.verify"] },
-  { href: "/admin/settings/delivery", key: "delivery", any: ["delivery.manage", "settings.view"] },
-  { href: "/admin/settings/discounts", key: "discounts", any: ["settings.view", "settings.manage"] },
-  { href: "/admin/settings/instapay", key: "instapay", any: ["settings.manage_sensitive"] },
+/** Which section links each permission unlocks (the pages themselves enforce the permission again on the server). */
+const LINKS: { href: string; any: Permission[] }[] = [
+  { href: "/admin/erp", any: ["orders.view", "payments.view", "payments.verify"] },
+  { href: "/admin/queue/new", any: ["orders.view"] }, { href: "/admin/queue/preparing", any: ["orders.view"] },
+  { href: "/admin/queue/ready", any: ["orders.view"] }, { href: "/admin/queue/delivery", any: ["orders.view"] },
+  { href: "/admin/payments", any: ["payments.view", "payments.verify"] }, { href: "/admin/orders", any: ["orders.view"] },
+  { href: "/admin/catalog", any: ["catalog.view"] }, { href: "/admin/catalog/new", any: ["catalog.manage"] },
+  { href: "/admin/settings/delivery", any: ["delivery.manage", "settings.view"] },
+  { href: "/admin/settings/discounts", any: ["settings.view", "settings.manage"] },
+  { href: "/admin/settings/instapay", any: ["settings.manage_sensitive"] },
 ];
 
-/** Staff navigation. Links are hidden when the person lacks the permission; the pages themselves enforce it again on the server. */
 export async function AdminShell({ locale, permissions, children }: { locale: string; permissions: Permission[]; children: React.ReactNode }) {
   const t = await getTranslations({ locale, namespace: "Admin" });
-  const items = NAV.filter((n) => n.any.length === 0 || n.any.some((p) => permissions.includes(p)));
+  const visible = LINKS.filter((l) => l.any.some((p) => permissions.includes(p))).map((l) => l.href);
   return (
     <div className="min-h-screen bg-cream text-plum">
       <header className="border-b border-plum/10 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-display text-lg font-bold">Melty Desserts</span>
-          <nav aria-label={t("nav.menu")} className="flex flex-1 flex-wrap gap-1 text-sm">
-            {items.map((n) => <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 font-medium transition hover:bg-blush/60">{t(`nav.${n.key}`)}</Link>)}
-          </nav>
+          <Link href="/admin" className="font-display text-lg font-bold">Melty Desserts</Link>
+          <span className="flex-1" />
           <LanguageSwitcher />
           <form action={signOutAction}>
             <input type="hidden" name="locale" value={locale} />
@@ -33,6 +33,7 @@ export async function AdminShell({ locale, permissions, children }: { locale: st
           </form>
         </div>
       </header>
+      <SectionBar visible={visible} />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">{children}</main>
     </div>
   );

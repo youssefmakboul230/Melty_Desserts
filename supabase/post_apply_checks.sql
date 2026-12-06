@@ -16,7 +16,7 @@ from information_schema.role_table_grants where grantee = 'anon' and table_schem
 union all
 select 'roles seeded (expect 6)', case when count(*) = 6 then 'PASS' else 'FAIL: ' || count(*) end from public.roles
 union all
-select 'permissions seeded (expect 36)', case when count(*) = 36 then 'PASS' else 'FAIL: ' || count(*) end from public.permissions
+select 'permissions seeded (expect 38)', case when count(*) = 38 then 'PASS' else 'FAIL: ' || count(*) end from public.permissions
 union all
 select 'buckets configured (expect 4, 2 private)',
        case when count(*) = 4 and count(*) filter (where not public) = 2 then 'PASS' else 'FAIL' end

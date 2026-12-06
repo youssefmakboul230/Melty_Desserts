@@ -302,6 +302,290 @@
       "items": "{n} items",
       "noPermission": "You can view these orders but not move them.",
       "wait": "Placed {date}"
+    },
+    "home": {
+      "title": "Admin home",
+      "back": "Admin home",
+      "soon": "Soon"
+    },
+    "sections": {
+      "erp": "ERP System",
+      "catalog": "Catalog",
+      "inventory": "Inventory",
+      "customers": "Customers",
+      "settings": "Settings"
+    },
+    "tiles": {
+      "erp": {
+        "title": "ERP System",
+        "desc": "All orders: new, preparing, delivery, payments"
+      },
+      "catalog": {
+        "title": "Catalog",
+        "desc": "Add and edit products, sizes, prices, photos"
+      },
+      "inventory": {
+        "title": "Inventory",
+        "desc": "Stock levels and stock movements"
+      },
+      "customers": {
+        "title": "Customers",
+        "desc": "Customer list, history and notes"
+      },
+      "delivery": {
+        "title": "Delivery",
+        "desc": "Per-km pricing and shop location"
+      },
+      "discounts": {
+        "title": "Promo codes",
+        "desc": "Discount codes customers type at checkout"
+      },
+      "instapay": {
+        "title": "InstaPay",
+        "desc": "Payment link and account details"
+      },
+      "sales": {
+        "title": "Sales",
+        "desc": "Sales, orders and charts"
+      },
+      "profit": {
+        "title": "Profits",
+        "desc": "Profit per product and overall"
+      },
+      "expenses": {
+        "title": "Expenses",
+        "desc": "Ads, packaging and other costs"
+      },
+      "offers": {
+        "title": "Offers",
+        "desc": "Site-wide or product offers"
+      },
+      "bundles": {
+        "title": "Bundles",
+        "desc": "Products sold together at one price"
+      }
+    },
+    "erp": {
+      "title": "ERP System",
+      "lead": "Every order, from the moment it arrives to the moment it is delivered.",
+      "overview": "Overview",
+      "stages": {
+        "payments": {
+          "title": "Payment review",
+          "desc": "InstaPay proofs waiting for confirmation"
+        },
+        "new": {
+          "title": "New orders",
+          "desc": "Confirmed, not started yet"
+        },
+        "preparing": {
+          "title": "Preparing",
+          "desc": "Being made right now"
+        },
+        "ready": {
+          "title": "Ready for delivery",
+          "desc": "Packed and waiting for the courier"
+        },
+        "delivery": {
+          "title": "Out for delivery",
+          "desc": "On the way to the customer"
+        },
+        "delivered": {
+          "title": "Delivered",
+          "desc": "Completed orders"
+        },
+        "cancelled": {
+          "title": "Cancelled",
+          "desc": "Cancelled orders and reasons"
+        },
+        "all": {
+          "title": "All orders",
+          "desc": "Search, filter and export"
+        }
+      }
+    },
+    "flash": {
+      "ok": {
+        "created": "Product created as a draft. Check the sizes, add photos, then make it active.",
+        "saved": "Saved.",
+        "deleted": "Deleted.",
+        "sizes": "Sizes and prices saved.",
+        "sizeAdded": "Size added.",
+        "sizeDeleted": "Size removed.",
+        "photoDeleted": "Photo removed.",
+        "primary": "Main photo updated.",
+        "stock": "Stock updated.",
+        "threshold": "Warning level saved.",
+        "note": "Note added."
+      },
+      "err": {
+        "invalid": "Some of the values are not valid. Check and try again.",
+        "forbidden": "You do not have permission to do that.",
+        "duplicate": "That value already exists.",
+        "inuse": "It is used by existing orders.",
+        "stock": "There is not enough stock for that.",
+        "reason": "A reason is required for this change.",
+        "failed": "Something went wrong. Try again.",
+        "nosize": "Add at least one active size before making the product active.",
+        "hasorders": "This product has orders, so it cannot be deleted. Set it to Archived instead.",
+        "sale": "The sale price must be lower than the normal price.",
+        "lastsize": "A product needs at least one size.",
+        "sizeused": "This size is used by existing orders, so it cannot be deleted. Untick Sell it instead.",
+        "photo": "The photo could not be saved."
+      }
+    },
+    "catalog": {
+      "title": "Catalog",
+      "lead": "Every product you sell, with sizes, prices and photos.",
+      "newProduct": "New product",
+      "newLead": "Start with the basics. You will add sizes, photos and details on the next page.",
+      "search": "Search products",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "filter": "Filter",
+      "none": "No products found.",
+      "noPhoto": "No photo",
+      "sizesCount": "{n, plural, one {# size} other {# sizes}}",
+      "stockCount": "{n} in stock",
+      "statuses": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Draft",
+        "ARCHIVED": "Archived"
+      },
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "price": "Price",
+      "cost": "Cost",
+      "egp": "EGP",
+      "categories": "Categories",
+      "draftNote": "The product is created as a draft and is not visible to customers until you make it active.",
+      "create": "Create product",
+      "product": "Product",
+      "allProducts": "All products",
+      "draftBanner": "This product is a draft. Check the sizes, add photos, then set the status to Active so customers can see it.",
+      "sizes": {
+        "title": "Sizes and prices",
+        "en": "Size name (EN)",
+        "ar": "Size name (AR)",
+        "sell": "Sell it",
+        "sale": "Sale price",
+        "margin": "Margin",
+        "weight": "Weight (g)",
+        "stock": "Stock",
+        "remove": "Remove",
+        "save": "Save sizes and prices",
+        "confirmRemove": "Remove this size?",
+        "hint": "Leave Sale price empty for no offer. A size that is not ticked is hidden from customers.",
+        "costHint": "Cost is private: only people with finance access see it. Margin = (price − cost) ÷ price.",
+        "addTitle": "Add a size",
+        "add": "Add size"
+      },
+      "photos": {
+        "title": "Photos",
+        "lead": "Originals are kept exactly as uploaded (JPG, PNG, WebP or AVIF, up to 25 MB each). The main photo shows first.",
+        "none": "No photos yet.",
+        "main": "Main photo",
+        "makeMain": "Make main",
+        "remove": "Remove",
+        "choose": "Upload photos",
+        "uploading": "Uploading…",
+        "tooBig": "A photo is larger than 25 MB.",
+        "badType": "Only JPG, PNG, WebP or AVIF photos are allowed.",
+        "failed": "A photo could not be uploaded. Try again.",
+        "done": "Photos uploaded."
+      },
+      "details": {
+        "title": "Details",
+        "name": "Name",
+        "description": "Description",
+        "ingredients": "Ingredients",
+        "allergens": "Allergens",
+        "storage": "Storage instructions",
+        "featured": "Featured on the home page",
+        "bestSeller": "Best seller badge",
+        "save": "Save details"
+      },
+      "ready": {
+        "title": "Ready to sell?",
+        "price": "Every size has a price",
+        "photo": "At least one photo",
+        "ingredients": "Ingredients added",
+        "stock": "Stock added"
+      },
+      "stockCard": {
+        "title": "Stock",
+        "manage": "Add or correct stock"
+      },
+      "delete": {
+        "title": "Delete",
+        "lead": "Deleting removes the product and its sizes and photos for good.",
+        "hasOrders": "Products with orders can't be deleted. Set the status to Archived instead.",
+        "button": "Delete product",
+        "confirm": "Delete this product for good?"
+      }
+    },
+    "inventory": {
+      "title": "Inventory",
+      "lead": "What is in stock. Every change is recorded with who made it and why.",
+      "search": "Search by product or SKU",
+      "lowOnly": "Low or out of stock only",
+      "filter": "Filter",
+      "none": "Nothing found.",
+      "hidden": "hidden from customers",
+      "states": {
+        "out": "Out of stock",
+        "low": "Low",
+        "ok": "In stock"
+      },
+      "kind": "Change",
+      "qty": "Quantity",
+      "reason": "Reason",
+      "reasonHint": "Required for corrections and damage",
+      "apply": "Apply",
+      "threshold": "Warn at",
+      "saveThreshold": "Save",
+      "kinds": {
+        "RECEIVE": "Add stock (received)",
+        "DAMAGE": "Damaged or lost (−)",
+        "MANUAL_CORRECTION": "Correction (+ or −)",
+        "SALE": "Sale",
+        "CANCEL_RESTOCK": "Returned to stock (cancelled order)",
+        "RETURN": "Return"
+      },
+      "movements": "Recent stock movements",
+      "noMovements": "No movements yet."
+    },
+    "customers": {
+      "title": "Customers",
+      "lead": "Everyone who ordered, with their history.",
+      "search": "Search by name, phone or email",
+      "filter": "Search",
+      "count": "{n} customers",
+      "none": "No customers found.",
+      "ordersCount": "{n, plural, one {# order} other {# orders}}",
+      "lastOrder": "last",
+      "page": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "all": "All customers",
+      "statOrders": "Orders",
+      "statSpent": "Total spent",
+      "statAverage": "Average order",
+      "details": "Details",
+      "name": "Name",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "save": "Save",
+      "since": "Customer since",
+      "notes": "Private notes",
+      "noteHint": "Only staff see this",
+      "addNote": "Add note",
+      "noNotes": "No notes yet.",
+      "addresses": "Saved addresses",
+      "noAddresses": "No saved addresses.",
+      "orders": "Orders",
+      "noOrders": "No orders yet."
     }
   },
   "Store": {

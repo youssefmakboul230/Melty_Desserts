@@ -1,30 +1,42 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { getPermissions, getUser } from "@/server/auth";
+import { Tile, type IconName } from "@/components/admin/tiles";
 import { staffDb } from "@/server/admin-data";
+import { getPermissions, getUser } from "@/server/auth";
 
+/** The admin launcher: one big tile per area. Tiles only appear for people who hold the matching permission. */
 export default async function AdminHome({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Admin");
-  const ts = await getTranslations("Status");
   const [user, permissions] = await Promise.all([getUser(), getPermissions()]);
+  const can = (...p: string[]) => p.some((x) => (permissions as string[]).includes(x));
   const db = await staffDb();
-  const can = (p: string) => (permissions as string[]).includes(p);
-  const count = async (status: string) => can("orders.view") ? (await db.from("orders").select("id", { count: "exact", head: true }).eq("status", status)).count ?? 0 : null;
-  const [verify, confirmed] = await Promise.all([count("AWAITING_PAYMENT_VERIFICATION"), count("CONFIRMED")]);
+  const waiting = can("orders.view") ? (await db.from("orders").select("id", { count: "exact", head: true }).in("status", ["CONFIRMED", "AWAITING_PAYMENT_VERIFICATION"])).count ?? 0 : 0;
+  const tiles: { show: boolean; href?: string; icon: IconName; key: string; badge?: number; soon?: boolean }[] = [
+    { show: can("orders.view", "payments.view", "payments.verify"), href: "/admin/erp", icon: "erp", key: "erp", badge: waiting },
+    { show: can("catalog.view"), href: "/admin/catalog", icon: "catalog", key: "catalog" },
+    { show: can("inventory.view"), href: "/admin/inventory", icon: "inventory", key: "inventory" },
+    { show: can("customers.view"), href: "/admin/customers", icon: "customers", key: "customers" },
+    { show: can("delivery.manage", "settings.view"), href: "/admin/settings/delivery", icon: "delivery", key: "delivery" },
+    { show: can("settings.view", "settings.manage"), href: "/admin/settings/discounts", icon: "discount", key: "discounts" },
+    { show: can("settings.manage_sensitive"), href: "/admin/settings/instapay", icon: "instapay", key: "instapay" },
+    { show: can("finance.view", "reports.view"), icon: "sales", key: "sales", soon: true },
+    { show: can("finance.view"), icon: "profit", key: "profit", soon: true },
+    { show: can("finance.view"), icon: "expenses", key: "expenses", soon: true },
+    { show: can("catalog.manage"), icon: "offers", key: "offers", soon: true },
+    { show: can("catalog.manage"), icon: "bundles", key: "bundles", soon: true },
+  ];
   return (
     <>
-      <h1 className="text-3xl font-bold">{t("dashboard")}</h1>
-      <p className="text-plum-500">{t("signedInAs", { email: user?.email ?? "" })}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {verify !== null && <Link href="/admin/payments" className="rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md"><p className="text-4xl font-bold tabular-nums">{verify}</p><p className="mt-1 text-plum-500">{t("nav.payments")}</p></Link>}
-        {confirmed !== null && <Link href="/admin/orders?status=CONFIRMED" className="rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md"><p className="text-4xl font-bold tabular-nums">{confirmed}</p><p className="mt-1 text-plum-500">{t("orders.title")} · {ts("CONFIRMED")}</p></Link>}
+      <div>
+        <h1 className="text-3xl font-bold">{t("home.title")}</h1>
+        <p className="text-plum-500">{t("signedInAs", { email: user?.email ?? "" })}</p>
       </div>
-      <section className="rounded-2xl bg-white p-5">
-        <h2 className="mb-2 font-semibold">{t("yourPermissions")}</h2>
-        <ul className="flex flex-wrap gap-2 text-xs">{permissions.map((p) => <li key={p} className="rounded-full bg-plum/10 px-3 py-1">{p}</li>)}</ul>
-      </section>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tiles.filter((x) => x.show).map((x) => (
+          <Tile key={x.key} href={x.href} icon={x.icon} title={t(`tiles.${x.key}.title`)} desc={t(`tiles.${x.key}.desc`)} badge={x.badge} soon={x.soon} soonLabel={t("home.soon")} />
+        ))}
+      </div>
     </>
   );
 }
