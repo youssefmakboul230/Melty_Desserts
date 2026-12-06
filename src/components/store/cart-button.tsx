@@ -8,7 +8,7 @@ export function CartButton() {
   const { count, ready, lastAdded } = useCart();
   const shown = ready ? count : 0;
   return (
-    <Link href="/cart" aria-label={t("cartCount", { count: shown })} className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-plum/10">
+    <Link href="/cart" data-cart-target aria-label={t("cartCount", { count: shown })} className="relative inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-plum/10">
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 7h12l-1 12H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" />
       </svg>

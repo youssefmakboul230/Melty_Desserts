@@ -4,8 +4,8 @@ import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { createAdminClient } from "@/server/supabase-admin";
 
 export type QuoteLine = { variantId: string; name: string; label: string | null; unit: number; qty: number; total: number };
-export type QuoteIssue = { code: string; variant_id?: string; available?: number; min_subtotal?: number };
-export type Quote = { lines: QuoteLine[]; subtotal: number; deliveryFee: number; discount: number; total: number; code: string | null; issues: QuoteIssue[]; zone: { id: string; freeFrom: number | null } | null };
+export type QuoteIssue = { code: string; variant_id?: string; available?: number; min_subtotal?: number; max_km?: number; distance_km?: number };
+export type Quote = { lines: QuoteLine[]; subtotal: number; deliveryFee: number; discount: number; total: number; code: string | null; issues: QuoteIssue[]; zone: { id: string | null; freeFrom: number | null; distanceKm: number | null } | null };
 
 export type PlaceResult =
   | { ok: true; orderNumber: string; token: string; payment: "COD" | "INSTAPAY" }
@@ -13,19 +13,20 @@ export type PlaceResult =
 
 type RawQuote = {
   lines: { variant_id: string; name_en: string; name_ar: string; label_en: string | null; label_ar: string | null; unit_price: number; qty: number; line_total: number }[];
-  issues: QuoteIssue[]; subtotal: number; delivery_fee: number; discount: number; total: number; code: string | null; zone: { id: string; free_delivery_threshold: number | null } | null;
+  issues: QuoteIssue[]; subtotal: number; delivery_fee: number; discount: number; total: number; code: string | null; zone: { id: string | null; free_delivery_threshold: number | null; distance_km?: number } | null;
 };
 
 const itemsOf = (items: { variantId: string; qty: number }[]) => items.map((i) => ({ variant_id: i.variantId, qty: i.qty }));
 
 /** Price preview for the checkout page. The numbers come from the database, not from the browser. */
-export async function quoteAction(input: { items: { variantId: string; qty: number }[]; zoneId?: string | null; code?: string; locale: "en" | "ar" }): Promise<{ ok: true; quote: Quote } | { ok: false }> {
+export async function quoteAction(input: { items: { variantId: string; qty: number }[]; zoneId?: string | null; code?: string; lat?: number | null; lng?: number | null; locale: "en" | "ar" }): Promise<{ ok: true; quote: Quote } | { ok: false }> {
   const parsed = checkoutSchema.pick({ items: true, locale: true }).safeParse(input);
   const zoneOk = !input.zoneId || /^[0-9a-f-]{36}$/i.test(input.zoneId);
   const code = (input.code ?? "").trim().slice(0, 32);
-  if (!parsed.success || !zoneOk || !/^[A-Za-z0-9_-]*$/.test(code)) return { ok: false };
+  const geoOk = (input.lat == null && input.lng == null) || (typeof input.lat === "number" && typeof input.lng === "number" && Math.abs(input.lat) <= 90 && Math.abs(input.lng) <= 180);
+  if (!parsed.success || !zoneOk || !geoOk || !/^[A-Za-z0-9_-]*$/.test(code)) return { ok: false };
   try {
-    const { data, error } = await createAdminClient().rpc("compute_quote", { p_items: itemsOf(parsed.data.items), p_zone: input.zoneId || null, p_code: code || null });
+    const { data, error } = await createAdminClient().rpc("compute_quote", { p_items: itemsOf(parsed.data.items), p_zone: input.zoneId || null, p_code: code || null, p_lat: input.lat ?? null, p_lng: input.lng ?? null });
     if (error || !data) return { ok: false };
     const q = data as RawQuote;
     const ar = parsed.data.locale === "ar";
@@ -34,7 +35,7 @@ export async function quoteAction(input: { items: { variantId: string; qty: numb
       quote: {
         lines: q.lines.map((l) => ({ variantId: l.variant_id, name: ar ? l.name_ar : l.name_en, label: (ar ? l.label_ar ?? l.label_en : l.label_en ?? l.label_ar) ?? null, unit: Number(l.unit_price), qty: l.qty, total: Number(l.line_total) })),
         subtotal: Number(q.subtotal), deliveryFee: Number(q.delivery_fee), discount: Number(q.discount), total: Number(q.total), code: q.code, issues: q.issues,
-        zone: q.zone ? { id: q.zone.id, freeFrom: q.zone.free_delivery_threshold == null ? null : Number(q.zone.free_delivery_threshold) } : null,
+        zone: q.zone ? { id: q.zone.id, freeFrom: q.zone.free_delivery_threshold == null ? null : Number(q.zone.free_delivery_threshold), distanceKm: q.zone.distance_km == null ? null : Number(q.zone.distance_km) } : null,
       },
     };
   } catch {
@@ -53,7 +54,7 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
   try {
     const { data, error } = await createAdminClient().rpc("place_order", {
       p: {
-        items: itemsOf(d.items), zone_id: d.zoneId, code: d.code || null, name: d.name, phone: d.phone, whatsapp: d.whatsapp ?? null,
+        items: itemsOf(d.items), zone_id: d.zoneId ?? null, lat: d.lat ?? null, lng: d.lng ?? null, code: d.code || null, name: d.name, phone: d.phone, whatsapp: d.whatsapp ?? null,
         address_line: d.addressLine, address_details: d.addressDetails ?? null, notes: d.notes ?? null,
         payment_method: d.paymentMethod, locale: d.locale, idempotency_key: d.idempotencyKey,
       },

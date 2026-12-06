@@ -1,7 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Flash } from "@/components/admin/flash";
 import { formatMoney } from "@/lib/store/money";
-import { listZones } from "@/server/admin-data";
+import { DeliveryPricingForm } from "@/components/admin/delivery-pricing-form";
+import { listZones, readDeliveryPricing } from "@/server/admin-data";
 import { deleteZoneAction, saveZoneAction } from "@/server/admin-actions";
 import { requireStaffPage } from "@/server/auth";
 
@@ -15,7 +16,7 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
   const { permissions } = await requireStaffPage(locale);
   const t = await getTranslations({ locale, namespace: "Admin.delivery" });
   const tc = await getTranslations({ locale, namespace: "Admin.common" });
-  const zones = await listZones();
+  const [zones, pricing] = await Promise.all([listZones(), readDeliveryPricing()]);
   const manage = permissions.includes("delivery.manage");
   const form = (z: Record<string, any> | null) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
     <form action={saveZoneAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -31,13 +32,15 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
       <button className="rounded-full bg-plum px-5 py-2 text-sm font-semibold text-blush sm:col-span-2 lg:col-span-4 lg:w-fit">{tc("save")}</button>
     </form>
   );
-  const okText = sp.ok === "saved" ? t("messages.saved") : sp.ok === "deleted" ? t("messages.deleted") : null;
+  const okText = sp.ok === "pricing" ? t("messages.pricing") : sp.ok === "saved" ? t("messages.saved") : sp.ok === "deleted" ? t("messages.deleted") : null;
   const errText = sp.err ? (["forbidden", "invalid", "failed"].includes(sp.err) ? tc(sp.err) : tc("failed")) : null;
   return (
     <>
       <h1 className="text-3xl font-bold">{t("title")}</h1>
       <p className="text-plum-500">{t("lead")}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />
+      <DeliveryPricingForm value={pricing} canEdit={permissions.includes("settings.manage")} />
+      <h2 className="pt-2 text-xl font-bold">{t("zonesTitle")}</h2>
       {zones.length === 0 && <p className="rounded-2xl bg-amber-50 p-4 text-sm">{t("none")}</p>}
       <ul className="space-y-3">
         {zones.map((z) => (

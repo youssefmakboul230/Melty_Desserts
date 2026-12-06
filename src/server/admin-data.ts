@@ -111,3 +111,11 @@ export async function readInstapay() {
   const { data } = await (await staffDb()).from("business_settings").select("value").eq("key", "instapay").maybeSingle();
   return (data?.value ?? {}) as { link?: string; account_name?: string; account_handle?: string; instructions_en?: string; instructions_ar?: string };
 }
+
+export type DeliveryPricing = { mode: "ZONE" | "DISTANCE"; shop_lat: number | null; shop_lng: number | null; base_fee: number; per_km: number; min_fee: number; max_km: number | null; free_from: number | null };
+export async function readDeliveryPricing(): Promise<DeliveryPricing> {
+  const { data } = await (await staffDb()).from("business_settings").select("value").eq("key", "delivery_pricing").maybeSingle();
+  const v = (data?.value ?? {}) as Record<string, unknown>;
+  const n = (x: unknown) => (x === null || x === undefined || x === "" ? null : Number(x));
+  return { mode: v.mode === "DISTANCE" ? "DISTANCE" : "ZONE", shop_lat: n(v.shop_lat), shop_lng: n(v.shop_lng), base_fee: n(v.base_fee) ?? 0, per_km: n(v.per_km) ?? 0, min_fee: n(v.min_fee) ?? 0, max_km: n(v.max_km), free_from: n(v.free_from) };
+}

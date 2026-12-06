@@ -362,3 +362,60 @@ describe("customers cannot read other people's orders or any payment data", () =
     await s.denied("select * from public.payment_proofs");
   });
 });
+
+describe("delivery priced by distance from the shop", () => {
+  const cfg = async (over: Record<string, unknown> = {}) => {
+    await s.su();
+    await s.q("update public.business_settings set value = $1::jsonb where key = 'delivery_pricing'", [JSON.stringify({
+      mode: "DISTANCE", shop_lat: 30.0444, shop_lng: 31.2357, base_fee: 20, per_km: 5, min_fee: 0, max_km: null, free_from: null, ...over,
+    })]);
+    await s.service();
+  };
+  const q = async (lat: number | null, lng: number | null) =>
+    (await s.q<{ r: { issues: { code: string }[]; delivery_fee: number; total: number; zone: { distance_km: number } | null } }>(
+      "select public.compute_quote($1::jsonb, null, null, $2, $3) r", [JSON.stringify([{ variant_id: f.variant, qty: 1 }]), lat, lng])).rows[0].r;
+
+  it("charges base + per-km x distance (about 9.6 km east of the shop)", async () => {
+    await cfg();
+    const r = await q(30.0444, 31.3357);
+    expect(r.issues).toEqual([]);
+    expect(r.zone!.distance_km).toBeGreaterThan(9.4);
+    expect(r.zone!.distance_km).toBeLessThan(9.8);
+    expect(r.delivery_fee).toBe(Math.round(20 + 5 * r.zone!.distance_km));
+    expect(r.total).toBe(100 + r.delivery_fee);
+  });
+  it("is free only when free_from is explicitly set and reached", async () => {
+    await cfg();
+    expect((await q(30.0444, 31.3357)).delivery_fee).toBeGreaterThan(0);          // off by default, even for big orders
+    await cfg({ free_from: 100 });
+    expect((await q(30.0444, 31.3357)).delivery_fee).toBe(0);
+  });
+  it("needs a location, rejects nonsense, and enforces the maximum distance", async () => {
+    await cfg();
+    expect((await q(null, null)).issues.map((i) => i.code)).toEqual(["LOCATION_REQUIRED"]);
+    expect((await q(95, 31)).issues.map((i) => i.code)).toEqual(["LOCATION_INVALID"]);
+    await cfg({ max_km: 5 });
+    expect((await q(30.0444, 31.3357)).issues.map((i) => i.code)).toEqual(["OUT_OF_RANGE"]);
+    await cfg({ shop_lat: null, shop_lng: null });
+    expect((await q(30.0444, 31.3357)).issues.map((i) => i.code)).toEqual(["DELIVERY_NOT_CONFIGURED"]);
+  });
+  it("an order stores the pin and distance, with no zone, and the server price (not the client's)", async () => {
+    await cfg();
+    const r = await place({ zone_id: null, lat: 30.0444, lng: 31.3357, delivery_fee: 0 });
+    const o = await orderOf(r.order_id);
+    expect(o.delivery_zone_id).toBeNull();
+    expect(Number(o.delivery_lat)).toBeCloseTo(30.0444, 4);
+    expect(Number(o.delivery_distance_km)).toBeGreaterThan(9);
+    expect(Number(o.delivery_fee)).toBeGreaterThan(60);
+    expect(String(o.delivery_zone_name)).toContain("9.");
+  });
+  it("zone mode still works and ignores the pin for pricing", async () => {
+    await s.su();
+    await s.q("update public.business_settings set value = jsonb_set(value, '{mode}', '\"ZONE\"') where key = 'delivery_pricing'");
+    await s.service();
+    const r = await place({ lat: 30.1, lng: 31.4 });
+    const o = await orderOf(r.order_id);
+    expect(Number(o.delivery_fee)).toBe(30);
+    expect(o.delivery_zone_id).toBe(zone);
+  });
+});

@@ -9,7 +9,7 @@ export function ProductGallery({ images, name, placeholderLabel, labelThumb }: {
   const [active, setActive] = useState(0);
   if (images.length === 0) {
     return (
-      <div role="img" aria-label={placeholderLabel} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-blush to-blush-100">
+      <div data-fly-source role="img" aria-label={placeholderLabel} className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-blush to-blush-100">
         <LogoMark className="h-1/2 w-auto text-plum/25" />
         <span className="absolute inset-x-0 bottom-4 text-center text-sm font-medium text-plum-300">{placeholderLabel}</span>
       </div>
@@ -18,7 +18,7 @@ export function ProductGallery({ images, name, placeholderLabel, labelThumb }: {
   const current = images[Math.min(active, images.length - 1)];
   return (
     <div className="space-y-3">
-      <div className="aspect-square overflow-hidden rounded-3xl bg-blush-100">
+      <div data-fly-source className="aspect-square overflow-hidden rounded-3xl bg-blush-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={current.url} alt={current.alt || name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
       </div>

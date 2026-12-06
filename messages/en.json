@@ -197,7 +197,9 @@
         "locked": "The price can no longer be changed for this order.",
         "log": "Price changes",
         "logLine": "Delivery {oldFee} → {newFee}, discount {oldDisc} → {newDisc}, total {oldTotal} → {newTotal}"
-      }
+      },
+      "openMap": "Open delivery location on the map",
+      "distanceKm": "{km} km from the shop"
     },
     "payments": {
       "title": "Payment verification",
@@ -224,7 +226,28 @@
       "messages": {
         "saved": "Zone saved.",
         "deleted": "Zone removed.",
-        "inUse": "This zone has orders, so it was deactivated instead of removed."
+        "inUse": "This zone has orders, so it was deactivated instead of removed.",
+        "pricing": "Delivery pricing saved."
+      },
+      "zonesTitle": "Delivery zones (used when pricing is by area)",
+      "pricing": {
+        "title": "How is delivery priced?",
+        "lead": "Choose one method. Delivery is always charged unless you enter a free-delivery amount below.",
+        "modeZone": "By area",
+        "modeZoneHint": "A fixed fee for each delivery zone below.",
+        "modeDistance": "By distance (per km)",
+        "modeDistanceHint": "Base fee + fee per km, measured in a straight line from your shop to the pin the customer drops on the map.",
+        "shopLocation": "Your shop location",
+        "shopSet": "Shop location set ({lat}, {lng}).",
+        "shopMissing": "Not set yet. Tap the map to place the pin on your shop.",
+        "mapHint": "Tap the map or drag the pin to your shop.",
+        "baseFee": "Base fee (EGP)",
+        "perKm": "Fee per km (EGP)",
+        "minFee": "Minimum fee (EGP)",
+        "maxKm": "Max delivery distance (km, optional)",
+        "formula": "Fee = base fee + (fee per km × km), rounded to whole pounds, never below the minimum. Leave the max distance empty for no limit.",
+        "freeFrom": "Free delivery from (EGP, optional)",
+        "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free for orders at or above it."
       }
     },
     "discounts": {
@@ -457,9 +480,9 @@
       "delivery": "Delivery",
       "zone": "Delivery area",
       "zonePlaceholder": "Choose your area",
-      "address": "Street address",
+      "address": "Street and area",
       "addressDetails": "Building, floor, apartment, landmark",
-      "notes": "Order notes (optional)",
+      "notes": "Note (optional)",
       "eta": "Estimated delivery: {min}–{max} minutes",
       "noZones": "Delivery is not available yet. Please contact us on WhatsApp to place your order.",
       "payment": "Payment",
@@ -493,8 +516,29 @@
         "stock": "Only {count} of {name} left.",
         "zone": "Please choose your delivery area.",
         "required": "Required",
-        "phone": "Enter a valid mobile number"
-      }
+        "phone": "Enter a valid mobile number",
+        "location": "Please pin your delivery location on the map.",
+        "outOfRange": "Sorry, this location is {distance} km away and we deliver up to {max} km.",
+        "notConfigured": "Delivery is not set up yet. Please contact us on WhatsApp."
+      },
+      "where": "Where should we deliver?",
+      "building": "Building",
+      "floor": "Floor",
+      "apartment": "Apartment",
+      "landmark": "Landmark (optional)",
+      "notesPlaceholder": "A gift message, or anything we should know",
+      "mapSearchPlaceholder": "Search for your street or area",
+      "mapSearch": "Search",
+      "mapSearching": "Searching…",
+      "useMyLocation": "Use my location",
+      "mapHint": "Tap the map or drag the pin to your door. Delivery is priced from this point.",
+      "mapNotFound": "We couldn't find that place. Tap the map to place the pin.",
+      "geoDenied": "We couldn't get your location. Tap the map to place the pin.",
+      "mapLabel": "Delivery location map",
+      "locationOptional": "Pin your door on the map (optional) so the driver finds you easily.",
+      "pinFirst": "Pin your location on the map",
+      "distanceFee": "Delivery · {km} km",
+      "distanceHint": "Delivery = {base} + {perKm} per km from our kitchen."
     },
     "order": {
       "title": "Order {number}",
@@ -518,7 +562,10 @@
         "steps": "Open the InstaPay link, then transfer the exact amount yourself. The amount is not filled in automatically.",
         "notConfigured": "Payment details will be sent to you on WhatsApp shortly.",
         "copy": "Copy",
-        "copied": "Copied"
+        "copied": "Copied",
+        "proceed": "Proceed to InstaPay",
+        "proceedAmount": "Pay {amount} securely with InstaPay",
+        "proceedHint": "Opens InstaPay in a new tab. After you pay, come back here and upload the transfer screenshot so we can confirm your order."
       },
       "proof": {
         "title": "After you transfer, send us the proof",

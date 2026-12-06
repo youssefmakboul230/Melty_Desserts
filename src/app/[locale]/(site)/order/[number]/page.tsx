@@ -5,6 +5,7 @@ import { OrderSummary } from "@/components/store/order-summary";
 import { PageHeading } from "@/components/store/page-heading";
 import { PaymentPanel } from "@/components/store/payment-panel";
 import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/store/money";
 import { waDigits } from "@/lib/checkout/phone";
 import { getInstapayInfo, getOrderByToken } from "@/server/orders-public";
 import { getPublicSettings, whatsappDigits } from "@/server/content";
@@ -32,6 +33,20 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
       <PageHeading title={t("title", { number: order.number })} lead={headline} />
+      {awaitingProof && instapay?.link && (
+        <a href={instapay.link} target="_blank" rel="noopener noreferrer"
+          className="group flex items-center gap-4 rounded-3xl bg-gradient-to-br from-plum to-plum-700 p-5 text-blush shadow-xl shadow-plum/25 transition hover:-translate-y-0.5 hover:shadow-2xl">
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blush/15 ring-1 ring-blush/30">
+            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3" /><path d="M18 7 15 10M6 17l3-3" /></svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-xl font-bold">{t("pay.proceed")}</span>
+            <span className="block text-sm text-blush/80">{t("pay.proceedAmount", { amount: formatMoney(order.total, locale) })}</span>
+          </span>
+          <span aria-hidden="true" className="text-2xl transition group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">→</span>
+        </a>
+      )}
+      {awaitingProof && instapay?.link && <p className="-mt-3 px-2 text-sm text-plum-500">{t("pay.proceedHint")}</p>}
       <p className="rounded-2xl bg-blush/50 px-4 py-3 text-sm">{t("saveLink")}</p>
       <PaymentPanel number={order.number} token={token} total={order.total} customerName={order.name} instapay={instapay} whatsapp={wa ? waDigits(wa) : null} awaitingProof={awaitingProof} rejection={rejection} />
       <OrderSummary order={order} locale={locale} />

@@ -19,7 +19,9 @@ export const checkoutSchema = z.object({
   name: text(2, 160),
   phone,
   whatsapp: optionalPhone,
-  zoneId: z.uuid(),
+  zoneId: z.uuid().optional(),                 // required in zone mode (the database enforces it); unused in distance mode
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
   addressLine: text(5, 300),
   addressDetails: z.string().trim().max(300).optional(),
   notes: z.string().trim().max(500).optional(),

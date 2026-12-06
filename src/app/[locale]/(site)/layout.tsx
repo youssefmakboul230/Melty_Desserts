@@ -3,7 +3,7 @@ import { CartProvider } from "@/components/store/cart-provider";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
-import { getContent, getPublicSettings } from "@/server/content";
+import { getContent, getPublicSettings, whatsappDigits } from "@/server/content";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ export default async function SiteLayout({ children, params }: { children: React
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Store" });
   const [{ contact, availability }, content] = await Promise.all([getPublicSettings(), getContent(locale, ["site.footer"])]);
+  const waDigits = whatsappDigits(contact.whatsapp_number);
   const closedMsg = locale === "ar" ? availability.message_ar : availability.message_en;
   return (
     <CartProvider>
@@ -20,7 +21,7 @@ export default async function SiteLayout({ children, params }: { children: React
       <Header locale={locale} />
       <main id="main" className="min-h-[60vh]">{children}</main>
       <Footer locale={locale} contact={contact} about={content["site.footer"]?.about as string | undefined} />
-      <WhatsAppButton locale={locale} number={contact.whatsapp_number} />
+      {waDigits && <WhatsAppButton digits={waDigits} />}
     </CartProvider>
   );
 }

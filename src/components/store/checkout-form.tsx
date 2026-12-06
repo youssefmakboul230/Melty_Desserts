@@ -1,22 +1,30 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
+import type { DeliveryConfig } from "@/server/delivery";
 import { useCart } from "./cart-provider";
+import type { Point } from "./location-picker";
+
+const LocationPicker = dynamic(() => import("./location-picker"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-blush/40 sm:h-80" /> });
 
 export type CheckoutZone = { id: string; name: string; fee: number; freeFrom: number | null; minMinutes: number | null; maxMinutes: number | null };
 type Method = "COD" | "INSTAPAY";
 
 const field = "w-full rounded-2xl border border-plum/20 bg-white px-4 py-3 text-base outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 aria-[invalid=true]:border-red-600";
 
-export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
+export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config: DeliveryConfig }) {
   const t = useTranslations("Store.checkout");
   const locale = useLocale() as "en" | "ar";
   const router = useRouter();
   const { items, ready, clear } = useCart();
+  const distance = config.mode === "DISTANCE";
   const [zoneId, setZoneId] = useState("");
+  const [pin, setPin] = useState<Point | null>(null);
+  const [street, setStreet] = useState("");
   const [method, setMethod] = useState<Method>("COD");
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState("");
@@ -27,16 +35,16 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
   const reqId = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const sig = JSON.stringify({ items, zoneId, code, locale });
+  const sig = JSON.stringify({ items, zoneId, code, locale, pin });
   useEffect(() => {
     if (!ready || items.length === 0) return;
     const id = ++reqId.current;
     const timer = setTimeout(async () => {
-      const r = await quoteAction({ items, zoneId: zoneId || null, code, locale });
+      const r = await quoteAction({ items, zoneId: zoneId || null, code, lat: pin?.lat ?? null, lng: pin?.lng ?? null, locale });
       if (id === reqId.current && r.ok) setQuote(r.quote);
     }, 200);
     return () => clearTimeout(timer);
-  }, [sig, ready, items, zoneId, code, locale]);
+  }, [sig, ready, items, zoneId, code, locale, pin]);
 
   if (!ready) return <p className="py-20 text-center text-plum-300">…</p>;
   if (items.length === 0) {
@@ -47,7 +55,7 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
       </div>
     );
   }
-  if (zones.length === 0) return <p className="rounded-3xl bg-white p-6 text-center">{t("noZones")}</p>;
+  if (!distance && zones.length === 0) return <p className="rounded-3xl bg-white p-6 text-center">{t("noZones")}</p>;
 
   const fresh = quote;      // the last numbers stay visible while a new price loads
   const zone = zones.find((z) => z.id === zoneId);
@@ -55,16 +63,23 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
   const itemIssues = fresh?.issues.filter((i) => i.variant_id) ?? [];
   const nameOf = (id?: string) => fresh?.lines.find((l) => l.variantId === id)?.name ?? "";
   const bad = (f: string) => !!error?.fields?.includes(f);
+  const geoIssue = fresh?.issues.find((i) => i.code === "OUT_OF_RANGE" || i.code === "DELIVERY_NOT_CONFIGURED");
+  const km = fresh?.zone?.distanceKm ?? null;
+  const labels = { searchPlaceholder: t("mapSearchPlaceholder"), search: t("mapSearch"), searching: t("mapSearching"), useMyLocation: t("useMyLocation"), hint: t("mapHint"), notFound: t("mapNotFound"), geoDenied: t("geoDenied"), mapLabel: t("mapLabel") };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const fd = new FormData(e.currentTarget);
-    if (!zoneId) { setError({ kind: "invalid", fields: ["zoneId"] }); return; }
+    if (!distance && !zoneId) { setError({ kind: "invalid", fields: ["zoneId"] }); return; }
+    if (distance && !pin) { setError({ kind: "location" }); return; }
+    const details = [["building", fd.get("building")], ["floor", fd.get("floor")], ["apartment", fd.get("apartment")]]
+      .filter(([, v]) => String(v ?? "").trim()).map(([k, v]) => `${t(k as "building")} ${String(v).trim()}`)
+      .concat(String(fd.get("landmark") ?? "").trim() ? [String(fd.get("landmark")).trim()] : []).join("، ");
     setBusy(true); setError(null);
     const res = await placeOrderAction({
-      name: fd.get("name"), phone: fd.get("phone"), whatsapp: fd.get("whatsapp") || undefined, zoneId, addressLine: fd.get("addressLine"),
-      addressDetails: fd.get("addressDetails") || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
+      name: fd.get("name"), phone: fd.get("phone"), whatsapp: fd.get("whatsapp") || undefined, zoneId: zoneId || undefined, lat: pin?.lat, lng: pin?.lng, addressLine: street,
+      addressDetails: details || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
       items, locale, idempotencyKey: key, website: fd.get("website") ?? "",
     });
     if (res.ok) {
@@ -73,7 +88,7 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
       return;
     }
     setBusy(false);
-    setError({ kind: res.error, fields: res.fields, issues: res.issues });
+    setError({ kind: res.issues?.some((i) => i.code === "LOCATION_REQUIRED") ? "location" : res.error, fields: res.fields, issues: res.issues });
     if (res.error === "invalid") formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }
 
@@ -97,22 +112,28 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
         </section>
 
         <section role="group" aria-labelledby="co-h2" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
-          <h2 id="co-h2" className="font-display text-xl font-bold">{t("delivery")}</h2>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("zone")}
-            <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
-              <option value="">{t("zonePlaceholder")}</option>
-              {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
-            </select>
-            {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
-          </label>
+          <h2 id="co-h2" className="font-display text-xl font-bold">{t("where")}</h2>
+          <LocationPicker value={pin} onChange={setPin} onAddress={(a) => setStreet((cur) => cur.trim() ? cur : a)} labels={labels} lang={locale} />
+          <p className="text-sm text-plum-500">{distance ? t("distanceHint", { base: formatMoney(config.baseFee, locale), perKm: formatMoney(config.perKm, locale) }) : t("locationOptional")}</p>
+          {!distance && (
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("zone")}
+              <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
+                <option value="">{t("zonePlaceholder")}</option>
+                {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
+              </select>
+              {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
+            </label>
+          )}
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("address")}
-            <input name="addressLine" required minLength={5} maxLength={300} autoComplete="street-address" aria-invalid={bad("addressLine")} className={field} />
+            <input value={street} onChange={(e) => setStreet(e.target.value)} required minLength={5} maxLength={300} autoComplete="street-address" aria-invalid={bad("addressLine")} className={field} />
           </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("addressDetails")}
-            <input name="addressDetails" maxLength={300} className={field} />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("notes")}
-            <textarea name="notes" rows={2} maxLength={500} className={field} />
+          <div className="grid grid-cols-3 gap-3">
+            {(["building", "floor", "apartment"] as const).map((k) => (
+              <label key={k} className="flex flex-col gap-1.5 text-sm font-medium">{t(k)}<input name={k} maxLength={40} className={field} /></label>
+            ))}
+          </div>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("landmark")}
+            <input name="landmark" maxLength={150} className={field} />
           </label>
         </section>
 
@@ -124,6 +145,9 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
               <span><span className="block font-semibold">{m === "COD" ? t("cod") : t("instapay")}</span><span className="block text-sm text-plum-500">{m === "COD" ? t("codHint") : t("instapayHint")}</span></span>
             </label>
           ))}
+          <label className="flex flex-col gap-1.5 pt-3 text-sm font-medium">{t("notes")}
+            <textarea name="notes" rows={3} maxLength={500} placeholder={t("notesPlaceholder")} className={field} />
+          </label>
         </section>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 opacity-0" />
       </div>
@@ -143,8 +167,8 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
         {code && fresh?.code && <p className="text-sm text-green-800">{t("codeApplied")}: {fresh.code}</p>}
         <dl className="space-y-2 border-t border-plum/10 pt-3 text-sm">
           <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(fresh?.subtotal ?? 0, locale)}</dd></div>
-          <div className="flex justify-between"><dt>{t("deliveryFee")}</dt><dd className="tabular-nums">{!zoneId ? <span className="text-plum-300">{t("chooseZone")}</span> : fresh?.deliveryFee === 0 ? t("free") : formatMoney(fresh?.deliveryFee ?? 0, locale)}</dd></div>
-          {zone?.freeFrom != null && fresh?.deliveryFee !== 0 && <p className="text-xs text-plum-300">{t("freeFrom", { amount: formatMoney(zone.freeFrom, locale) })}</p>}
+          <div className="flex justify-between"><dt>{distance && km !== null ? t("distanceFee", { km }) : t("deliveryFee")}</dt><dd className="tabular-nums">{(distance ? !pin : !zoneId) ? <span className="text-plum-300">{distance ? t("pinFirst") : t("chooseZone")}</span> : geoIssue ? "—" : fresh?.deliveryFee === 0 ? t("free") : formatMoney(fresh?.deliveryFee ?? 0, locale)}</dd></div>
+          {(distance ? config.freeFrom : zone?.freeFrom) != null && fresh?.deliveryFee !== 0 && <p className="text-xs text-plum-300">{t("freeFrom", { amount: formatMoney((distance ? config.freeFrom : zone?.freeFrom) ?? 0, locale) })}</p>}
           {(fresh?.discount ?? 0) > 0 && <div className="flex justify-between text-green-800"><dt>{t("discount")}</dt><dd className="tabular-nums">−{formatMoney(fresh!.discount, locale)}</dd></div>}
           <div className="flex justify-between border-t border-plum/10 pt-3 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(fresh?.total ?? 0, locale)}</dd></div>
         </dl>
@@ -154,8 +178,9 @@ export function CheckoutForm({ zones }: { zones: CheckoutZone[] }) {
             <li><Link href="/cart" className="underline">{t("backToCart")}</Link></li>
           </ul>
         )}
+        {geoIssue && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{geoIssue.code === "OUT_OF_RANGE" ? t("errors.outOfRange", { distance: geoIssue.distance_km ?? 0, max: geoIssue.max_km ?? 0 }) : t("errors.notConfigured")}</p>}
         {error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t(`errors.${error.kind as "invalid"}`)}{bad("zoneId") ? ` ${t("errors.zone")}` : ""}</p>}
-        <button disabled={busy || itemIssues.length > 0} className="w-full rounded-full bg-plum px-6 py-4 text-base font-semibold text-blush shadow-lg shadow-plum/25 transition hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-60">
+        <button disabled={busy || itemIssues.length > 0 || !!geoIssue} className="w-full rounded-full bg-plum px-6 py-4 text-base font-semibold text-blush shadow-lg shadow-plum/25 transition hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? t("placing") : t("place")}
         </button>
         <p className="text-center text-xs text-plum-300">{t("terms")}</p>

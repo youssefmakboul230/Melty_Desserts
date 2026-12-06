@@ -60,7 +60,6 @@ export function PaymentPanel({ number, token, total, customerName, instapay, wha
           </dl>
           <p className="text-sm text-plum-500">{t("pay.steps")}</p>
           {instapay.instructions && <p className="whitespace-pre-line text-sm">{instapay.instructions}</p>}
-          {instapay.link && <a href={instapay.link} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-plum px-7 py-3 font-semibold text-blush shadow-lg shadow-plum/20 transition hover:bg-plum-700">{t("pay.openLink")} ↗</a>}
         </div>
       ) : <p className="rounded-2xl bg-blush/40 p-4 text-sm">{t("pay.notConfigured")}</p>}
 

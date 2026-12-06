@@ -193,6 +193,27 @@ export async function saveZoneAction(f: FormData) {
   });
   done("settings/delivery", loc, "ok", "saved");
 }
+const pricingSchema = z.object({
+  mode: z.enum(["ZONE", "DISTANCE"]),
+  shop_lat: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().min(-90).max(90).nullable()),
+  shop_lng: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().min(-180).max(180).nullable()),
+  base_fee: money, per_km: money, min_fee: money, max_km: optNum(5000).refine((v) => v === null || v > 0), free_from: optNum(1_000_000).refine((v) => v === null || v > 0),
+}).refine((d) => d.mode !== "DISTANCE" || (d.shop_lat !== null && d.shop_lng !== null));
+
+/** Delivery pricing mode: fixed fee per area, or base + per-km from the shop. Free delivery stays off unless a threshold is entered. */
+export async function saveDeliveryPricingAction(f: FormData) {
+  const loc = locale.catch("en").parse(f.get("locale"));
+  const raw = { mode: str(f, "mode"), shop_lat: str(f, "shop_lat"), shop_lng: str(f, "shop_lng"), base_fee: str(f, "base_fee") || "0", per_km: str(f, "per_km") || "0", min_fee: str(f, "min_fee") || "0", max_km: str(f, "max_km"), free_from: str(f, "free_from") };
+  const p = pricingSchema.safeParse(raw);
+  if (!p.success) done("settings/delivery", loc, "err", "invalid");
+  await guarded("settings.manage", loc, "settings/delivery", async (u) => {
+    const { data, error } = await (await staffDb()).from("business_settings").update({ value: p.data, updated_by: u.id }).eq("key", "delivery_pricing").select("key");
+    const k = dbError(error); if (k) done("settings/delivery", loc, "err", k);
+    if (!data?.length) done("settings/delivery", loc, "err", "failed");
+  });
+  done("settings/delivery", loc, "ok", "pricing");
+}
+
 export async function deleteZoneAction(f: FormData) {
   const loc = locale.catch("en").parse(f.get("locale")); const id = uuid.safeParse(str(f, "id"));
   if (!id.success) done("settings/delivery", loc, "err", "invalid");
