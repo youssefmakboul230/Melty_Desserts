@@ -17,7 +17,7 @@ export function DeliveryPricingForm({ value, canEdit }: { value: PricingValue; c
   const locale = useLocale();
   const [mode, setMode] = useState(value.mode);
   const [shop, setShop] = useState<Point | null>(value.shop_lat !== null && value.shop_lng !== null ? { lat: value.shop_lat, lng: value.shop_lng } : null);
-  const labels = { searchPlaceholder: tm("mapSearchPlaceholder"), search: tm("mapSearch"), searching: tm("mapSearching"), useMyLocation: tm("useMyLocation"), hint: t("mapHint"), notFound: tm("mapNotFound"), geoDenied: tm("geoDenied"), mapLabel: tm("mapLabel") };
+  const labels = { searchPlaceholder: tm("mapSearchPlaceholder"), search: tm("mapSearch"), searching: tm("mapSearching"), useMyLocation: tm("useMyLocation"), hint: t("mapHint"), notFound: tm("mapNotFound"), geoDenied: tm("geoDenied"), geoBlocked: tm("geoBlocked"), geoUnavailable: tm("geoUnavailable"), geoTimeout: tm("geoTimeout"), mapLabel: tm("mapLabel") };
   return (
     <form action={saveDeliveryPricingAction} className="space-y-5 rounded-2xl bg-white p-5">
       <input type="hidden" name="locale" value={locale} />

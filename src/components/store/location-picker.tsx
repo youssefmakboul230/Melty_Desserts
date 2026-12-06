@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 
-export type PickerLabels = { searchPlaceholder: string; search: string; searching: string; useMyLocation: string; hint: string; notFound: string; geoDenied: string; mapLabel: string };
+export type PickerLabels = { searchPlaceholder: string; search: string; searching: string; useMyLocation: string; hint: string; notFound: string; geoDenied: string; geoBlocked: string; geoUnavailable: string; geoTimeout: string; mapLabel: string };
 export type Point = { lat: number; lng: number };
 
 const CAIRO: Point = { lat: 30.0444, lng: 31.2357 };
@@ -80,13 +80,28 @@ export default function LocationPicker({ value, onChange, onAddress, labels, lan
     } catch { setMsg(labels.notFound); }
     setBusy(false);
   }
+  const watching = useRef<PermissionStatus | null>(null);
   function locate() {
     if (!navigator.geolocation) { setMsg(labels.geoDenied); return; }
     setMsg(labels.searching);
     navigator.geolocation.getCurrentPosition(
       (pos) => { setMsg(null); goTo({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 17); },
-      () => setMsg(labels.geoDenied), { enableHighAccuracy: true, timeout: 10000 });
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setMsg(labels.geoBlocked);
+          // as soon as the person allows location in the browser, continue by itself
+          if (!watching.current && navigator.permissions?.query) {
+            navigator.permissions.query({ name: "geolocation" }).then((st) => {
+              watching.current = st;
+              st.onchange = () => { if (st.state === "granted") { st.onchange = null; watching.current = null; locate(); } };
+            }).catch(() => {});
+          }
+        } else if (err.code === err.POSITION_UNAVAILABLE) setMsg(labels.geoUnavailable);
+        else setMsg(labels.geoTimeout);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
+  useEffect(() => () => { if (watching.current) watching.current.onchange = null; }, []);
 
   return (
     <div className="space-y-3">
@@ -96,7 +111,7 @@ export default function LocationPicker({ value, onChange, onAddress, labels, lan
         <button type="button" onClick={search} disabled={busy} className="flex-1 rounded-full border-2 border-plum px-5 py-3 text-sm font-semibold transition hover:bg-plum hover:text-blush disabled:opacity-60">{labels.search}</button>
         <button type="button" onClick={locate} className="flex-1 rounded-full border-2 border-plum/25 px-5 py-3 text-sm font-semibold transition hover:border-plum">{labels.useMyLocation}</button>
       </div>
-      {msg && <p role="status" className="text-sm text-plum-500">{msg}</p>}
+      {msg && <p role="status" className="rounded-2xl bg-blush/50 px-4 py-3 text-sm font-medium text-plum">{msg}</p>}
       <div className="relative overflow-hidden rounded-3xl ring-1 ring-plum/15">
         <div ref={el} dir="ltr" role="application" aria-label={labels.mapLabel} className="z-0 h-72 w-full sm:h-80" />
         {!value && <p className="pointer-events-none absolute inset-x-4 bottom-8 z-[500] rounded-2xl bg-plum/85 px-4 py-3 text-center text-sm font-medium text-blush backdrop-blur">{labels.hint}</p>}

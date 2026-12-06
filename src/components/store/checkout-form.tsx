@@ -65,7 +65,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
   const bad = (f: string) => !!error?.fields?.includes(f);
   const geoIssue = fresh?.issues.find((i) => i.code === "OUT_OF_RANGE" || i.code === "DELIVERY_NOT_CONFIGURED");
   const km = fresh?.zone?.distanceKm ?? null;
-  const labels = { searchPlaceholder: t("mapSearchPlaceholder"), search: t("mapSearch"), searching: t("mapSearching"), useMyLocation: t("useMyLocation"), hint: t("mapHint"), notFound: t("mapNotFound"), geoDenied: t("geoDenied"), mapLabel: t("mapLabel") };
+  const labels = { searchPlaceholder: t("mapSearchPlaceholder"), search: t("mapSearch"), searching: t("mapSearching"), useMyLocation: t("useMyLocation"), hint: t("mapHint"), notFound: t("mapNotFound"), geoDenied: t("geoDenied"), geoBlocked: t("geoBlocked"), geoUnavailable: t("geoUnavailable"), geoTimeout: t("geoTimeout"), mapLabel: t("mapLabel") };
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
