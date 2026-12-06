@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const desc = p.description?.slice(0, 160);
   return {
     title: p.name, description: desc, alternates: pageAlternates(locale, `/product/${slug}`),
-    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og.png"), width: 1200, height: 630 }] },
+    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260 }] },
     twitter: { card: "summary_large_image", title: p.name, description: desc },
   };
 }
