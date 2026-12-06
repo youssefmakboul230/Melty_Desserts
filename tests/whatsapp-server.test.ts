@@ -264,3 +264,41 @@ describe("outbound: customer notifications", () => {
     expect(await processQueue(db as never, deps())).toMatchObject({ claimed: 0, sent: 0 });
   });
 });
+
+describe("the owner's master switches", () => {
+  const set = (value: Record<string, boolean>) => db.rows("business_settings").push({ key: "whatsapp_automation", value });
+  it("assistant off: no reply at all, the chat waits for a person, nothing is lost", async () => {
+    set({ replies: false });
+    await feed(text("1")); await feed(text("عايز اتكلم مع موظف"));
+    expect(sent).toHaveLength(0);
+    expect(conv()).toMatchObject({ needs_human: true, bot_paused: false });                 // per-chat state untouched, so switching on resumes normally
+    expect(db.rows("whatsapp_messages").filter((m) => m.direction === "IN")).toHaveLength(2);
+  });
+  it("assistant off: a payment screenshot is saved for staff to see but no order is changed", async () => {
+    set({ replies: false });
+    db.rows("orders").push({ id: "o-2", order_number: "MD-10002", status: "AWAITING_PAYMENT", payment_method: "INSTAPAY", customer_locale: "ar", customer_name: "Sara", phone: "+201001234567", customer_id: customerId, created_at: "2026-12-05T10:00:00Z" });
+    await feed(image());
+    expect(sent).toHaveLength(0);
+    expect(db.rpcCalls).toHaveLength(0);
+    expect(db.rows("orders").find((o) => o.id === "o-2")!.status).toBe("AWAITING_PAYMENT");
+    expect(db.rows("whatsapp_messages")[0]).toMatchObject({ storage_bucket: "customer-uploads" });
+  });
+  it("switching the assistant back on makes it answer again", async () => {
+    set({ replies: false }); await feed(text("1")); expect(sent).toHaveLength(0);
+    db.rows("business_settings")[0].value = { replies: true };
+    await feed(text("1")); expect(sent).toHaveLength(1);
+  });
+  it("order messages off: queued messages are dropped, never sent later", async () => {
+    set({ order_messages: false });
+    db.rpcHandlers.claim_notifications = () => ({ data: db.rows("notifications").filter((x) => x.status === "PENDING").map((r) => { r.status = "SENDING"; return { ...r }; }), error: null });
+    db.rows("notifications").push({ id: "n1", order_id: "o-1", customer_id: customerId, channel: "WHATSAPP", template_key: "order_ready", locale: "ar", payload: {}, status: "PENDING", attempts: 0 });
+    expect(await processQueue(db as never, deps())).toMatchObject({ claimed: 1, skipped: 1, sent: 0 });
+    expect(sent).toHaveLength(0);
+    expect(db.rows("notifications")[0].status).toBe("SKIPPED");
+  });
+  it("the two switches are independent", async () => {
+    set({ order_messages: false });
+    await feed(text("1"));
+    expect(sent).toHaveLength(1);                                                            // replies still on
+  });
+});

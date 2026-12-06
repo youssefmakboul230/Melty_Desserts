@@ -4,6 +4,8 @@ import { ErpFlash } from "@/components/admin/erp-flash";
 import { Link } from "@/i18n/navigation";
 import { windowOpen } from "@/lib/whatsapp/retry";
 import { requireStaffPage } from "@/server/auth";
+import { createAdminClient } from "@/server/supabase-admin";
+import { readAutomation } from "@/server/whatsapp/settings";
 import { getThread } from "@/server/whatsapp-admin";
 import { markHandledAction, replyAction, toggleBotAction } from "@/server/whatsapp-actions";
 
@@ -19,6 +21,7 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
   if (!th) notFound();
   const { conv, messages, orders } = th;
   const canReply = permissions.includes("whatsapp.reply");
+  const auto = await readAutomation(createAdminClient());
   const open = windowOpen(conv.last_inbound_at as string | null, clock());
   const when = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(iso));
   const hidden = (<><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={conv.id as string} /></>);
@@ -59,7 +62,7 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
         <aside className="space-y-6 lg:sticky lg:top-6">
           <section className="space-y-3 rounded-3xl bg-white p-6" aria-labelledby="h-bot">
             <h2 id="h-bot" className="text-lg font-bold">{t("assistant")}</h2>
-            <p className="text-sm text-plum-500">{conv.bot_paused ? t("assistantOff") : t("assistantOn")}</p>
+            <p className="text-sm text-plum-500">{!auto.replies ? t("assistantOffAll") : conv.bot_paused ? t("assistantOff") : t("assistantOn")}</p>
             {canReply && (
               <form action={toggleBotAction}>{hidden}<input type="hidden" name="bot" value={conv.bot_paused ? "on" : "off"} />
                 <button className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{conv.bot_paused ? t("resume") : t("pause")}</button></form>

@@ -35,3 +35,9 @@
 - The assistant is rule-based on purpose (no paid AI service). Free-text understanding is limited to the rules above; the rest goes to a person.
 - Only text and images are understood; voice notes, documents and locations are flagged for a person.
 - Live sending and receiving could not be tested against real Meta (no credentials yet): everything was tested with simulated payloads and a fake Cloud API.
+
+## Master switches (manual mode)
+Admin > WhatsApp has two independent switches (`whatsapp.manage`; stored in `business_settings.whatsapp_automation`, both on by default, no migration needed):
+- **Automatic replies** off: the assistant never answers; every chat waits under "Needs a person"; pictures are still saved so staff can see them, but no order changes (attach the screenshot from the order page).
+- **Automatic order messages** off: nothing is sent about orders; waiting messages are dropped rather than sent later.
+Replying by hand from the inbox works in both cases (inside WhatsApp's 24 hour window).

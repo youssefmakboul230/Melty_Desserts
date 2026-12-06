@@ -1,6 +1,7 @@
 import "server-only";
 import { backoffMinutes, MAX_ATTEMPTS, windowOpen } from "@/lib/whatsapp/retry";
 import { render, templateParams, type Vars } from "@/lib/whatsapp/templates";
+import { OFF_REASON, readAutomation } from "./settings";
 import { deliver, loadTemplate, toWaId, type Db, type Deps } from "./shared";
 
 export type QueueResult = { claimed: number; sent: number; retry: number; failed: number; skipped: number };
@@ -13,6 +14,12 @@ export async function processQueue(db: Db, d: Deps, limit = 20): Promise<QueueRe
   if (error) throw new Error(`claim failed: ${error.message}`);
   const rows = (data ?? []) as Note[];
   res.claimed = rows.length;
+  if (rows.length && !(await readAutomation(db)).orderMessages) {
+    // Switched off by the owner: drop them (not "later"), so switching back on never floods customers with old news.
+    await db.from("notifications").update({ status: "SKIPPED", last_error: OFF_REASON, claimed_at: null }).in("id", rows.map((r) => r.id));
+    res.skipped = rows.length;
+    return res;
+  }
   for (const n of rows) {
     const outcome = await sendOne(db, d, n).catch((e: Error) => ({ kind: "retry" as const, error: `unexpected: ${e.message}`.slice(0, 300) }));
     const now = d.now?.() ?? Date.now();

@@ -812,7 +812,26 @@
       "waName": "Approved template name (Meta)",
       "active": "Send this message",
       "metaText": "Text to give Meta",
-      "save": "Save"
+      "save": "Save",
+      "assistantOffAll": "The assistant is switched off for the whole shop. Only people reply.",
+      "switches": {
+        "title": "Automation",
+        "lead": "Switch off whenever you want to handle customers yourself. Replying from this inbox keeps working either way.",
+        "on": "On",
+        "off": "Off",
+        "turnOff": "Turn off",
+        "turnOn": "Turn on",
+        "replies": {
+          "title": "Automatic replies",
+          "whenOn": "The assistant answers order-status questions and takes payment screenshots.",
+          "whenOff": "No automatic replies. Every message waits for you under 'Needs a person', and you attach payment screenshots yourself from the order page."
+        },
+        "order_messages": {
+          "title": "Automatic order messages",
+          "whenOn": "Customers get a message when their order is confirmed, prepared, sent out and delivered.",
+          "whenOff": "Nothing is sent about orders. Messages that were waiting are dropped, not sent later."
+        }
+      }
     }
   },
   "Store": {

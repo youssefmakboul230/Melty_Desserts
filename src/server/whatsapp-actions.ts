@@ -6,6 +6,7 @@ import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
 import { deliver, waEnv } from "@/server/whatsapp/shared";
 import { processQueue } from "@/server/whatsapp/outbound";
+import { AUTOMATION_KEY, OFF_REASON, readAutomation } from "@/server/whatsapp/settings";
 
 /** A person answers a customer from the inbox. Needs whatsapp.reply; free text is only allowed inside WhatsApp's 24 hour window. */
 export async function replyAction(f: FormData) {
@@ -74,4 +75,20 @@ export async function retryFailedAction(f: FormData) {
     if (config) { try { await processQueue(admin, { cfg: config }, 30); } catch { /* the scheduled run will pick it up */ } }
   });
   finish("whatsapp", loc, "ok", "retried");
+}
+
+/** The master switches: automatic replies, and automatic order messages. Turning either off leaves manual replies working. */
+export async function setAutomationAction(f: FormData) {
+  const loc = readLocale(f);
+  const which = z.enum(["replies", "order_messages"]).safeParse(field(f, "which")); const on = field(f, "on") === "1";
+  if (!which.success) finish("whatsapp", loc, "err", "invalid");
+  await guard("whatsapp.manage", loc, "whatsapp", async (u) => {
+    const admin = createAdminClient();
+    const cur = await readAutomation(admin);
+    const value = { replies: cur.replies, order_messages: cur.orderMessages, [which.data!]: on };
+    const r = await admin.from("business_settings").upsert({ key: AUTOMATION_KEY, value, is_public: false, is_sensitive: false, description: "WhatsApp automation switches", updated_by: u.id, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (r.error) finish("whatsapp", loc, "err", "failed");
+    if (which.data === "order_messages" && !on) await admin.from("notifications").update({ status: "SKIPPED", last_error: OFF_REASON }).eq("channel", "WHATSAPP").in("status", ["PENDING", "FAILED"]);
+  });
+  finish("whatsapp", loc, "ok", "saved");
 }

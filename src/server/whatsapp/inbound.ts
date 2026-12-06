@@ -5,6 +5,7 @@ import { downloadMedia } from "@/lib/whatsapp/client";
 import { classify, extractOrderNumber } from "@/lib/whatsapp/intent";
 import type { InboundMessage, ParsedWebhook, StatusUpdate } from "@/lib/whatsapp/parse";
 import { ORDER_STATUS_TEXT } from "@/lib/whatsapp/templates";
+import { readAutomation } from "./settings";
 import { botReply, toE164, type Conversation, type Db, type Deps } from "./shared";
 
 export type WebhookResult = { messages: number; statuses: number; duplicates: number; errors: number };
@@ -98,7 +99,13 @@ async function automate(db: Db, d: Deps, m: InboundMessage, conv: Conversation, 
   if (m.type === "reaction") return;
 
   const flag = (extra: Record<string, unknown> = {}) => db.from("whatsapp_conversations").update({ needs_human: true, ...extra }).eq("id", conv.id);
-  if (conv.bot_paused) { await flag(); return; }          // a person is handling this chat: the automation stays completely silent
+  // A person is handling this chat, or the owner switched the assistant off: stay completely silent and change no order.
+  // Pictures are still saved so that whoever answers can actually see them.
+  if (conv.bot_paused || !(await readAutomation(db)).replies) {
+    await flag();
+    if (m.type === "image") await storeImage(db, d, conv, m, messageRowId);
+    return;
+  }
 
   const e164 = toE164(m.from);
   const orders = await ordersFor(db, e164, conv.customer_id);
@@ -121,18 +128,16 @@ async function automate(db: Db, d: Deps, m: InboundMessage, conv: Conversation, 
   await botReply(db, d, conv, "bot_menu", locale, { name });
 }
 
-// ---------------------------------------------------------------- payment screenshots
-async function handleImage(db: Db, d: Deps, conv: Conversation, m: InboundMessage, messageRowId: string, orders: OrderLite[], name: string, locale: string) {
-  const pending = orders.filter((o) => o.payment_method === "INSTAPAY" && o.status === "AWAITING_PAYMENT");
-  const wantedNo = extractOrderNumber(m.caption ?? "");
-  const target = wantedNo ? pending.find((o) => o.order_number === wantedNo) : pending.length === 1 ? pending[0] : undefined;
-  const fail = async (key: string) => { await db.from("whatsapp_conversations").update({ needs_human: true }).eq("id", conv.id); await botReply(db, d, conv, key, locale, { name }); };
-
-  if (!m.mediaId) return fail("bot_proof_nomatch");
+// ---------------------------------------------------------------- pictures and payment screenshots
+type Stored = { ok: true; bucket: string; path: string; mime: string; size: number; sha: string } | { ok: false };
+/** Downloads the picture from Meta, checks it really is one, and saves it privately. */
+async function storeImage(db: Db, d: Deps, conv: Conversation, m: InboundMessage, messageRowId: string, target?: OrderLite): Promise<Stored> {
+  if (!m.mediaId) return { ok: false };
+  const note = (error: string) => db.from("whatsapp_messages").update({ error }).eq("id", messageRowId);
   const media = await downloadMedia(d.cfg, m.mediaId, MAX_PROOF_BYTES, d.fetchImpl);
-  if (!media.ok) { await db.from("whatsapp_messages").update({ error: media.error }).eq("id", messageRowId); return fail("bot_media_unsupported"); }
+  if (!media.ok) { await note(media.error); return { ok: false }; }
   const kind = detectImage(media.bytes);
-  if (!kind) { await db.from("whatsapp_messages").update({ error: "not an image we accept" }).eq("id", messageRowId); return fail("bot_media_unsupported"); }
+  if (!kind) { await note("not an image we accept"); return { ok: false }; }
   const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", media.bytes))].map((x) => x.toString(16).padStart(2, "0")).join("");
   const bucket = target ? "payment-proofs" : "customer-uploads";
   const path = `${target?.id ?? `whatsapp/${conv.id}`}/${randomUUID()}.${kind.ext}`;
@@ -140,12 +145,23 @@ async function handleImage(db: Db, d: Deps, conv: Conversation, m: InboundMessag
   if (up.error) throw new Error(`upload failed: ${up.error.message}`);
   await db.from("storage_file_records").insert({ bucket, path, category: target ? "payment_proof" : "customer_upload", size_bytes: media.bytes.length, mime_type: kind.mime, sha256: sha, order_id: target?.id ?? null });
   await db.from("whatsapp_messages").update({ storage_bucket: bucket, storage_path: path, media_mime: kind.mime, order_id: target?.id ?? null }).eq("id", messageRowId);
+  return { ok: true, bucket, path, mime: kind.mime, size: media.bytes.length, sha };
+}
 
+async function handleImage(db: Db, d: Deps, conv: Conversation, m: InboundMessage, messageRowId: string, orders: OrderLite[], name: string, locale: string) {
+  const pending = orders.filter((o) => o.payment_method === "INSTAPAY" && o.status === "AWAITING_PAYMENT");
+  const wantedNo = extractOrderNumber(m.caption ?? "");
+  const target = wantedNo ? pending.find((o) => o.order_number === wantedNo) : pending.length === 1 ? pending[0] : undefined;
+  const fail = async (key: string) => { await db.from("whatsapp_conversations").update({ needs_human: true }).eq("id", conv.id); await botReply(db, d, conv, key, locale, { name }); };
+
+  if (!m.mediaId) return fail("bot_proof_nomatch");
+  const file = await storeImage(db, d, conv, m, messageRowId, target);
+  if (!file.ok) return fail("bot_media_unsupported");
   if (!target) return fail("bot_proof_nomatch");
-  const rec = await db.rpc("record_payment_proof", { p_order: target.id, p_source: "WHATSAPP", p_path: path, p_mime: kind.mime, p_size: media.bytes.length, p_sha256: sha, p_whatsapp_from: toE164(m.from) });
+  const rec = await db.rpc("record_payment_proof", { p_order: target.id, p_source: "WHATSAPP", p_path: file.path, p_mime: file.mime, p_size: file.size, p_sha256: file.sha, p_whatsapp_from: toE164(m.from) });
   if (rec.error) {
-    await db.storage.from(bucket).remove([path]);
-    await db.from("storage_file_records").delete().eq("bucket", bucket).eq("path", path);
+    await db.storage.from(file.bucket).remove([file.path]);
+    await db.from("storage_file_records").delete().eq("bucket", file.bucket).eq("path", file.path);
     await db.from("whatsapp_messages").update({ storage_bucket: null, storage_path: null, error: rec.error.message.slice(0, 200) }).eq("id", messageRowId);
     return fail("bot_proof_nomatch");                    // e.g. the very same screenshot was already sent
   }

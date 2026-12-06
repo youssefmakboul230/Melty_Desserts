@@ -3,7 +3,9 @@ import { ErpFlash } from "@/components/admin/erp-flash";
 import { Link } from "@/i18n/navigation";
 import { requireStaffPage } from "@/server/auth";
 import { listConversations, queueStats } from "@/server/whatsapp-admin";
-import { retryFailedAction } from "@/server/whatsapp-actions";
+import { retryFailedAction, setAutomationAction } from "@/server/whatsapp-actions";
+import { readAutomation } from "@/server/whatsapp/settings";
+import { createAdminClient } from "@/server/supabase-admin";
 import { waEnv } from "@/server/whatsapp/shared";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +16,7 @@ export default async function WhatsappInbox({ params, searchParams }: { params: 
   const { permissions } = await requireStaffPage(locale, "whatsapp.view");
   const t = await getTranslations({ locale, namespace: "Admin.whatsapp" });
   const filter = sp.show === "needs" ? "needs" : "all";
-  const [rows, stats] = await Promise.all([listConversations(filter), queueStats()]);
+  const [rows, stats, auto] = await Promise.all([listConversations(filter), queueStats(), readAutomation(createAdminClient())]);
   const env = waEnv(); const manage = permissions.includes("whatsapp.manage");
   const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(iso)) : "—");
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
@@ -26,6 +28,21 @@ export default async function WhatsappInbox({ params, searchParams }: { params: 
         {(manage || permissions.includes("notifications.manage")) && <Link href="/admin/whatsapp/templates" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("templates")}</Link>}
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
+      <section className="space-y-4 rounded-3xl bg-white p-6" aria-labelledby="h-switch">
+        <div><h2 id="h-switch" className="text-lg font-bold">{t("switches.title")}</h2><p className="text-sm text-plum-500">{t("switches.lead")}</p></div>
+        {([["replies", auto.replies], ["order_messages", auto.orderMessages]] as const).map(([which, on]) => (
+          <div key={which} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 ${on ? "border-green-200" : "border-amber-300 bg-amber-50"}`}>
+            <div className="space-y-1">
+              <p className="font-semibold">{t(`switches.${which}.title`)} <span className={chip(on)}>{on ? t("switches.on") : t("switches.off")}</span></p>
+              <p className="max-w-2xl text-sm text-plum-500">{t(`switches.${which}.${on ? "whenOn" : "whenOff"}`)}</p>
+            </div>
+            {manage && (
+              <form action={setAutomationAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="which" value={which} /><input type="hidden" name="on" value={on ? "0" : "1"} />
+                <button className={`rounded-full px-5 py-2 text-sm font-semibold ${on ? "border-2 border-plum" : "bg-plum text-blush"}`}>{on ? t("switches.turnOff") : t("switches.turnOn")}</button></form>
+            )}
+          </div>
+        ))}
+      </section>
       <section className="grid gap-4 rounded-3xl bg-white p-6 md:grid-cols-[1fr_auto]" aria-labelledby="h-status">
         <div className="space-y-3">
           <h2 id="h-status" className="text-lg font-bold">{t("status.title")}</h2>
