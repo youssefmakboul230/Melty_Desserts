@@ -1,10 +1,19 @@
 import { fromCents, toCents } from "./money";
 
-export type PricedVariant = { price: number; salePrice: number | null };
+export type PricedVariant = { price: number; salePrice: number | null; offerPercent?: number };
 
-/** The price a customer pays for one unit: the sale price when it is a real discount, else the list price. */
-export const unitPrice = (v: PricedVariant): number =>
-  v.salePrice != null && v.salePrice >= 0 && v.salePrice < v.price ? v.salePrice : v.price;
+/** List price reduced by an offer percentage, rounded to whole piasters exactly like the database does (round half up). */
+export const priceAfterOffer = (price: number, percent: number): number => {
+  if (!(percent > 0)) return price;
+  const bp = Math.round(percent * 100);                       // percent has at most 2 decimals
+  return fromCents(Math.round((toCents(price) * (10000 - bp)) / 10000));
+};
+
+/** The price a customer pays for one unit: the best of the list price, the size's own sale price and the best offer (offers never stack). */
+export const unitPrice = (v: PricedVariant): number => {
+  const sale = v.salePrice != null && v.salePrice >= 0 && v.salePrice < v.price ? v.salePrice : v.price;
+  return Math.min(sale, priceAfterOffer(v.price, v.offerPercent ?? 0));
+};
 
 export const isOnSale = (v: PricedVariant): boolean => unitPrice(v) < v.price;
 

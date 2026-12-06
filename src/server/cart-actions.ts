@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createAnonClient, productImageUrl } from "@/lib/supabase/anon";
 import { isOnSale, lineTotal, subtotal, unitPrice } from "@/lib/store/pricing";
 import { getStockStatus } from "@/server/catalog";
+import { getActiveOffers, offerPercentFor } from "@/server/offers";
 
 export type CartLineView = {
   variantId: string; productSlug: string; name: string; label: string | null; image: string | null;
@@ -29,11 +30,12 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
   const ids = items.map((i) => i.variantId);
   const { data, error } = await createAnonClient()
     .from("product_variants")
-    .select(`id, label_en, label_ar, price, sale_price, is_active,
-      products!inner (slug, status, product_translations (locale, name), product_images (storage_path, is_primary, display_order))`)
+    .select(`id, product_id, label_en, label_ar, price, sale_price, is_active,
+      products!inner (slug, status, product_translations (locale, name), product_images (storage_path, is_primary, display_order), product_categories (category_id))`)
     .in("id", ids);
   if (error) throw new Error("Could not load your cart");
   const stock = await getStockStatus(ids);
+  const offers = await getActiveOffers();
   const byId = new Map((data ?? []).map((v) => [v.id, v]));
 
   const lines: CartLineView[] = [];
@@ -43,7 +45,7 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
     if (!v || !v.is_active || v.products.status !== "ACTIVE") { hasIssues = true; continue; }   // product removed/hidden: silently drop from the priced cart
     const tr = v.products.product_translations.find((t) => t.locale === locale) ?? v.products.product_translations[0];
     const img = [...v.products.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)[0];
-    const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price) };
+    const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price), offerPercent: offerPercentFor(offers, v.product_id, v.products.product_categories.map((c) => c.category_id)) };
     const st = stock.get(v.id) ?? { inStock: false, lowStock: false, maxQty: 0 };
     const qty = st.inStock ? Math.min(item.qty, st.maxQty) : item.qty;
     const unit = unitPrice(priced);

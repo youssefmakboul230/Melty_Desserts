@@ -247,7 +247,9 @@
         "maxKm": "Max delivery distance (km, optional)",
         "formula": "Fee = base fee + (fee per km × km), rounded to whole pounds, never below the minimum. Leave the max distance empty for no limit.",
         "freeFrom": "Free delivery from (EGP, optional)",
-        "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free for orders at or above it."
+        "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free for orders at or above it.",
+        "freeSwitch": "Free delivery for big orders",
+        "freeOffHint": "Off: delivery is always charged."
       }
     },
     "discounts": {
@@ -313,7 +315,9 @@
       "catalog": "Catalog",
       "inventory": "Inventory",
       "customers": "Customers",
-      "settings": "Settings"
+      "settings": "Settings",
+      "finance": "Sales & profit",
+      "promo": "Offers & bundles"
     },
     "tiles": {
       "erp": {
@@ -416,7 +420,8 @@
         "primary": "Main photo updated.",
         "stock": "Stock updated.",
         "threshold": "Warning level saved.",
-        "note": "Note added."
+        "note": "Note added.",
+        "expenseAdded": "Saved."
       },
       "err": {
         "invalid": "Some of the values are not valid. Check and try again.",
@@ -427,7 +432,7 @@
         "reason": "A reason is required for this change.",
         "failed": "Something went wrong. Try again.",
         "nosize": "Add at least one active size before making the product active.",
-        "hasorders": "This product has orders, so it cannot be deleted. Set it to Archived instead.",
+        "hasorders": "This product has orders or stock history, so it cannot be deleted. Set it to Archived instead.",
         "sale": "The sale price must be lower than the normal price.",
         "lastsize": "A product needs at least one size.",
         "sizeused": "This size is used by existing orders, so it cannot be deleted. Untick Sell it instead.",
@@ -586,6 +591,153 @@
       "noAddresses": "No saved addresses.",
       "orders": "Orders",
       "noOrders": "No orders yet."
+    },
+    "reports": {
+      "range": {
+        "label": "Period",
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "month": "This month",
+        "lastmonth": "Last month",
+        "custom": "Custom",
+        "from": "From",
+        "to": "To",
+        "apply": "Show"
+      },
+      "empty": "No sales in this period yet.",
+      "kpi": {
+        "sales": "Total sales",
+        "salesHint": "Products + delivery",
+        "orders": "Orders",
+        "average": "Average order",
+        "items": "Products only",
+        "delivery": "Delivery fees"
+      },
+      "charts": {
+        "salesPerDay": "Sales per day (EGP)",
+        "ordersPerDay": "Orders per day"
+      },
+      "sales": {
+        "title": "Sales",
+        "lead": "How much you sold, order counts and best sellers.",
+        "topProducts": "Best sellers",
+        "unitsSold": "{n} sold",
+        "seeProfit": "See profit per product →",
+        "latest": "Latest orders",
+        "allOrders": "All orders",
+        "definition": "Counts confirmed orders and everything after (preparing, delivery, delivered). Cancelled and unconfirmed orders are not counted. Days follow Cairo time."
+      },
+      "profit": {
+        "title": "Profit",
+        "lead": "Real profit per product, from the cost you entered, minus your expenses.",
+        "missingCost": "{n} sold item lines have no cost yet, so profit is not exact.",
+        "addCosts": "Add product costs",
+        "revenue": "Product sales",
+        "revenueHint": "After discounts, without delivery",
+        "cogs": "Cost of products",
+        "gross": "Gross profit",
+        "expenses": "Expenses",
+        "expensesHint": "Ads, packaging and more",
+        "net": "Net profit",
+        "deliveryNote": "Delivery fees ({amount}) are not counted as product profit.",
+        "mostProfitable": "Most profitable",
+        "bestSellers": "Best sellers",
+        "mostOrdered": "Most ordered",
+        "perProduct": "All products",
+        "noCost": "no cost",
+        "cols": {
+          "product": "Product",
+          "units": "Units",
+          "orders": "Orders",
+          "revenue": "Sales",
+          "cost": "Cost",
+          "profit": "Profit",
+          "margin": "Margin"
+        }
+      }
+    },
+    "expenses": {
+      "title": "Expenses",
+      "lead": "Ads, packaging, couriers and every other cost of running the shop.",
+      "list": "Expenses in this period",
+      "none": "No expenses in this period.",
+      "add": "Add an expense",
+      "date": "Date",
+      "category": "Type",
+      "amount": "Amount",
+      "egp": "EGP",
+      "note": "Note",
+      "noteHint": "e.g. Instagram ads",
+      "save": "Save expense",
+      "delete": "Delete",
+      "confirmDelete": "Delete this expense?",
+      "byCategory": "By type",
+      "categories": {
+        "ADS": "Ads",
+        "PACKAGING": "Packaging",
+        "COURIER": "Couriers",
+        "INGREDIENTS": "Ingredients",
+        "SALARIES": "Salaries",
+        "RENT": "Rent",
+        "OTHER": "Other"
+      }
+    },
+    "offers": {
+      "title": "Offers",
+      "lead": "Site-wide sales such as 50% off. The customer always gets the best single price, offers never stack.",
+      "list": "Your offers",
+      "none": "No offers yet.",
+      "new": "New offer",
+      "rule": "If a product already has a sale price, the customer gets whichever is lower.",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "percent": "Discount %",
+      "scope": "Applies to",
+      "scopeAll": "Everything",
+      "scopeCategory": "A category",
+      "scopeProduct": "One product",
+      "category": "Category",
+      "product": "Product",
+      "starts": "Starts (optional)",
+      "ends": "Ends (optional)",
+      "cairoNote": "Times are Cairo time.",
+      "activeNow": "Turn on",
+      "save": "Save offer",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "delete": "Delete",
+      "confirmDelete": "Delete this offer?",
+      "noStart": "from now",
+      "noEnd": "no end date",
+      "status": {
+        "live": "Live",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "off": "Off"
+      }
+    },
+    "bundles": {
+      "title": "Bundles",
+      "lead": "Sell several products together at one price.",
+      "list": "Your bundles",
+      "none": "No bundles yet.",
+      "items": "{n} items",
+      "edit": "Edit",
+      "new": "New bundle",
+      "how": "The bundle is created as a draft. Add a photo, then make it active. Stock is taken from each product inside.",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "price": "Bundle price (EGP)",
+      "contents": "What is inside",
+      "pick": "Product",
+      "qty": "Quantity",
+      "create": "Create bundle",
+      "statuses": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Draft",
+        "ARCHIVED": "Archived"
+      }
     }
   },
   "Store": {

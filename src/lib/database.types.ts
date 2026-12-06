@@ -1,4 +1,4 @@
-// Generated from the live Supabase schema (Milestone 2). Regenerate after every migration.
+// Generated from the live Supabase schema. Regenerate after every migration.
 export type Json =
   | string
   | number
@@ -51,6 +51,43 @@ export type Database = {
           old_data?: Json | null
         }
         Relationships: []
+      }
+      bundle_items: {
+        Row: {
+          bundle_product_id: string
+          id: string
+          quantity: number
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bundle_product_id: string
+          id?: string
+          quantity: number
+          variant_id: string
+        }
+        Update: {
+          bundle_product_id?: string
+          id?: string
+          quantity?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_items_bundle_product_id_fkey"
+            columns: ["bundle_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       business_settings: {
         Row: {
@@ -450,6 +487,97 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_codes: {
+        Row: {
+          code: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          is_active: boolean
+          kind: string
+          max_discount: number | null
+          max_uses: number | null
+          min_subtotal: number
+          starts_at: string | null
+          updated_at: string
+          uses: number
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          kind: string
+          max_discount?: number | null
+          max_uses?: number | null
+          min_subtotal?: number
+          starts_at?: string | null
+          updated_at?: string
+          uses?: number
+          value: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          max_discount?: number | null
+          max_uses?: number | null
+          min_subtotal?: number
+          starts_at?: string | null
+          updated_at?: string
+          uses?: number
+          value?: number
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          spent_on: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          spent_on?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          spent_on?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory: {
         Row: {
           low_stock_threshold: number
@@ -747,6 +875,77 @@ export type Database = {
           },
         ]
       }
+      offers: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          percent: number
+          product_id: string | null
+          scope: string
+          starts_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          percent: number
+          product_id?: string | null
+          scope: string
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          percent?: number
+          product_id?: string | null
+          scope?: string
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_access_tokens: {
         Row: {
           created_at: string
@@ -770,6 +969,91 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: true
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_adjustments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_txid: number
+          id: string
+          new_delivery_fee: number
+          new_discount: number
+          new_total: number
+          old_delivery_fee: number
+          old_discount: number
+          old_total: number
+          order_id: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_txid?: number
+          id?: string
+          new_delivery_fee: number
+          new_discount: number
+          new_total: number
+          old_delivery_fee: number
+          old_discount: number
+          old_total: number
+          order_id: string
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_txid?: number
+          id?: string
+          new_delivery_fee?: number
+          new_discount?: number
+          new_total?: number
+          old_delivery_fee?: number
+          old_discount?: number
+          old_total?: number
+          order_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_adjustments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_adjustments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_item_costs: {
+        Row: {
+          order_item_id: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          order_item_id: string
+          unit_cost: number
+        }
+        Update: {
+          order_item_id?: string
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_item_costs_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: true
+            referencedRelation: "order_items"
             referencedColumns: ["id"]
           },
         ]
@@ -935,12 +1219,17 @@ export type Database = {
           cancelled_by: string | null
           created_at: string
           customer_id: string
+          customer_locale: string
           customer_name: string
           customer_notes: string | null
+          delivery_distance_km: number | null
           delivery_fee: number
+          delivery_lat: number | null
+          delivery_lng: number | null
           delivery_zone_id: string | null
           delivery_zone_name: string
           discount: number
+          discount_code: string | null
           id: string
           idempotency_key: string | null
           loyalty_discount: number
@@ -966,12 +1255,17 @@ export type Database = {
           cancelled_by?: string | null
           created_at?: string
           customer_id: string
+          customer_locale?: string
           customer_name: string
           customer_notes?: string | null
+          delivery_distance_km?: number | null
           delivery_fee: number
+          delivery_lat?: number | null
+          delivery_lng?: number | null
           delivery_zone_id?: string | null
           delivery_zone_name: string
           discount?: number
+          discount_code?: string | null
           id?: string
           idempotency_key?: string | null
           loyalty_discount?: number
@@ -996,12 +1290,17 @@ export type Database = {
           cancelled_by?: string | null
           created_at?: string
           customer_id?: string
+          customer_locale?: string
           customer_name?: string
           customer_notes?: string | null
+          delivery_distance_km?: number | null
           delivery_fee?: number
+          delivery_lat?: number | null
+          delivery_lng?: number | null
           delivery_zone_id?: string | null
           delivery_zone_name?: string
           discount?: number
+          discount_code?: string | null
           id?: string
           idempotency_key?: string | null
           loyalty_discount?: number
@@ -1731,6 +2030,43 @@ export type Database = {
           },
         ]
       }
+      variant_costs: {
+        Row: {
+          cost: number
+          updated_at: string
+          updated_by: string | null
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          updated_at?: string
+          updated_by?: string | null
+          variant_id: string
+        }
+        Update: {
+          cost?: number
+          updated_at?: string
+          updated_by?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variant_costs_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variant_costs_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: true
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       website_content: {
         Row: {
           content: NonNullable<Json>
@@ -1925,6 +2261,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_order: {
+        Args: {
+          p_delivery_fee: number
+          p_extra_discount: number
+          p_order: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       adjust_stock: {
         Args: {
           p_delta: number
@@ -1952,13 +2297,88 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      compute_quote: {
+        Args: {
+          p_code?: string
+          p_items: Json
+          p_lat?: number
+          p_lng?: number
+          p_zone: string
+        }
+        Returns: Json
+      }
       has_permission: { Args: { p: string }; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trusted_context: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_permissions: { Args: Record<PropertyKey, never>; Returns: string[] }
-      // MANUAL ENTRY until migration 20261205110000 is applied and types are regenerated:
-      variant_stock_status: { Args: { p_variant_ids: string[] }; Returns: { variant_id: string; in_stock: boolean; low_stock: boolean; max_qty: number }[] }
+      offer_percent: { Args: { p_product: string }; Returns: number }
+      place_order: { Args: { p: Json }; Returns: Json }
+      record_payment_proof: {
+        Args: {
+          p_mime: string
+          p_order: string
+          p_path: string
+          p_sha256: string
+          p_size: number
+          p_source: string
+          p_whatsapp_from?: string
+        }
+        Returns: string
+      }
+      report_products: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cost: number
+          lines_without_cost: number
+          name_ar: string
+          name_en: string
+          orders: number
+          product_id: string
+          profit: number
+          qty: number
+          revenue: number
+        }[]
+      }
+      report_sales_daily: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          day: string
+          delivery: number
+          items_net: number
+          orders: number
+          total: number
+        }[]
+      }
+      report_summary: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cogs: number
+          delivery: number
+          expenses: number
+          items_net: number
+          lines_without_cost: number
+          orders: number
+          total_sales: number
+        }[]
+      }
+      set_low_stock_threshold: {
+        Args: { p_threshold: number; p_variant: string }
+        Returns: undefined
+      }
+      variant_stock_status: {
+        Args: { p_variant_ids: string[] }
+        Returns: {
+          in_stock: boolean
+          low_stock: boolean
+          max_qty: number
+          variant_id: string
+        }[]
+      }
+      verify_payment: {
+        Args: { p_action: string; p_notes?: string; p_order: string }
+        Returns: Json
+      }
     }
     Enums: {
       order_source: "WEBSITE" | "WHATSAPP" | "ADMIN"

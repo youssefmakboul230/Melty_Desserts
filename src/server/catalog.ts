@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createAnonClient, productImageUrl } from "@/lib/supabase/anon";
 import { isOnSale, unitPrice, discountPercent } from "@/lib/store/pricing";
+import { getActiveOffers, offerPercentFor } from "@/server/offers";
 
 export type StockInfo = { inStock: boolean; lowStock: boolean; maxQty: number };
 export type VariantView = {
@@ -37,13 +38,15 @@ export const getActiveProducts = cache(async (locale: string): Promise<ProductVi
   if (error) throw new Error(`Failed to load products: ${error.message}`);
 
   const now = Date.now();
+  const offers = await getActiveOffers();
   return (data ?? []).map((p) => {
     const tr = pick(p.product_translations, locale);
+    const offerPercent = offerPercentFor(offers, p.id, p.product_categories.map((c) => c.category_id));
     const variants: VariantView[] = [...p.product_variants]
       .filter((v) => v.is_active)
       .sort((a, b) => a.display_order - b.display_order || a.price - b.price)
       .map((v) => {
-        const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price) };
+        const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price), offerPercent };
         return {
           id: v.id, sku: v.sku, label: (locale === "ar" ? v.label_ar ?? v.label_en : v.label_en ?? v.label_ar) ?? null,
           ...priced, unit: unitPrice(priced), onSale: isOnSale(priced), discountPercent: discountPercent(priced), weightGrams: v.weight_grams,

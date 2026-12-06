@@ -12,6 +12,12 @@ const SECTIONS: Section[] = [
     { href: "/admin/queue/delivery", key: "queue.stages.delivery" }, { href: "/admin/payments", key: "nav.payments" }, { href: "/admin/orders", key: "nav.orders" },
   ] },
   { key: "catalog", home: "/admin/catalog", prefixes: ["/admin/catalog"], items: [{ href: "/admin/catalog", key: "catalog.title", match: "/admin/catalog" }, { href: "/admin/catalog/new", key: "catalog.newProduct" }] },
+  { key: "finance", home: "/admin/sales", prefixes: ["/admin/sales", "/admin/profit", "/admin/expenses"], items: [
+    { href: "/admin/sales", key: "reports.sales.title" }, { href: "/admin/profit", key: "reports.profit.title" }, { href: "/admin/expenses", key: "expenses.title" },
+  ] },
+  { key: "promo", home: "/admin/offers", prefixes: ["/admin/offers", "/admin/bundles"], items: [
+    { href: "/admin/offers", key: "offers.title" }, { href: "/admin/bundles", key: "bundles.title" }, { href: "/admin/settings/discounts", key: "nav.discounts" },
+  ] },
   { key: "inventory", home: "/admin/inventory", prefixes: ["/admin/inventory"], items: [] },
   { key: "customers", home: "/admin/customers", prefixes: ["/admin/customers"], items: [] },
   { key: "settings", home: "/admin/settings/delivery", prefixes: ["/admin/settings"], items: [

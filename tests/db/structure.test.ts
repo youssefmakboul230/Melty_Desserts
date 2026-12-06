@@ -37,7 +37,7 @@ describe("schema-wide security invariants (guard against future migrations weake
       `select distinct table_name from information_schema.role_table_grants where grantee='anon' and table_schema='public' and privilege_type='SELECT'`,
     )).map((r) => r.table_name).sort();
     expect(sel).toEqual([
-      "business_settings", "categories", "category_translations", "delivery_zones", "product_categories",
+      "business_settings", "categories", "category_translations", "delivery_zones", "offers", "product_categories",
       "product_images", "product_translations", "product_variants", "products", "website_content",
     ]);
   });
@@ -66,7 +66,7 @@ describe("schema-wide security invariants (guard against future migrations weake
          where n.nspname='public' and p.prokind='f' and has_function_privilege('${who}', p.oid, 'execute') order by 1`,
       )).map((r) => r.proname);
     expect(await exec("anon")).toEqual(["has_permission", "variant_stock_status"]);
-    expect(await exec("authenticated")).toEqual(["adjust_order", "adjust_stock", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "my_permissions", "set_low_stock_threshold", "variant_stock_status", "verify_payment"]);
+    expect(await exec("authenticated")).toEqual(["adjust_order", "adjust_stock", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "my_permissions", "report_products", "report_sales_daily", "report_summary", "set_low_stock_threshold", "variant_stock_status", "verify_payment"]);
   });
 
   it("the seeded permission keys match the TypeScript permission list", async () => {
@@ -78,5 +78,12 @@ describe("schema-wide security invariants (guard against future migrations weake
   it("every role's permissions are known permission keys (no typos in seed data)", async () => {
     const r = await rows<{ n: number }>(`select count(*)::int n from public.role_permissions rp left join public.permissions p on p.key=rp.permission_key where p.key is null`);
     expect(r[0].n).toBe(0);
+  });
+
+  it("no table is a many-to-many junction between products and product_variants (that makes PostgREST embeds ambiguous)", async () => {
+    const r = await rows<{ t: string }>(`select c.conrelid::regclass::text t from pg_constraint c where c.contype='p' and c.connamespace='public'::regnamespace
+      and exists (select 1 from pg_constraint f1 where f1.conrelid=c.conrelid and f1.contype='f' and f1.confrelid='public.products'::regclass and f1.conkey <@ c.conkey)
+      and exists (select 1 from pg_constraint f2 where f2.conrelid=c.conrelid and f2.contype='f' and f2.confrelid='public.product_variants'::regclass and f2.conkey <@ c.conkey)`);
+    expect(r).toEqual([]);
   });
 });

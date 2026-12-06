@@ -16,6 +16,7 @@ export function DeliveryPricingForm({ value, canEdit }: { value: PricingValue; c
   const tc = useTranslations("Admin.common");
   const locale = useLocale();
   const [mode, setMode] = useState(value.mode);
+  const [freeOn, setFreeOn] = useState(value.free_from !== null);
   const [shop, setShop] = useState<Point | null>(value.shop_lat !== null && value.shop_lng !== null ? { lat: value.shop_lat, lng: value.shop_lng } : null);
   const labels = { searchPlaceholder: tm("mapSearchPlaceholder"), search: tm("mapSearch"), searching: tm("mapSearching"), useMyLocation: tm("useMyLocation"), hint: t("mapHint"), notFound: tm("mapNotFound"), geoDenied: tm("geoDenied"), geoBlocked: tm("geoBlocked"), geoUnavailable: tm("geoUnavailable"), geoTimeout: tm("geoTimeout"), mapLabel: tm("mapLabel") };
   return (
@@ -44,7 +45,10 @@ export function DeliveryPricingForm({ value, canEdit }: { value: PricingValue; c
             <p className="text-xs text-plum-500">{t("formula")}</p>
           </div>
         )}
-        <label className="block space-y-1 text-sm font-semibold">{t("freeFrom")}<input name="free_from" type="number" step="0.01" min="0" defaultValue={value.free_from ?? ""} className={`${field} max-w-xs`} /><span className="block text-xs font-normal text-plum-500">{t("freeFromHint")}</span></label>
+        <div className="space-y-2 rounded-xl border border-plum/15 p-3">
+          <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={freeOn} onChange={(e) => setFreeOn(e.target.checked)} className="h-5 w-5 accent-plum" />{t("freeSwitch")}</label>
+          <label className="block space-y-1 text-sm font-semibold">{t("freeFrom")}<input name="free_from" type="number" step="0.01" min="0.01" required={freeOn} disabled={!freeOn} defaultValue={value.free_from ?? ""} className={`${field} max-w-xs disabled:opacity-40`} /><span className="block text-xs font-normal text-plum-500">{freeOn ? t("freeFromHint") : t("freeOffHint")}</span></label>
+        </div>
       </fieldset>
       {canEdit && <button className="rounded-full bg-plum px-5 py-2 text-sm font-semibold text-blush">{tc("save")}</button>}
     </form>

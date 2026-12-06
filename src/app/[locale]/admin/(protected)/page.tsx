@@ -20,11 +20,11 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
     { show: can("delivery.manage", "settings.view"), href: "/admin/settings/delivery", icon: "delivery", key: "delivery" },
     { show: can("settings.view", "settings.manage"), href: "/admin/settings/discounts", icon: "discount", key: "discounts" },
     { show: can("settings.manage_sensitive"), href: "/admin/settings/instapay", icon: "instapay", key: "instapay" },
-    { show: can("finance.view", "reports.view"), icon: "sales", key: "sales", soon: true },
-    { show: can("finance.view"), icon: "profit", key: "profit", soon: true },
-    { show: can("finance.view"), icon: "expenses", key: "expenses", soon: true },
-    { show: can("catalog.manage"), icon: "offers", key: "offers", soon: true },
-    { show: can("catalog.manage"), icon: "bundles", key: "bundles", soon: true },
+    { show: can("finance.view", "reports.view"), href: "/admin/sales", icon: "sales", key: "sales" },
+    { show: can("finance.view"), href: "/admin/profit", icon: "profit", key: "profit" },
+    { show: can("finance.view"), href: "/admin/expenses", icon: "expenses", key: "expenses" },
+    { show: can("catalog.manage"), href: "/admin/offers", icon: "offers", key: "offers" },
+    { show: can("catalog.manage"), href: "/admin/bundles", icon: "bundles", key: "bundles" },
   ];
   return (
     <>
