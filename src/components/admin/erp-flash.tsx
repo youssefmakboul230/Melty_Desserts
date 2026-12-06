@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Flash } from "./flash";
 
-const OK = ["created", "saved", "deleted", "sizes", "sizeAdded", "sizeDeleted", "photoDeleted", "primary", "stock", "threshold", "note"];
-const ERR = ["invalid", "forbidden", "duplicate", "inuse", "stock", "reason", "failed", "nosize", "hasorders", "sale", "lastsize", "sizeused", "photo"];
+const OK = ["created", "saved", "deleted", "sizes", "sizeAdded", "sizeDeleted", "photoDeleted", "primary", "stock", "threshold", "note", "sent", "botOn", "botOff", "handled", "retried"];
+const ERR = ["invalid", "forbidden", "duplicate", "inuse", "stock", "reason", "failed", "nosize", "hasorders", "sale", "lastsize", "sizeused", "photo", "window", "notconfigured", "sendfailed"];
 
 /** Result banner for the ERP pages. Only known keys from the URL are looked up. */
 export async function ErpFlash({ ok, err }: { ok?: string; err?: string }) {

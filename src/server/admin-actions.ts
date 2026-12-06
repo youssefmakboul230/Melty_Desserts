@@ -8,6 +8,7 @@ import type { Permission } from "@/lib/permissions";
 import { AuthzError, requirePermission } from "@/server/auth";
 import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
+import { kickNotifications } from "@/server/whatsapp/kick";
 
 const locale = z.enum(["en", "ar"]);
 const uuid = z.uuid();
@@ -43,6 +44,7 @@ export async function changeStatusAction(f: FormData) {
     const k = dbError(error); if (k) done(path, loc, "err", k);
     if (!data?.length) done(path, loc, "err", "state");
   });
+  kickNotifications();
   done(path, loc, "ok", "status");
 }
 
@@ -83,6 +85,7 @@ export async function cancelOrderAction(f: FormData) {
       });
     }
   });
+  kickNotifications();
   done(path, loc, "ok", "cancelled");
 }
 
@@ -96,6 +99,7 @@ export async function verifyPaymentAction(f: FormData) {
     const { error } = await (await staffDb()).rpc("verify_payment", { p_order: id.data, p_action: action.data, p_notes: notes.data || null });
     const k = dbError(error); if (k) done(path, loc, "err", k);
   });
+  kickNotifications();
   done(path, loc, "ok", action.data === "CONFIRMED" ? "verified" : action.data === "REJECTED" ? "rejected" : "requested");
 }
 
@@ -125,6 +129,7 @@ export async function recordWhatsappProofAction(f: FormData) {
       done(path, loc, "err", /duplicate|unique/i.test(error.message) ? "duplicate" : /PROOF_NOT_ACCEPTED/.test(error.message) ? "state" : "failed");
     }
   });
+  kickNotifications();
   done(path, loc, "ok", "proof");
 }
 

@@ -18,6 +18,7 @@ const SECTIONS: Section[] = [
   { key: "promo", home: "/admin/offers", prefixes: ["/admin/offers", "/admin/bundles"], items: [
     { href: "/admin/offers", key: "offers.title" }, { href: "/admin/bundles", key: "bundles.title" }, { href: "/admin/settings/discounts", key: "nav.discounts" },
   ] },
+  { key: "whatsapp", home: "/admin/whatsapp", prefixes: ["/admin/whatsapp"], items: [{ href: "/admin/whatsapp", key: "whatsapp.inbox", match: "/admin/whatsapp" }, { href: "/admin/whatsapp/templates", key: "whatsapp.templates" }] },
   { key: "inventory", home: "/admin/inventory", prefixes: ["/admin/inventory"], items: [] },
   { key: "customers", home: "/admin/customers", prefixes: ["/admin/customers"], items: [] },
   { key: "settings", home: "/admin/settings/delivery", prefixes: ["/admin/settings"], items: [

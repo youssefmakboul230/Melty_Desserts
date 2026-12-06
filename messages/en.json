@@ -46,7 +46,8 @@
       "discounts": "Discount codes",
       "instapay": "InstaPay settings",
       "menu": "Admin menu",
-      "queue": "Order queue"
+      "queue": "Order queue",
+      "whatsapp": "WhatsApp"
     },
     "common": {
       "save": "Save",
@@ -317,7 +318,8 @@
       "customers": "Customers",
       "settings": "Settings",
       "finance": "Sales & profit",
-      "promo": "Offers & bundles"
+      "promo": "Offers & bundles",
+      "whatsapp": "WhatsApp"
     },
     "tiles": {
       "erp": {
@@ -367,6 +369,10 @@
       "bundles": {
         "title": "Bundles",
         "desc": "Products sold together at one price"
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "desc": "Customer chats, automatic replies and message texts"
       }
     },
     "erp": {
@@ -421,7 +427,12 @@
         "stock": "Stock updated.",
         "threshold": "Warning level saved.",
         "note": "Note added.",
-        "expenseAdded": "Saved."
+        "expenseAdded": "Saved.",
+        "sent": "Message sent.",
+        "botOn": "The assistant is on again for this chat.",
+        "botOff": "The assistant is paused: only people reply to this chat.",
+        "handled": "Marked as handled.",
+        "retried": "Failed messages were queued again."
       },
       "err": {
         "invalid": "Some of the values are not valid. Check and try again.",
@@ -436,7 +447,10 @@
         "sale": "The sale price must be lower than the normal price.",
         "lastsize": "A product needs at least one size.",
         "sizeused": "This size is used by existing orders, so it cannot be deleted. Untick Sell it instead.",
-        "photo": "The photo could not be saved."
+        "photo": "The photo could not be saved.",
+        "window": "WhatsApp only allows free replies within 24 hours of the customer's last message.",
+        "notconfigured": "WhatsApp is not connected yet (credentials missing).",
+        "sendfailed": "WhatsApp did not accept the message. Check the connection and try again."
       }
     },
     "catalog": {
@@ -738,6 +752,67 @@
         "INACTIVE": "Draft",
         "ARCHIVED": "Archived"
       }
+    },
+    "whatsapp": {
+      "inbox": "Inbox",
+      "templates": "Message texts",
+      "title": "WhatsApp",
+      "lead": "Customer chats. The assistant answers simple questions and takes payment screenshots; anything else waits here for a person.",
+      "status": {
+        "title": "Connection",
+        "sendOn": "Sending: connected",
+        "sendOff": "Sending: not connected (add the access token and phone number ID)",
+        "receiveOn": "Receiving: ready",
+        "receiveOff": "Receiving: not ready (add the app secret and verify token)",
+        "cronOn": "Automatic retries: on",
+        "cronOff": "Automatic retries: off (add CRON_SECRET)",
+        "webhookUrl": "Webhook URL for Meta:",
+        "queue": "Customer messages: {pending} waiting, {sent} sent, {failed} failed.",
+        "retry": "Retry failed messages"
+      },
+      "failed": {
+        "title": "Messages that could not be sent"
+      },
+      "filter": {
+        "all": "All chats",
+        "needs": "Needs a person"
+      },
+      "none": "No chats yet.",
+      "you": "You",
+      "needsHuman": "Needs a person",
+      "botPaused": "Assistant paused",
+      "thread": "Conversation",
+      "image": "Image from the customer",
+      "bot": "Assistant",
+      "staff": "Team",
+      "msgStatus": {
+        "RECEIVED": "received",
+        "SENT": "sent",
+        "DELIVERED": "delivered",
+        "READ": "read",
+        "FAILED": "failed"
+      },
+      "reply": "Your reply",
+      "replyNote": "Answering pauses the assistant for this chat. You can switch it back on.",
+      "send": "Send",
+      "windowClosed": "More than 24 hours passed since the customer's last message, so WhatsApp only allows approved template messages. Wait for the customer to write again.",
+      "assistant": "Assistant",
+      "assistantOn": "The assistant answers simple questions in this chat.",
+      "assistantOff": "The assistant is silent. Only people reply here.",
+      "pause": "Pause the assistant",
+      "resume": "Turn the assistant on",
+      "markHandled": "Mark as handled",
+      "windowOpen": "You can reply freely (customer wrote in the last 24 hours).",
+      "windowShut": "Free replies are closed (more than 24 hours).",
+      "orders": "Orders",
+      "customer": "Open the customer",
+      "templatesTitle": "Message texts",
+      "templatesLead": "The texts the shop sends on WhatsApp. For customers who have not written to you in the last 24 hours, WhatsApp requires a template approved by Meta: create it in Meta Business Manager with the text shown under 'Text to give Meta', then type its name here.",
+      "placeholders": "You can use:",
+      "waName": "Approved template name (Meta)",
+      "active": "Send this message",
+      "metaText": "Text to give Meta",
+      "save": "Save"
     }
   },
   "Store": {

@@ -2,6 +2,7 @@
 import { checkoutSchema } from "@/lib/checkout/schema";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { createAdminClient } from "@/server/supabase-admin";
+import { kickNotifications } from "@/server/whatsapp/kick";
 
 export type QuoteLine = { variantId: string; name: string; label: string | null; unit: number; qty: number; total: number };
 export type QuoteIssue = { code: string; variant_id?: string; available?: number; min_subtotal?: number; max_km?: number; distance_km?: number };
@@ -74,6 +75,7 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
     const token = await makeOrderToken(r.order_number, secret);
     // Stored hash lets staff revoke a link later; the link itself is rebuilt from the secret and never stored.
     await createAdminClient().from("order_access_tokens").upsert({ order_id: r.order_id, token_hash: await hashToken(token) }, { onConflict: "order_id" });
+    kickNotifications();                                  // sends the "order confirmed" message right away (the scheduled run is the safety net)
     return { ok: true, orderNumber: r.order_number, token, payment: r.payment_method };
   } catch (e) {
     console.error("place_order exception", e instanceof Error ? e.message.slice(0, 120) : "unknown");

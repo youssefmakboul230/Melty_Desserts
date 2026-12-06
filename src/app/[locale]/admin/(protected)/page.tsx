@@ -19,6 +19,7 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
     { show: can("customers.view"), href: "/admin/customers", icon: "customers", key: "customers" },
     { show: can("delivery.manage", "settings.view"), href: "/admin/settings/delivery", icon: "delivery", key: "delivery" },
     { show: can("settings.view", "settings.manage"), href: "/admin/settings/discounts", icon: "discount", key: "discounts" },
+    { show: can("whatsapp.view"), href: "/admin/whatsapp", icon: "whatsapp", key: "whatsapp" },
     { show: can("settings.manage_sensitive"), href: "/admin/settings/instapay", icon: "instapay", key: "instapay" },
     { show: can("finance.view", "reports.view"), href: "/admin/sales", icon: "sales", key: "sales" },
     { show: can("finance.view"), href: "/admin/profit", icon: "profit", key: "profit" },

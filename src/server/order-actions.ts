@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { detectImage, MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
 import { ORDER_NUMBER_RE, verifyOrderToken } from "@/lib/checkout/token";
 import { createAdminClient } from "@/server/supabase-admin";
+import { kickNotifications } from "@/server/whatsapp/kick";
 
 export type UploadResult = { ok: true } | { ok: false; error: "invalid" | "too_large" | "bad_type" | "not_accepted" | "duplicate" | "server" };
 
@@ -37,5 +38,6 @@ export async function uploadProofAction(formData: FormData): Promise<UploadResul
     if (error.message.includes("PROOF_NOT_ACCEPTED")) return { ok: false, error: "not_accepted" };
     return { ok: false, error: "server" };
   }
+  kickNotifications();
   return { ok: true };
 }
