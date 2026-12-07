@@ -48,7 +48,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
         <Kpi label={t("customers")} value={count(o.customers)} />
         <Kpi label={t("repeatRate")} value={o.repeatRate === null ? "—" : `${count(o.repeatRate * 100)}%`} hint={t("returningN", { n: o.returning })} />
         <Kpi label={t("lifetime")} value={o.averageValue === null ? "—" : money(o.averageValue)} hint={t("lifetimeHint")} />
-        <Kpi label={t("gap")} value={o.averageGap === null ? "—" : t("days", { n: Math.round(o.averageGap) })} hint={o.averageGap === null ? t("needRepeat") : undefined} />
+        <Kpi label={t("gap")} value={o.averageGap === null ? "—" : o.averageGap < 1 ? t("underDay") : t("days", { n: Math.round(o.averageGap) })} hint={o.averageGap === null ? t("needRepeat") : undefined} />
       </div>
 
       <section className={card}>
@@ -102,7 +102,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
         </div>
       )}
       <section className={card}>
-        {timing.months.length > 0 && <BarChart label={t("byMonth")} data={timing.months.map((m) => ({ label: month(m.month), value: m.orders }))} format={(v) => count(v)} />}
+        {timing.months.length > 0 && <div className="max-w-2xl"><BarChart label={t("byMonth")} data={timing.months.map((m) => ({ label: month(m.month), value: m.orders }))} format={(v) => count(v)} /></div>}
         <p className="text-sm text-plum-500">{timing.history_days >= 365 ? t("seasonal") : t("notSeasonal", { days: timing.history_days })}</p>
       </section>
 

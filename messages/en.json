@@ -1197,7 +1197,8 @@
       },
       "saveRules": "Save rules",
       "method": "Lifetime value is the money from products after all discounts over every order so far. Delivery fees are not counted and nothing is forecast. Orders a month appears after 30 days of history.",
-      "insights": "Buying pattern"
+      "insights": "Buying pattern",
+      "underDay": "Less than a day"
     },
     "storage": {
       "title": "Storage & data",

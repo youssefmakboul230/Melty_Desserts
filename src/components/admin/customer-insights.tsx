@@ -13,7 +13,7 @@ export async function CustomerInsights({ locale, customerId }: { locale: string;
     [t("col.value"), formatMoney(c.lifetimeValue, locale as "en" | "ar")],
     [t("col.first"), day(c.first)],
     [t("col.last"), `${day(c.last)} (${t("days", { n: c.daysSinceLast })})`],
-    [t("gap"), c.daysBetween === null ? "—" : t("days", { n: Math.round(c.daysBetween) })],
+    [t("gap"), c.daysBetween === null ? "—" : c.daysBetween < 1 ? t("underDay") : t("days", { n: Math.round(c.daysBetween) })],
     [t("col.perMonth"), c.perMonth === null ? "—" : new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(c.perMonth)],
   ];
   return (
