@@ -322,7 +322,9 @@
       "finance": "Sales & profit",
       "promo": "Offers & bundles",
       "whatsapp": "WhatsApp",
-      "loyalty": "Loyalty"
+      "loyalty": "Loyalty",
+      "analytics": "Customer analytics",
+      "storage": "Storage & data"
     },
     "tiles": {
       "erp": {
@@ -400,6 +402,14 @@
       "audit": {
         "title": "Activity log",
         "desc": "Who changed what, and when"
+      },
+      "analytics": {
+        "title": "Customer analytics",
+        "desc": "Segments, best customers, buying times"
+      },
+      "storage": {
+        "title": "Storage & data",
+        "desc": "Usage, files, cleanup"
       }
     },
     "erp": {
@@ -460,7 +470,11 @@
         "botOff": "The assistant is paused: only people reply to this chat.",
         "handled": "Marked as handled.",
         "retried": "Failed messages were queued again.",
-        "points": "Points updated"
+        "points": "Points updated",
+        "filesDeleted": "The files were deleted. Order and payment records were kept.",
+        "deletedSome": "Deleted what was allowed. Protected files were left in place.",
+        "nothing": "There was nothing to delete.",
+        "cleaned": "The temporary records were removed."
       },
       "err": {
         "invalid": "Some of the values are not valid. Check and try again.",
@@ -481,7 +495,11 @@
         "sendfailed": "WhatsApp did not accept the message. Check the connection and try again.",
         "points": "The customer does not have that many points",
         "password": "The temporary password needs at least 12 characters",
-        "self": "You cannot change your own account here"
+        "self": "You cannot change your own account here",
+        "nofiles": "Select at least one file first.",
+        "referenced": "Some selected files are still in use. Tick the extra confirmation if you really want to delete them.",
+        "protected": "These files are payment evidence that is not settled yet, so they cannot be deleted.",
+        "somefailed": "Some files could not be deleted. See the cleanup history."
       }
     },
     "catalog": {
@@ -1100,7 +1118,211 @@
         "inventory_movements": "Stock movements",
         "loyalty_transactions": "Loyalty points",
         "storage_retention_rules": "File retention rules",
-        "storage_deletion_logs": "Deleted files"
+        "storage_deletion_logs": "Deleted files",
+        "cleanup_runs": "Database cleanup"
+      }
+    },
+    "analytics": {
+      "title": "Customer analytics",
+      "lead": "Based only on real confirmed orders that were not refunded.",
+      "little": "Only {n} customers have bought so far, so treat the percentages with care.",
+      "customers": "Buying customers",
+      "repeatRate": "Came back",
+      "returningN": "{n} ordered more than once",
+      "lifetime": "Average lifetime value",
+      "lifetimeHint": "Product money after discounts, so far",
+      "gap": "Average days between orders",
+      "days": "{n} days",
+      "needRepeat": "Needs repeat orders",
+      "segments": "Segments",
+      "everyone": "Everyone",
+      "segment": {
+        "vip": "VIP",
+        "frequent": "Frequent",
+        "high_spend": "High spending",
+        "new": "New",
+        "returning": "Returning",
+        "at_risk": "At risk",
+        "inactive": "Inactive"
+      },
+      "rule": {
+        "vip": "At least {vip_orders} orders and {vip_spend} EGP spent.",
+        "frequent": "At least {frequent_orders} orders in the last {frequent_days} days.",
+        "high_spend": "Spent at least {high_spend} EGP.",
+        "new": "First order in the last {new_days} days.",
+        "returning": "Ordered more than once.",
+        "at_risk": "Ordered more than once, and nothing for {at_risk_days} to {inactive_days} days.",
+        "inactive": "No order for {inactive_days} days or more."
+      },
+      "leaderboard": "Customers",
+      "export": "Download CSV",
+      "sortBy": "Sort by",
+      "sort": {
+        "spent": "Spent",
+        "orders": "Orders",
+        "average": "Average order",
+        "frequency": "Frequency",
+        "recent": "Last order",
+        "value": "Lifetime value"
+      },
+      "empty": "No customers here yet.",
+      "col": {
+        "customer": "Customer",
+        "orders": "Orders",
+        "spent": "Spent",
+        "average": "Average",
+        "value": "Lifetime value",
+        "perMonth": "Orders a month",
+        "first": "First order",
+        "last": "Last order"
+      },
+      "shown": "Showing {shown} of {total}. Download the CSV for all of them.",
+      "timing": "When people buy",
+      "noOrders": "No orders in this period.",
+      "byDay": "Orders by weekday",
+      "byHour": "Orders by hour (Cairo)",
+      "byMonth": "Orders by month (last 24 months)",
+      "seasonal": "You have more than a year of history, so the same months can be compared between years.",
+      "notSeasonal": "Seasonal patterns need at least a year of orders. So far: {days} days.",
+      "rulesTitle": "Segment rules",
+      "field": {
+        "new_days": "New: days since first order",
+        "frequent_orders": "Frequent: orders",
+        "frequent_days": "Frequent: within days",
+        "high_spend": "High spending: EGP",
+        "vip_orders": "VIP: orders",
+        "vip_spend": "VIP: EGP spent",
+        "at_risk_days": "At risk after days",
+        "inactive_days": "Inactive after days"
+      },
+      "saveRules": "Save rules",
+      "method": "Lifetime value is the money from products after all discounts over every order so far. Delivery fees are not counted and nothing is forecast. Orders a month appears after 30 days of history.",
+      "insights": "Buying pattern"
+    },
+    "storage": {
+      "title": "Storage & data",
+      "lead": "What is stored, how much room is left, and safe deletion.",
+      "goCleanup": "Retention & cleanup",
+      "gauge": {
+        "files": "File storage",
+        "database": "Database"
+      },
+      "remaining": "{size} left ({pct}% used)",
+      "warning": {
+        "warn": "Getting full. Review old files soon.",
+        "critical": "Almost full. New uploads may start failing. Nothing is deleted automatically."
+      },
+      "quotaNote": "Limits shown are those of the Supabase Free plan (1 GB files, 500 MB database).",
+      "byCategory": "{n} files by type",
+      "category": {
+        "product_image": "Product photos",
+        "payment_proof": "Payment screenshots",
+        "customer_upload": "Customer pictures",
+        "brand_asset": "Brand files",
+        "other": "Other"
+      },
+      "tables": "Largest database tables",
+      "trend": "File storage over time",
+      "noTrend": "The usage trend appears after at least two daily records.",
+      "failures": "Recent upload failures",
+      "failuresHint": "If these mention a quota or size limit, free some space.",
+      "browse": "Files",
+      "categoryLabel": "Type",
+      "all": "All",
+      "search": "Search name or order number",
+      "from": "From",
+      "to": "To",
+      "sortLabel": "Order",
+      "sort": {
+        "new": "Newest first",
+        "old": "Oldest first",
+        "size": "Largest first"
+      },
+      "apply": "Show",
+      "found": "{n} files, {size}",
+      "empty": "No files match.",
+      "noPreview": "No preview",
+      "usedBy": {
+        "product": "In use: product photo",
+        "archived_product": "Photo of an archived product",
+        "category": "In use: category picture",
+        "payment": "Payment evidence",
+        "chat": "Sent in a WhatsApp chat"
+      },
+      "keep": {
+        "under_review": "Protected: waiting for review",
+        "refund_review": "Protected: refund under review",
+        "awaiting_payment": "Protected: payment not settled",
+        "awaiting_resubmission": "Protected: waiting for a new screenshot",
+        "open_conversation": "Protected: conversation still open"
+      },
+      "select": "Select",
+      "exclude": "Never auto-delete",
+      "unexclude": "Allow auto-delete",
+      "reason": "Reason (optional)",
+      "confirmUsed": "Also delete selected files that are still in use (product photos will disappear from the shop).",
+      "confirmDelete": "Delete the selected files permanently? This cannot be undone.",
+      "deleteSelected": "Delete selected",
+      "deleteNote": "Only the files are removed. Orders, payments, verification results and the activity log stay.",
+      "prev": "Previous",
+      "next": "Next",
+      "thresholds": "Warning levels",
+      "warnAt": "First warning at %",
+      "criticalAt": "Urgent warning at %",
+      "save": "Save"
+    },
+    "cleanup": {
+      "title": "Retention & cleanup",
+      "lead": "Preview first, then delete.",
+      "back": "Back to files",
+      "rules": "How long files are kept",
+      "rulesHint": "All rules are off until you switch them on. For payment screenshots the days count from when the payment was reviewed.",
+      "enabled": "Delete automatically",
+      "after": "after",
+      "daysUnit": "days",
+      "save": "Save",
+      "protected": "Never deleted: evidence under review, waiting for a new screenshot, with an unsettled payment or refund, open conversations, files you excluded, and product photos.",
+      "schedule": "Automatic cleanup runs once a day from the Cloudflare schedule. It needs the CRON_SECRET setting in Cloudflare; without it, use the button below.",
+      "preview": "Files past their period ({n})",
+      "nothingDue": "Nothing has passed its retention period.",
+      "ruleOff": "rule is off",
+      "run": "Delete {n} files now",
+      "confirmRun": "Permanently delete {n} files according to the enabled rules?",
+      "database": "Database cleanup",
+      "row": {
+        "webhook_events": "Processed WhatsApp technical events older than 30 days",
+        "notifications": "Sent or skipped messages of finished orders, older than 90 days",
+        "upload_failures": "Upload failure notes older than 90 days",
+        "carts": "Abandoned carts older than 60 days"
+      },
+      "kept": "Never touched here: orders, payments, verification records, stock history, loyalty points, expenses and the activity log.",
+      "backup": "Download a copy first",
+      "understood": "I understand these records will be removed permanently.",
+      "confirmDb": "Permanently remove {n} temporary records?",
+      "runDb": "Remove {n} records",
+      "nothingDb": "Nothing to clean up.",
+      "history": "Cleanup history",
+      "noHistory": "No cleanup has run yet.",
+      "kind": {
+        "FILES": "Files",
+        "DATABASE": "Database"
+      },
+      "trigger": {
+        "MANUAL": "by staff",
+        "SCHEDULED": "automatic"
+      },
+      "status": {
+        "RUNNING": "running",
+        "SUCCEEDED": "done",
+        "FAILED": "problem"
+      },
+      "rowsN": "{n} records",
+      "filesN": "{n} files, {size}",
+      "deletedFiles": "Recently deleted files",
+      "method": {
+        "MANUAL": "single",
+        "BULK": "selection",
+        "RETENTION": "retention rule"
       }
     }
   },

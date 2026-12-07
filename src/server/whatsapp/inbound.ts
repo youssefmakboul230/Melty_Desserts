@@ -1,3 +1,4 @@
+import { noteUploadFailure } from "@/server/upload-failures";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { detectImage, MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
@@ -142,7 +143,10 @@ async function storeImage(db: Db, d: Deps, conv: Conversation, m: InboundMessage
   const bucket = target ? "payment-proofs" : "customer-uploads";
   const path = `${target?.id ?? `whatsapp/${conv.id}`}/${randomUUID()}.${kind.ext}`;
   const up = await db.storage.from(bucket).upload(path, media.bytes, { contentType: kind.mime, upsert: false });
-  if (up.error) throw new Error(`upload failed: ${up.error.message}`);
+  if (up.error) {
+    await noteUploadFailure(db, bucket, "whatsapp", up.error.message, media.bytes.length);
+    throw new Error(`upload failed: ${up.error.message}`);
+  }
   await db.from("storage_file_records").insert({ bucket, path, category: target ? "payment_proof" : "customer_upload", size_bytes: media.bytes.length, mime_type: kind.mime, sha256: sha, order_id: target?.id ?? null });
   await db.from("whatsapp_messages").update({ storage_bucket: bucket, storage_path: path, media_mime: kind.mime, order_id: target?.id ?? null }).eq("id", messageRowId);
   return { ok: true, bucket, path, mime: kind.mime, size: media.bytes.length, sha };

@@ -7,7 +7,7 @@ import { requireStaffPage } from "@/server/auth";
 export const dynamic = "force-dynamic";
 const input = "rounded-2xl border border-plum/20 bg-white px-3 py-2 text-sm";
 const PAGE = 40;
-const AREAS = ["orders", "payments", "payment_proofs", "payment_verification_logs", "products", "product_variants", "categories", "delivery_zones", "customers", "business_settings", "website_content", "user_roles", "role_permissions", "profiles", "message_templates", "inventory_movements", "loyalty_transactions", "storage_retention_rules", "storage_deletion_logs"];
+const AREAS = ["orders", "payments", "payment_proofs", "payment_verification_logs", "products", "product_variants", "categories", "delivery_zones", "customers", "business_settings", "website_content", "user_roles", "role_permissions", "profiles", "message_templates", "inventory_movements", "loyalty_transactions", "storage_retention_rules", "storage_deletion_logs", "cleanup_runs"];
 
 type Row = { id: number; created_at: string; actor_id: string | null; actor_role: string | null; action: string; entity_type: string; entity_id: string | null; old_data: Record<string, unknown> | null; new_data: Record<string, unknown> | null };
 

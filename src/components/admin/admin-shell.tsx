@@ -18,6 +18,7 @@ const LINKS: { href: string; any: Permission[] }[] = [
   { href: "/admin/catalog/categories", any: ["catalog.view"] }, { href: "/admin/content", any: ["content.manage"] },
   { href: "/admin/settings/store", any: ["settings.view"] }, { href: "/admin/settings/staff", any: ["staff.manage"] }, { href: "/admin/settings/audit", any: ["audit.view"] },
   { href: "/admin/reports", any: ["reports.view"] }, { href: "/admin/loyalty", any: ["loyalty.view"] },
+  { href: "/admin/analytics", any: ["analytics.view"] }, { href: "/admin/storage", any: ["storage.view"] }, { href: "/admin/storage/cleanup", any: ["storage.view"] },
   { href: "/admin/settings/delivery", any: ["delivery.manage", "settings.view"] },
   { href: "/admin/settings/discounts", any: ["settings.view", "settings.manage"] },
   { href: "/admin/settings/instapay", any: ["settings.manage_sensitive"] },

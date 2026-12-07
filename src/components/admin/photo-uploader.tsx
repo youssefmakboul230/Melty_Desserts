@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { addImageAction } from "@/server/erp-actions";
+import { addImageAction, reportUploadFailureAction } from "@/server/erp-actions";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 const MAX = 25 * 1024 * 1024;
@@ -25,7 +25,7 @@ export function PhotoUploader({ productId, labels }: { productId: string; labels
       if (file.size > MAX) { problem = labels.tooBig; continue; }
       const path = `${productId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });
-      if (up.error) { problem = labels.failed; continue; }
+      if (up.error) { problem = labels.failed; await reportUploadFailureAction({ message: up.error.message, size: file.size }); continue; }
       const r = await addImageAction({ productId, path });
       if (!r.ok) { await supabase.storage.from("product-images").remove([path]); problem = labels.failed; continue; }
       ok++;

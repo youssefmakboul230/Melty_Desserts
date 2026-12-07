@@ -26,6 +26,8 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
     { show: can("finance.view"), href: "/admin/expenses", icon: "expenses", key: "expenses" },
     { show: can("reports.view"), href: "/admin/reports", icon: "reports", key: "reports" },
     { show: can("loyalty.view"), href: "/admin/loyalty", icon: "loyalty", key: "loyalty" },
+    { show: can("analytics.view"), href: "/admin/analytics", icon: "analytics", key: "analytics" },
+    { show: can("storage.view"), href: "/admin/storage", icon: "storage", key: "storage" },
     { show: can("content.manage"), href: "/admin/content", icon: "content", key: "content" },
     { show: can("settings.view"), href: "/admin/settings/store", icon: "settings", key: "store" },
     { show: can("staff.manage"), href: "/admin/settings/staff", icon: "customers", key: "staff" },

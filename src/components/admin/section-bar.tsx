@@ -22,6 +22,8 @@ const SECTIONS: Section[] = [
   { key: "inventory", home: "/admin/inventory", prefixes: ["/admin/inventory"], items: [] },
   { key: "customers", home: "/admin/customers", prefixes: ["/admin/customers"], items: [] },
   { key: "loyalty", home: "/admin/loyalty", prefixes: ["/admin/loyalty"], items: [] },
+  { key: "analytics", home: "/admin/analytics", prefixes: ["/admin/analytics"], items: [] },
+  { key: "storage", home: "/admin/storage", prefixes: ["/admin/storage"], items: [{ href: "/admin/storage", key: "storage.title" }, { href: "/admin/storage/cleanup", key: "cleanup.title" }] },
   { key: "settings", home: "/admin/settings/delivery", prefixes: ["/admin/settings", "/admin/content"], items: [
     { href: "/admin/settings/store", key: "store.title" }, { href: "/admin/content", key: "content.title" }, { href: "/admin/settings/staff", key: "staff.title" }, { href: "/admin/settings/audit", key: "audit.title" },
     { href: "/admin/settings/delivery", key: "nav.delivery" }, { href: "/admin/settings/discounts", key: "nav.discounts" }, { href: "/admin/settings/instapay", key: "nav.instapay" },

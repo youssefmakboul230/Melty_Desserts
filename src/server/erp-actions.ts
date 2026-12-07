@@ -1,4 +1,6 @@
 "use server";
+import { createAdminClient } from "@/server/supabase-admin";
+import { noteUploadFailure } from "@/server/upload-failures";
 import { z } from "zod";
 import { errKey, field, finish, guard, num, randomCode, readLocale, slugify, textOf, uuidSchema } from "@/server/admin-guard";
 import { staffDb } from "@/server/admin-data";
@@ -154,6 +156,14 @@ export async function addImageAction(input: { productId: string; path: string })
       return r.error ? { ok: false, error: errKey(r.error) ?? "failed" } : { ok: true };
     });
   } catch { return { ok: false, error: "forbidden" }; }
+}
+
+export async function reportUploadFailureAction(input: { message: string; size: number }): Promise<void> {
+  try {
+    await guard("catalog.manage", "en", "catalog", async () => {
+      await noteUploadFailure(createAdminClient(), "product-images", "admin", String(input.message), Number.isSafeInteger(input.size) ? input.size : null);
+    });
+  } catch { /* reporting only */ }
 }
 
 export async function removeImageAction(f: FormData) {

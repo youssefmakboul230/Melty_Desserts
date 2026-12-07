@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { detectImage, MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
 import { ORDER_NUMBER_RE, verifyOrderToken } from "@/lib/checkout/token";
 import { createAdminClient } from "@/server/supabase-admin";
+import { noteUploadFailure } from "@/server/upload-failures";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
 export type UploadResult = { ok: true } | { ok: false; error: "invalid" | "too_large" | "bad_type" | "not_accepted" | "duplicate" | "server" };
@@ -29,7 +30,10 @@ export async function uploadProofAction(formData: FormData): Promise<UploadResul
   const sha = [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
   const path = `${order.id}/${randomUUID()}.${kind.ext}`;
   const up = await db.storage.from("payment-proofs").upload(path, bytes, { contentType: kind.mime, upsert: false });
-  if (up.error) return { ok: false, error: "server" };
+  if (up.error) {
+    await noteUploadFailure(db, "payment-proofs", "website", up.error.message, bytes.length);
+    return { ok: false, error: "server" };
+  }
 
   const { error } = await db.rpc("record_payment_proof", { p_order: order.id, p_source: "WEBSITE", p_path: path, p_mime: kind.mime, p_size: bytes.length, p_sha256: sha, p_whatsapp_from: null });
   if (error) {

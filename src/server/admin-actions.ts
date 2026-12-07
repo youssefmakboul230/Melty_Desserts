@@ -8,6 +8,7 @@ import type { Permission } from "@/lib/permissions";
 import { AuthzError, requirePermission } from "@/server/auth";
 import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
+import { noteUploadFailure } from "@/server/upload-failures";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
 const locale = z.enum(["en", "ar"]);
@@ -120,7 +121,10 @@ export async function recordWhatsappProofAction(f: FormData) {
       const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((x) => x.toString(16).padStart(2, "0")).join("");
       const p = `${id.data}/${randomUUID()}.${kind.ext}`;
       const up = await admin.storage.from("payment-proofs").upload(p, bytes, { contentType: kind.mime, upsert: false });
-      if (up.error) done(path, loc, "err", "failed");
+      if (up.error) {
+        await noteUploadFailure(admin, "payment-proofs", "admin", up.error.message, bytes.length);
+        done(path, loc, "err", "failed");
+      }
       storage = { path: p, mime: kind.mime, size: bytes.length, sha };
     }
     const { error } = await admin.rpc("record_payment_proof", { p_order: id.data, p_source: "WHATSAPP", p_path: storage?.path ?? null, p_mime: storage?.mime ?? null, p_size: storage?.size ?? null, p_sha256: storage?.sha ?? null, p_whatsapp_from: null });

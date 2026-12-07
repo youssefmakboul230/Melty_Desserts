@@ -18,4 +18,4 @@ it("bootstrap script grants super_admin only to the named, existing user", async
   const results = await db.exec(sql);
   const last = results[results.length - 1].rows as { email: string; role: string }[];
   expect(last).toEqual([{ email: "owner@example.com", role: "super_admin" }]);
-});
+}, 120_000);

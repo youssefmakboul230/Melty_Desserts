@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CustomerInsights } from "@/components/admin/customer-insights";
 import { CustomerLoyalty } from "@/components/admin/customer-loyalty";
 import { ErpFlash } from "@/components/admin/erp-flash";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -67,6 +68,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           </section>
         </div>
       </div>
+      {permissions.includes("analytics.view") && <CustomerInsights locale={locale} customerId={c.id} />}
       {permissions.includes("loyalty.view") && <CustomerLoyalty locale={locale} customerId={c.id} canManage={permissions.includes("loyalty.manage")} />}
       <section className={card}>
         <h2 className="text-xl font-bold">{t("orders")}</h2>
