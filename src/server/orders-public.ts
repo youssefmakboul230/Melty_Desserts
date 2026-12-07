@@ -1,12 +1,13 @@
 import "server-only";
 import { normalizePhone } from "@/lib/checkout/phone";
 import { ORDER_NUMBER_RE, verifyOrderToken } from "@/lib/checkout/token";
+import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
 
 export type OrderView = {
   id: string; number: string; status: string; paymentMethod: "COD" | "INSTAPAY"; paymentStatus: string; createdAt: string;
   name: string; phone: string; zone: string; address: string; details: string | null; notes: string | null;
-  subtotal: number; deliveryFee: number; discount: number; total: number; cancelReason: string | null;
+  subtotal: number; deliveryFee: number; discount: number; loyaltyDiscount: number; total: number; cancelReason: string | null;
   items: { name: string; label: string | null; unit: number; qty: number; total: number }[];
   timeline: { status: string; at: string }[];
   proof: { status: string; rejectionReason: string | null; submittedAt: string } | null;
@@ -28,7 +29,7 @@ async function loadOrder(where: { number: string }, locale: string): Promise<Ord
   return {
     id: o.id, number: o.order_number, status: o.status, paymentMethod: o.payment_method, paymentStatus: o.payment_status, createdAt: o.created_at,
     name: o.customer_name, phone: o.phone, zone: o.delivery_zone_name, address: o.address_line, details: o.address_details, notes: o.customer_notes,
-    subtotal: Number(o.subtotal), deliveryFee: Number(o.delivery_fee), discount: Number(o.discount), total: Number(o.total), cancelReason,
+    subtotal: Number(o.subtotal), deliveryFee: Number(o.delivery_fee), discount: Number(o.discount), loyaltyDiscount: Number(o.loyalty_discount), total: Number(o.total), cancelReason,
     items: (o.order_items as { product_name_en: string; product_name_ar: string | null; variant_label: string | null; unit_price: number; quantity: number; line_total: number }[]).map((i) => ({
       name: (ar ? i.product_name_ar : i.product_name_en) ?? i.product_name_en, label: i.variant_label, unit: Number(i.unit_price), qty: i.quantity, total: Number(i.line_total),
     })),
@@ -42,6 +43,13 @@ export async function getOrderByToken(number: string, token: string, locale: str
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret || !ORDER_NUMBER_RE.test(number) || !(await verifyOrderToken(number, token, secret))) return null;
   return loadOrder({ number }, locale);
+}
+
+/** For the staff receipt: the order is looked up with the staff member's own rights first (RLS), then shaped like the customer view. */
+export async function getOrderForStaff(id: string, locale: string): Promise<OrderView | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await (await staffDb()).from("orders").select("order_number").eq("id", id).maybeSingle();
+  return data ? loadOrder({ number: data.order_number as string }, locale) : null;
 }
 
 /**

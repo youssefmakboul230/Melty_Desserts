@@ -1,6 +1,7 @@
 "use server";
 import { checkoutSchema } from "@/lib/checkout/schema";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
+import { verifiedLoyaltyCustomer } from "@/server/loyalty";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
@@ -10,7 +11,7 @@ export type Quote = { lines: QuoteLine[]; subtotal: number; deliveryFee: number;
 
 export type PlaceResult =
   | { ok: true; orderNumber: string; token: string; payment: "COD" | "INSTAPAY" }
-  | { ok: false; error: "invalid" | "issues" | "rate_limit" | "unavailable" | "server"; issues?: QuoteIssue[]; fields?: string[] };
+  | { ok: false; error: "invalid" | "issues" | "rate_limit" | "loyalty" | "closed" | "unavailable" | "server"; issues?: QuoteIssue[]; fields?: string[] };
 
 type RawQuote = {
   lines: { variant_id: string; name_en: string; name_ar: string; label_en: string | null; label_ar: string | null; unit_price: number; qty: number; line_total: number }[];
@@ -53,11 +54,15 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) return { ok: false, error: "unavailable" };
   try {
+    const redeem = d.redeemPoints ?? 0;
+    const loyal = redeem > 0 && d.loyaltyRef ? await verifiedLoyaltyCustomer([d.loyaltyRef], d.phone) : null;
+    if (redeem > 0 && !loyal) return { ok: false, error: "loyalty" };
     const { data, error } = await createAdminClient().rpc("place_order", {
       p: {
         items: itemsOf(d.items), zone_id: d.zoneId ?? null, lat: d.lat ?? null, lng: d.lng ?? null, code: d.code || null, name: d.name, phone: d.phone, whatsapp: d.whatsapp ?? null,
         address_line: d.addressLine, address_details: d.addressDetails ?? null, notes: d.notes ?? null,
         payment_method: d.paymentMethod, locale: d.locale, idempotency_key: d.idempotencyKey,
+        redeem_points: redeem, loyalty_customer: loyal?.customerId ?? null,
       },
     });
     if (error) {
@@ -66,6 +71,8 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
         try { issues = JSON.parse(error.details ?? "[]") as QuoteIssue[]; } catch { /* keep empty */ }
         return { ok: false, error: "issues", issues };
       }
+      if (error.message.includes("STORE_CLOSED")) return { ok: false, error: "closed" };
+      if (error.message.includes("LOYALTY_CHANGED")) return { ok: false, error: "loyalty" };
       if (error.message.includes("RATE_LIMIT")) return { ok: false, error: "rate_limit" };
       if (/INVALID_DETAILS|INVALID_PAYMENT_METHOD|EMPTY_CART|TOO_MANY_LINES/.test(error.message)) return { ok: false, error: "invalid" };
       console.error("place_order failed", error.code, error.message.slice(0, 120));

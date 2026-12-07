@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
+import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions";
 import type { DeliveryConfig } from "@/server/delivery";
 import { useCart } from "./cart-provider";
 import type { Point } from "./location-picker";
+import { readOrderRefs } from "./order-refs";
 
 const LocationPicker = dynamic(() => import("./location-picker"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-blush/40 sm:h-80" /> });
 
@@ -31,6 +33,10 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
   const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ kind: string; fields?: string[]; issues?: QuoteIssue[] } | null>(null);
+  const [phone, setPhone] = useState("");
+  const [offer, setOffer] = useState<LoyaltyOffer | null>(null);
+  const [usePoints, setUsePoints] = useState(false);
+  const [offerTry, setOfferTry] = useState(0);
   const [key] = useState(() => crypto.randomUUID());
   const reqId = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -46,6 +52,16 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
     return () => clearTimeout(timer);
   }, [sig, ready, items, zoneId, code, locale, pin]);
 
+  // Loyalty points are offered only when this device holds an earlier order of the same phone number.
+  const base = quote ? quote.subtotal - quote.discount : 0;
+  useEffect(() => {
+    const refs = readOrderRefs();
+    if (!refs.length || phone.replace(/\D/g, "").length < 10) return;
+    let live = true;
+    void loyaltyOfferAction({ refs, phone, base }).then((o) => { if (live) setOffer(o); });
+    return () => { live = false; };
+  }, [phone, base, offerTry]);
+
   if (!ready) return <p className="py-20 text-center text-plum-300">…</p>;
   if (items.length === 0) {
     return (
@@ -58,6 +74,8 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
   if (!distance && zones.length === 0) return <p className="rounded-3xl bg-white p-6 text-center">{t("noZones")}</p>;
 
   const fresh = quote;      // the last numbers stay visible while a new price loads
+  const redeem = usePoints && offer && offer.points > 0 ? offer : null;
+  const total = Math.max(0, (fresh?.total ?? 0) - (redeem?.discount ?? 0));
   const zone = zones.find((z) => z.id === zoneId);
   const codeIssue = fresh?.issues.find((i) => i.code === "CODE_INVALID" || i.code === "CODE_MIN_SUBTOTAL");
   const itemIssues = fresh?.issues.filter((i) => i.variant_id) ?? [];
@@ -81,6 +99,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
       name: fd.get("name"), phone: fd.get("phone"), whatsapp: fd.get("whatsapp") || undefined, zoneId: zoneId || undefined, lat: pin?.lat, lng: pin?.lng, addressLine: street,
       addressDetails: details || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
       items, locale, idempotencyKey: key, website: fd.get("website") ?? "",
+      redeemPoints: redeem?.points, loyaltyRef: redeem?.ref,
     });
     if (res.ok) {
       clear();
@@ -88,6 +107,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
       return;
     }
     setBusy(false);
+    if (res.error === "loyalty") { setUsePoints(false); setOfferTry((n) => n + 1); }
     setError({ kind: res.issues?.some((i) => i.code === "LOCATION_REQUIRED") ? "location" : res.error, fields: res.fields, issues: res.issues });
     if (res.error === "invalid") formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }
@@ -102,7 +122,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("phone")}
-              <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" aria-invalid={bad("phone")} aria-describedby="phone-hint" className={`${field} text-start`} />
+              <input name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" aria-invalid={bad("phone")} aria-describedby="phone-hint" onBlur={(e) => { setPhone(e.target.value); setOffer(null); setUsePoints(false); }} className={`${field} text-start`} />
               <span id="phone-hint" className="block text-xs font-normal text-plum-300">{bad("phone") ? t("errors.phone") : t("phoneHint")}</span>
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("whatsapp")}
@@ -165,12 +185,24 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
         </div>
         {code && codeIssue && <p role="alert" className="text-sm text-red-700">{codeIssue.code === "CODE_MIN_SUBTOTAL" ? t("codeMin", { amount: formatMoney(codeIssue.min_subtotal ?? 0, locale) }) : t("codeInvalid")}</p>}
         {code && fresh?.code && <p className="text-sm text-green-800">{t("codeApplied")}: {fresh.code}</p>}
+        {offer && (
+          <div className="space-y-1 rounded-2xl bg-blush/40 p-3 text-sm">
+            <p>{t("points.balance", { points: offer.balance })}</p>
+            {offer.points > 0 ? (
+              <label className="flex items-center gap-2 font-semibold">
+                <input type="checkbox" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} className="h-5 w-5 accent-plum" />
+                {t("points.use", { points: offer.points, amount: formatMoney(offer.discount, locale) })}
+              </label>
+            ) : <p className="text-plum-500">{t("points.notYet")}</p>}
+          </div>
+        )}
         <dl className="space-y-2 border-t border-plum/10 pt-3 text-sm">
           <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(fresh?.subtotal ?? 0, locale)}</dd></div>
           <div className="flex justify-between"><dt>{distance && km !== null ? t("distanceFee", { km }) : t("deliveryFee")}</dt><dd className="tabular-nums">{(distance ? !pin : !zoneId) ? <span className="text-plum-300">{distance ? t("pinFirst") : t("chooseZone")}</span> : geoIssue ? "—" : fresh?.deliveryFee === 0 ? t("free") : formatMoney(fresh?.deliveryFee ?? 0, locale)}</dd></div>
           {(distance ? config.freeFrom : zone?.freeFrom) != null && fresh?.deliveryFee !== 0 && <p className="text-xs text-plum-300">{t("freeFrom", { amount: formatMoney((distance ? config.freeFrom : zone?.freeFrom) ?? 0, locale) })}</p>}
           {(fresh?.discount ?? 0) > 0 && <div className="flex justify-between text-green-800"><dt>{t("discount")}</dt><dd className="tabular-nums">−{formatMoney(fresh!.discount, locale)}</dd></div>}
-          <div className="flex justify-between border-t border-plum/10 pt-3 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(fresh?.total ?? 0, locale)}</dd></div>
+          {redeem && <div className="flex justify-between text-green-800"><dt>{t("points.line")}</dt><dd className="tabular-nums">−{formatMoney(redeem.discount, locale)}</dd></div>}
+          <div className="flex justify-between border-t border-plum/10 pt-3 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(total, locale)}</dd></div>
         </dl>
         {itemIssues.length > 0 && (
           <ul role="alert" className="space-y-1 rounded-2xl bg-red-50 p-3 text-sm text-red-800">

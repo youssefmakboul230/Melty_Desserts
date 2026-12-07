@@ -47,6 +47,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold" dir="ltr">{o.order_number}</h1>
         <StatusBadge value={status} kind="order" locale={locale} /><StatusBadge value={o.payment_status} kind="pay" locale={locale} /><StatusBadge value={o.payment_method} kind="method" locale={locale} />
+        <Link href={`/admin/orders/${o.id}/receipt`} className="rounded-full border border-plum/30 px-4 py-1.5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("receipt")}</Link>
       </div>
       <p className="text-sm text-plum-500">{t("placed", { date: date(o.created_at) })}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />
@@ -88,6 +89,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <dl className="space-y-1 border-t border-plum/10 pt-3 text-sm">
               <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(Number(o.subtotal), locale)}</dd></div>
               <div className="flex justify-between"><dt>{t("deliveryFee")}</dt><dd className="tabular-nums">{formatMoney(Number(o.delivery_fee), locale)}</dd></div>
+              {Number(o.loyalty_discount) > 0 && <div className="flex justify-between"><dt>{t("pointsDiscount", { points: o.loyalty_points_redeemed })}</dt><dd className="tabular-nums">−{formatMoney(Number(o.loyalty_discount), locale)}</dd></div>}
               {Number(o.discount) > 0 && <div className="flex justify-between"><dt>{t("discount")}{o.discount_code ? ` (${o.discount_code})` : ""}</dt><dd className="tabular-nums">−{formatMoney(Number(o.discount), locale)}</dd></div>}
               <div className="flex justify-between border-t border-plum/10 pt-2 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(total, locale)}</dd></div>
             </dl>

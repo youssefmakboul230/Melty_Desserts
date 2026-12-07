@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OrderSummary } from "@/components/store/order-summary";
 import { PageHeading } from "@/components/store/page-heading";
 import { PaymentPanel } from "@/components/store/payment-panel";
+import { RememberOrder } from "@/components/store/remember-order";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
 import { waDigits } from "@/lib/checkout/phone";
@@ -33,6 +34,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
       <PageHeading title={t("title", { number: order.number })} lead={headline} />
+      <RememberOrder number={order.number} token={token} />
       {awaitingProof && instapay?.link && (
         <a href={instapay.link} target="_blank" rel="noopener noreferrer"
           className="group flex items-center gap-4 rounded-3xl bg-gradient-to-br from-plum to-plum-700 p-5 text-blush shadow-xl shadow-plum/25 transition hover:-translate-y-0.5 hover:shadow-2xl">
@@ -50,6 +52,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       <p className="rounded-2xl bg-blush/50 px-4 py-3 text-sm">{t("saveLink")}</p>
       <PaymentPanel number={order.number} token={token} total={order.total} customerName={order.name} instapay={instapay} whatsapp={wa ? waDigits(wa) : null} awaitingProof={awaitingProof} rejection={rejection} />
       <OrderSummary order={order} locale={locale} />
+      <Link href={`/order/${order.number}/receipt?t=${encodeURIComponent(token)}`} className="me-5 inline-block text-sm underline underline-offset-4">{t("receipt")}</Link>
       <Link href="/track" className="inline-block text-sm underline underline-offset-4">{t("track")}</Link>
     </div>
   );

@@ -29,7 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "Store" });
   const tb = await getTranslations({ locale, namespace: "Brand" });
 
-  const [all, content] = await Promise.all([getActiveProducts(locale), getContent(locale, ["home.hero", "home.hero_slider"])]);
+  const [all, content] = await Promise.all([getActiveProducts(locale), getContent(locale, ["home.hero", "home.hero_slider", "home.offers_banner"])]);
   const offers = await withStock(all.filter((p) => p.onSale).sort((a, b) => b.maxDiscount - a.maxDiscount).slice(0, 4));
   const hero = (content["home.hero"] ?? {}) as { eyebrow?: string; title?: string; subtitle?: string; cta?: string };
   const slides: Slide[] = pickSlides(all, content["home.hero_slider"] as HeroSliderConfig | undefined).map((p) => ({
@@ -38,6 +38,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     badge: p.onSale ? t("common.off", { percent: p.maxDiscount }) : p.isBestSeller ? t("common.bestSeller") : p.isNew ? t("common.new") : null,
   }));
   const kinds = t("home.kinds").split("|");
+  const banner = content["home.offers_banner"] as { title?: string; body?: string; cta?: string; href?: string } | undefined;
+  const bannerHref = ["/offers", "/shop", "/best-sellers", "/new"].includes(banner?.href ?? "") ? banner!.href! : "/offers";
 
   return (
     <>
@@ -60,6 +62,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {kinds.map((k, i) => <li key={k} className="flex items-center gap-8">{i > 0 && <span aria-hidden="true" className="text-gold">✦</span>}{k}</li>)}
         </ul>
       </section>
+
+      {banner?.title && (
+        <section aria-label={banner.title} className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="on-plum flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-gradient-to-br from-plum to-plum-700 px-8 py-7 text-blush">
+            <div className="space-y-1"><h2 className="font-display text-2xl font-bold sm:text-3xl">{banner.title}</h2>{banner.body && <p className="text-blush/85">{banner.body}</p>}</div>
+            {banner.cta && <Link href={bannerHref} className="rounded-full bg-blush px-6 py-3 font-semibold text-plum transition hover:-translate-y-0.5">{banner.cta}</Link>}
+          </div>
+        </section>
+      )}
 
       {all.length === 0 && (
         <section className="mx-auto max-w-xl px-4 py-24 text-center">

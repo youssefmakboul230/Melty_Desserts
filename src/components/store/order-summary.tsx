@@ -47,6 +47,7 @@ export async function OrderSummary({ order, locale, limited = false }: { order: 
           <div className="flex justify-between"><dt>{(await getTranslations({ locale, namespace: "Store.checkout" }))("subtotal")}</dt><dd className="tabular-nums">{formatMoney(order.subtotal, locale)}</dd></div>
           <div className="flex justify-between"><dt>{(await getTranslations({ locale, namespace: "Store.checkout" }))("deliveryFee")}</dt><dd className="tabular-nums">{order.deliveryFee === 0 ? (await getTranslations({ locale, namespace: "Store.checkout" }))("free") : formatMoney(order.deliveryFee, locale)}</dd></div>
           {order.discount > 0 && <div className="flex justify-between text-green-800"><dt>{(await getTranslations({ locale, namespace: "Store.checkout" }))("discount")}</dt><dd className="tabular-nums">−{formatMoney(order.discount, locale)}</dd></div>}
+          {order.loyaltyDiscount > 0 && <div className="flex justify-between text-green-800"><dt>{(await getTranslations({ locale, namespace: "Store.checkout" }))("points.line")}</dt><dd className="tabular-nums">−{formatMoney(order.loyaltyDiscount, locale)}</dd></div>}
           <div className="flex justify-between border-t border-plum/10 pt-2 text-lg font-bold"><dt>{(await getTranslations({ locale, namespace: "Store.checkout" }))("total")}</dt><dd className="tabular-nums">{formatMoney(order.total, locale)}</dd></div>
           <div className="flex justify-between text-plum-500"><dt>{ts("method." + order.paymentMethod)}</dt><dd>{ts("pay." + order.paymentStatus)}</dd></div>
         </dl>

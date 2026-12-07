@@ -97,6 +97,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 </label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="featured" defaultChecked={p.featured} className="h-5 w-5 accent-plum" />{t("details.featured")}</label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="best" defaultChecked={p.bestSeller} className="h-5 w-5 accent-plum" />{t("details.bestSeller")}</label>
+                <label className="flex flex-col gap-1.5 text-sm font-medium">{t("details.order")}<input name="order" type="number" min={0} max={9999} defaultValue={p.displayOrder} className={input} /></label>
               </div>
               {cats.length > 0 && (
                 <div className="space-y-2"><p className="text-sm font-medium">{t("categories")}</p>

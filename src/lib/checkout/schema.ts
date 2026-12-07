@@ -30,6 +30,8 @@ export const checkoutSchema = z.object({
   items: z.array(z.object({ variantId: z.uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
   locale: z.enum(["en", "ar"]),
   idempotencyKey: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+  redeemPoints: z.number().int().min(0).max(10_000_000).optional(),        // loyalty: needs loyaltyRef
+  loyaltyRef: z.object({ number: z.string().max(20), token: z.string().max(128) }).optional(),
   website: z.string().max(0).optional(),     // honeypot: real people leave it empty
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

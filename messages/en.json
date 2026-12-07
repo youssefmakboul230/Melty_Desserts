@@ -200,7 +200,9 @@
         "logLine": "Delivery {oldFee} → {newFee}, discount {oldDisc} → {newDisc}, total {oldTotal} → {newTotal}"
       },
       "openMap": "Open delivery location on the map",
-      "distanceKm": "{km} km from the shop"
+      "distanceKm": "{km} km from the shop",
+      "receipt": "Receipt",
+      "pointsDiscount": "Points discount ({points} points)"
     },
     "payments": {
       "title": "Payment verification",
@@ -319,7 +321,8 @@
       "settings": "Settings",
       "finance": "Sales & profit",
       "promo": "Offers & bundles",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "loyalty": "Loyalty"
     },
     "tiles": {
       "erp": {
@@ -373,6 +376,30 @@
       "whatsapp": {
         "title": "WhatsApp",
         "desc": "Customer chats, automatic replies and message texts"
+      },
+      "reports": {
+        "title": "Business reports",
+        "desc": "Sales, customers, delivery, stock and downloads"
+      },
+      "loyalty": {
+        "title": "Loyalty points",
+        "desc": "Rules, balances and history"
+      },
+      "content": {
+        "title": "Website content",
+        "desc": "Home page, banner, about and footer"
+      },
+      "store": {
+        "title": "Store settings",
+        "desc": "Open or closed, contacts, policies"
+      },
+      "staff": {
+        "title": "Staff",
+        "desc": "Who can sign in and what they can do"
+      },
+      "audit": {
+        "title": "Activity log",
+        "desc": "Who changed what, and when"
       }
     },
     "erp": {
@@ -432,7 +459,8 @@
         "botOn": "The assistant is on again for this chat.",
         "botOff": "The assistant is paused: only people reply to this chat.",
         "handled": "Marked as handled.",
-        "retried": "Failed messages were queued again."
+        "retried": "Failed messages were queued again.",
+        "points": "Points updated"
       },
       "err": {
         "invalid": "Some of the values are not valid. Check and try again.",
@@ -450,7 +478,10 @@
         "photo": "The photo could not be saved.",
         "window": "WhatsApp only allows free replies within 24 hours of the customer's last message.",
         "notconfigured": "WhatsApp is not connected yet (credentials missing).",
-        "sendfailed": "WhatsApp did not accept the message. Check the connection and try again."
+        "sendfailed": "WhatsApp did not accept the message. Check the connection and try again.",
+        "points": "The customer does not have that many points",
+        "password": "The temporary password needs at least 12 characters",
+        "self": "You cannot change your own account here"
       }
     },
     "catalog": {
@@ -522,7 +553,8 @@
         "storage": "Storage instructions",
         "featured": "Featured on the home page",
         "bestSeller": "Best seller badge",
-        "save": "Save details"
+        "save": "Save details",
+        "order": "Display order (small first)"
       },
       "ready": {
         "title": "Ready to sell?",
@@ -832,6 +864,244 @@
           "whenOff": "Nothing is sent about orders. Messages that were waiting are dropped, not sent later."
         }
       }
+    },
+    "loyalty": {
+      "title": "Loyalty points",
+      "lead": "Customers earn points when an order is delivered and spend them on a later order.",
+      "holders": "Customers with points",
+      "outstanding": "Points not spent yet",
+      "worth": "Value if all were redeemed",
+      "worthHint": "In whole redemption steps",
+      "rules": "Rules",
+      "enabled": "Loyalty programme is on",
+      "how": "Points are earned on the products after discounts (not on delivery). Cancelled and refunded orders give back or remove their points. A customer can spend points only from a device that opened one of their earlier orders.",
+      "fields": {
+        "earn": "Points earned per 1 EGP",
+        "unit": "Points in one redemption step",
+        "value": "EGP off for one step",
+        "min": "Minimum points to redeem",
+        "percent": "Maximum % of the order paid with points"
+      },
+      "save": "Save rules",
+      "members": "Balances",
+      "search": "Name or phone",
+      "find": "Search",
+      "noMembers": "No customer has points yet.",
+      "recent": "Latest movements",
+      "noHistory": "No movements yet.",
+      "points": "points",
+      "adjust": "Apply",
+      "adjustPoints": "+ / − points",
+      "adjustReason": "Reason (required)",
+      "balanceAfter": "Balance {points}",
+      "types": {
+        "EARN": "Earned",
+        "REDEEM": "Redeemed",
+        "REVERSE_EARN": "Earned points removed",
+        "REVERSE_REDEEM": "Redeemed points returned",
+        "ADJUST": "Manual change"
+      }
+    },
+    "business": {
+      "title": "Business reports",
+      "lead": "Everything about the period you choose. Downloads open in Excel.",
+      "export": "Download (CSV):",
+      "exports": {
+        "daily": "Sales by day",
+        "products": "Products",
+        "payments": "Payment methods",
+        "delivery": "Delivery",
+        "monthly": "Sales by month",
+        "customers": "Customers",
+        "inventory": "Stock today"
+      },
+      "sales": "Sales",
+      "orders": "Orders",
+      "average": "Average order",
+      "buyers": "Customers who bought",
+      "newReturning": "{new} new · {returning} returning",
+      "returningShare": "Returning customers",
+      "repeatN": "{n} ordered more than once in this period",
+      "monthly": "Sales by month",
+      "bestSellers": "Best sellers (units)",
+      "payments": "Payment methods",
+      "statuses": "Orders by status",
+      "cancelled": "Cancelled orders",
+      "noCancelled": "No cancelled orders in this period.",
+      "otherReason": "Other reason",
+      "refunded": "Refunded: {n} orders, {amount}",
+      "delivery": "Delivery by area",
+      "deliverySub": "Fees {fees} · {free} free",
+      "codes": "Promo codes",
+      "discountGiven": "Discount given {amount}",
+      "loyalty": "Loyalty points",
+      "openLoyalty": "Open loyalty",
+      "ordersN": "{n, plural, one {# order} other {# orders}}",
+      "points": {
+        "earned": "Points earned",
+        "redeemed": "Points redeemed",
+        "adjusted": "Manual changes",
+        "discount": "Discount given with points",
+        "outstanding": "Points not spent yet (all time)"
+      },
+      "stock": "Stock today",
+      "units": "Units in stock",
+      "retail": "Value at selling price",
+      "costValue": "Value at cost",
+      "costHint": "Only sizes with a cost entered",
+      "low": "Low or out of stock",
+      "empty": "Nothing in this period yet.",
+      "definition": "Sales are orders that are confirmed or further and not refunded. Cancelled and unpaid InstaPay orders are not counted."
+    },
+    "content": {
+      "title": "Website content",
+      "lead": "What visitors read on the website. Changes appear at once.",
+      "save": "Save",
+      "fields": {
+        "title": "Title",
+        "subtitle": "Text under the title",
+        "cta": "Button text",
+        "body": "Text",
+        "about": "Short description"
+      },
+      "hero": {
+        "title": "Home page headline",
+        "lead": "The first thing a visitor sees."
+      },
+      "slider": {
+        "title": "Home page product slider",
+        "lead": "Which products rotate next to the headline.",
+        "mode": "Choose products",
+        "featured": "Automatically (featured, then best sellers)",
+        "manual": "The ones ticked below",
+        "seconds": "Seconds per product",
+        "pick": "Products for manual mode"
+      },
+      "banner": {
+        "title": "Promotion banner",
+        "lead": "An optional strip on the home page for an offer or news. Needs a title in both languages.",
+        "show": "Show the banner",
+        "link": "Button opens",
+        "links": {
+          "offers": "Offers",
+          "shop": "Shop",
+          "best-sellers": "Best sellers",
+          "new": "New arrivals"
+        }
+      },
+      "about": {
+        "title": "About page",
+        "lead": "Your story."
+      },
+      "footer": {
+        "title": "Footer",
+        "lead": "The short line at the bottom of every page."
+      }
+    },
+    "store": {
+      "title": "Store settings",
+      "save": "Save",
+      "availability": {
+        "title": "Taking orders",
+        "lead": "When closed, visitors see the message and no website order can be placed.",
+        "open": "The store is open for orders"
+      },
+      "contact": {
+        "title": "Contact and social links",
+        "lead": "Shown on the contact page, the footer and the WhatsApp button."
+      },
+      "policies": {
+        "title": "Policies",
+        "lead": "A Policies page appears in the footer once you write something."
+      },
+      "fields": {
+        "message_en": "Closed message (English)",
+        "message_ar": "Closed message (Arabic)",
+        "whatsapp_number": "WhatsApp number",
+        "phone": "Phone",
+        "email": "Email",
+        "instagram": "Instagram link (https://…)",
+        "facebook": "Facebook link (https://…)",
+        "address_en": "Address (English)",
+        "address_ar": "Address (Arabic)",
+        "returns_en": "Returns and cancellation (English)",
+        "returns_ar": "Returns and cancellation (Arabic)",
+        "privacy_en": "Privacy (English)",
+        "privacy_ar": "Privacy (Arabic)"
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "lead": "The groups customers browse. A category with products can be hidden but not deleted.",
+      "add": "Add category",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "order": "Order",
+      "active": "Visible",
+      "save": "Save",
+      "delete": "Delete",
+      "confirmDelete": "Delete this category?",
+      "products": "{n, plural, one {# product} other {# products}}",
+      "empty": "No categories yet."
+    },
+    "staff": {
+      "title": "Staff",
+      "lead": "People who can open the admin area. Give each one only the role they need.",
+      "add": "Add staff member",
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "choose": "Choose a role",
+      "password": "Temporary password (new accounts only)",
+      "passwordHint": "At least 12 characters. Give it to them privately and ask them to change it.",
+      "you": "You",
+      "off": "Disabled",
+      "lastSignIn": "Last sign-in {date}",
+      "never": "Never signed in",
+      "disable": "Disable",
+      "enable": "Enable",
+      "remove": "Remove",
+      "confirmOff": "Disable this account? They lose all access.",
+      "confirmOn": "Enable this account again?",
+      "confirmRemove": "Remove this role?"
+    },
+    "audit": {
+      "title": "Activity log",
+      "lead": "Every important change is recorded here and cannot be edited.",
+      "area": "Area",
+      "all": "Everything",
+      "record": "Record ID",
+      "show": "Show",
+      "older": "Older",
+      "empty": "Nothing recorded for this filter.",
+      "system": "Website / system",
+      "actions": {
+        "INSERT": "added",
+        "UPDATE": "changed",
+        "DELETE": "deleted",
+        "OTHER": "action"
+      },
+      "areas": {
+        "orders": "Orders",
+        "payments": "Payments",
+        "payment_proofs": "Payment screenshots",
+        "payment_verification_logs": "Payment checks",
+        "products": "Products",
+        "product_variants": "Sizes and prices",
+        "categories": "Categories",
+        "delivery_zones": "Delivery zones",
+        "customers": "Customers",
+        "business_settings": "Settings",
+        "website_content": "Website content",
+        "user_roles": "Staff roles",
+        "role_permissions": "Role permissions",
+        "profiles": "Accounts",
+        "message_templates": "Message texts",
+        "inventory_movements": "Stock movements",
+        "loyalty_transactions": "Loyalty points",
+        "storage_retention_rules": "File retention rules",
+        "storage_deletion_logs": "Deleted files"
+      }
     }
   },
   "Store": {
@@ -1049,7 +1319,9 @@
         "phone": "Enter a valid mobile number",
         "location": "Please pin your delivery location on the map.",
         "outOfRange": "Sorry, this location is {distance} km away and we deliver up to {max} km.",
-        "notConfigured": "Delivery is not set up yet. Please contact us on WhatsApp."
+        "notConfigured": "Delivery is not set up yet. Please contact us on WhatsApp.",
+        "loyalty": "Your points changed. Please check the total and try again.",
+        "closed": "We are not taking new orders right now. Please try again later."
       },
       "where": "Where should we deliver?",
       "building": "Building",
@@ -1071,7 +1343,13 @@
       "locationOptional": "Pin your door on the map (optional) so the driver finds you easily.",
       "pinFirst": "Pin your location on the map",
       "distanceFee": "Delivery · {km} km",
-      "distanceHint": "Delivery = {base} + {perKm} per km from our kitchen."
+      "distanceHint": "Delivery = {base} + {perKm} per km from our kitchen.",
+      "points": {
+        "balance": "You have {points} Melty points.",
+        "use": "Use {points} points (−{amount})",
+        "notYet": "Keep collecting: not enough to redeem on this order yet.",
+        "line": "Points discount"
+      }
     },
     "order": {
       "title": "Order {number}",
@@ -1125,7 +1403,8 @@
       "items": "Items",
       "delivery": "Delivery details",
       "totals": "Totals",
-      "track": "Track another order"
+      "track": "Track another order",
+      "receipt": "Print receipt"
     },
     "track": {
       "title": "Track your order",
@@ -1137,6 +1416,11 @@
       "notFound": "We couldn't find an order with these details.",
       "needLink": "To upload a payment screenshot, open the private link you received after ordering, or contact us on WhatsApp.",
       "addPhone": "Add the mobile number you ordered with to see the items and delivery details."
+    },
+    "policies": {
+      "title": "Policies",
+      "returns": "Returns and cancellation",
+      "privacy": "Privacy"
     }
   },
   "Status": {
@@ -1160,5 +1444,17 @@
       "COD": "Cash on delivery",
       "INSTAPAY": "InstaPay"
     }
+  },
+  "Receipt": {
+    "title": "Receipt",
+    "print": "Print / save as PDF",
+    "to": "Delivered to",
+    "payment": "Payment",
+    "orderStatus": "Order status",
+    "item": "Item",
+    "qty": "Qty",
+    "price": "Price",
+    "amount": "Amount",
+    "thanks": "Thank you for choosing Melty Desserts!"
   }
 }

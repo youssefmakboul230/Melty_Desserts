@@ -38,7 +38,7 @@ export async function listOrders(f: OrderFilters): Promise<{ rows: OrderRow[]; t
 /** Up to 5000 rows for CSV export (same filters, same RLS). */
 export async function exportOrders(f: OrderFilters) {
   const db = await staffDb();
-  const { data } = await applyFilters(db.from("orders").select(`${LIST_COLS}, delivery_zone_name, address_line, subtotal, delivery_fee, discount`), f)
+  const { data } = await applyFilters(db.from("orders").select(`${LIST_COLS}, delivery_zone_name, address_line, subtotal, delivery_fee, discount, loyalty_discount`), f)
     .order("created_at", { ascending: false }).limit(5000);
   return data ?? [];
 }

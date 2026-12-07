@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CustomerLoyalty } from "@/components/admin/customer-loyalty";
 import { ErpFlash } from "@/components/admin/erp-flash";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +21,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
   const d = await getCustomer(id);
   if (!d) notFound();
   const c = d.customer; const canManage = permissions.includes("customers.manage");
-  const live = d.orders.filter((o) => o.status !== "CANCELLED");
+  const live = d.orders.filter((o) => o.status !== "CANCELLED" && o.payment_status !== "REFUNDED");
   const spent = live.reduce((n, o) => n + Number(o.total), 0);
   const when = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(iso));
   const money = (n: number) => formatMoney(n, locale as "en" | "ar");
@@ -66,6 +67,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           </section>
         </div>
       </div>
+      {permissions.includes("loyalty.view") && <CustomerLoyalty locale={locale} customerId={c.id} canManage={permissions.includes("loyalty.manage")} />}
       <section className={card}>
         <h2 className="text-xl font-bold">{t("orders")}</h2>
         {d.orders.length === 0 ? <p className="text-sm text-plum-500">{t("noOrders")}</p> : (

@@ -18,7 +18,7 @@ export async function Header({ locale }: { locale: string }) {
     { href: "/track", label: t("nav.track") },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-plum/10 bg-cream/85 backdrop-blur-md">
+    <header className="print:hidden sticky top-0 z-40 border-b border-plum/10 bg-cream/85 backdrop-blur-md">
       {/* dir="ltr": the logo always sits at the far left, the actions at the far right, on both languages */}
       <div dir="ltr" className="flex h-[4.5rem] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <Link href="/" aria-label={t("nav.home")} className="shrink-0 text-plum"><Logo /></Link>

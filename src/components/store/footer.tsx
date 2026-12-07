@@ -4,7 +4,7 @@ import type { ContactSettings } from "@/server/content";
 import { whatsappDigits } from "@/server/content";
 import { Logo } from "./logo";
 
-export async function Footer({ locale, contact, about }: { locale: string; contact: ContactSettings; about?: string }) {
+export async function Footer({ locale, contact, about, hasPolicies }: { locale: string; contact: ContactSettings; about?: string; hasPolicies?: boolean }) {
   const t = await getTranslations({ locale, namespace: "Store" });
   const wa = whatsappDigits(contact.whatsapp_number);
   const address = locale === "ar" ? contact.address_ar || contact.address_en : contact.address_en || contact.address_ar;
@@ -24,7 +24,7 @@ export async function Footer({ locale, contact, about }: { locale: string; conta
     wa && { label: "WhatsApp", href: `https://wa.me/${wa}`, path: PATHS.WhatsApp },
   ].filter(Boolean) as { label: string; href: string; path: string }[];
   return (
-    <footer className="on-plum mt-24 rounded-t-[2.5rem] bg-plum text-blush">
+    <footer className="print:hidden on-plum mt-24 rounded-t-[2.5rem] bg-plum text-blush">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
         <div className="space-y-4">
           <Logo className="text-blush" markClass="h-12" />
@@ -48,6 +48,7 @@ export async function Footer({ locale, contact, about }: { locale: string; conta
             <li><Link href="/contact" className="hover:underline">{t("nav.contact")}</Link></li>
             <li><Link href="/cart" className="hover:underline">{t("nav.cart")}</Link></li>
             <li><Link href="/track" className="hover:underline">{t("nav.track")}</Link></li>
+            {hasPolicies && <li><Link href="/policies" className="hover:underline">{t("policies.title")}</Link></li>}
           </ul>
         </nav>
         <div className="space-y-3 text-sm">
