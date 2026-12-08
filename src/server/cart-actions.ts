@@ -40,10 +40,12 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
   const byId = new Map((data ?? []).map((v) => [v.id, v]));
   const pickIds = [...new Set(items.flatMap((i) => i.picks ?? []))];
   const picked = pickIds.length
-    ? await createAnonClient().from("products").select("id, shape_id, status, product_translations (locale, name)").in("id", pickIds.slice(0, 200))
+    ? await createAnonClient().from("products").select("id, shape_id, status, product_translations (locale, name), product_variants (id, is_active)").in("id", pickIds.slice(0, 200))
     : { data: [], error: null };
   if (picked.error) throw new Error("Could not load your cart");
   const pieceById = new Map((picked.data ?? []).map((p) => [p.id, p]));
+  const pieceStock = await getStockStatus((picked.data ?? []).flatMap((p) => p.product_variants.filter((x) => x.is_active).map((x) => x.id)));
+  const hasStock = (p: { product_variants: { id: string }[] }) => p.product_variants.some((x) => pieceStock.get(x.id)?.inStock);
 
   const lines: CartLineView[] = [];
   let hasIssues = false;
@@ -57,7 +59,7 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
       // A box whose pieces are no longer all on sale has to be filled again.
       const size = v.products.pieces;
       const filled = size ? pieces.length === size : pieces.length >= 2 && new Set(item.picks).size === pieces.length;
-      if (!filled || pieces.some((p) => !p || p.status !== "ACTIVE" || !p.shape_id || !box.includes(p.shape_id))) { hasIssues = true; continue; }
+      if (!filled || pieces.some((p) => !p || p.status !== "ACTIVE" || !p.shape_id || !box.includes(p.shape_id) || !hasStock(p))) { hasIssues = true; continue; }
       const counts = new Map<string, number>();
       for (const p of pieces) {
         const name = (p!.product_translations.find((t) => t.locale === locale) ?? p!.product_translations[0])?.name ?? "";

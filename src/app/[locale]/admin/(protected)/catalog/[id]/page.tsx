@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { StockForm } from "@/components/admin/stock-form";
 import { ErpFlash } from "@/components/admin/erp-flash";
 import { PhotoUploader } from "@/components/admin/photo-uploader";
 import { ProductSizes } from "@/components/admin/product-sizes";
@@ -133,7 +134,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           <section className={card} aria-labelledby="h-stock">
             <h2 id="h-stock" className="text-lg font-bold">{t("stockCard.title")}</h2>
             <p className="text-3xl font-bold tabular-nums">{stock}</p>
-            <ul className="space-y-1 text-sm text-plum-500">{p.variants.map((v) => <li key={v.id} className="flex justify-between gap-2"><span>{(locale === "ar" ? v.labelAr || v.labelEn : v.labelEn || v.labelAr) || v.sku}</span><span className="tabular-nums">{v.quantity ?? "—"}</span></li>)}</ul>
+            <ul className="space-y-3 text-sm">{p.variants.map((v) => (
+              <li key={v.id} className="space-y-1">
+                <p className="flex justify-between gap-2 text-plum-500"><span>{(locale === "ar" ? v.labelAr || v.labelEn : v.labelEn || v.labelAr) || v.sku}</span><span className={`tabular-nums ${v.quantity === 0 ? "font-semibold text-red-700" : ""}`}>{v.quantity === 0 ? t("stockCard.isOut") : v.quantity ?? "—"}</span></p>
+                {permissions.includes("inventory.manage") && v.quantity !== null && <StockForm locale={locale} variantId={v.id} quantity={v.quantity} back={`catalog/${p.id}`} labels={{ qty: t("stockCard.have"), save: t("stockCard.save"), out: t("stockCard.out") }} />}
+              </li>
+            ))}</ul>
             {permissions.includes("inventory.view") && <Link href="/admin/inventory" className="inline-block rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("stockCard.manage")}</Link>}
           </section>
           {canManage && (

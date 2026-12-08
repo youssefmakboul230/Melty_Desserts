@@ -268,6 +268,18 @@ export async function adjustStockAction(f: FormData) {
   finish(back, loc, "ok", "stock");
 }
 
+export async function setStockAction(f: FormData) {
+  const loc = readLocale(f); const vid = uuidSchema.safeParse(field(f, "variant"));
+  const back = z.string().regex(/^(inventory|catalog\/[0-9a-f-]{36})$/).catch("inventory").parse(field(f, "back"));
+  const qty = z.number().int().min(0).max(100000).safeParse(field(f, "out") === "1" ? 0 : num(field(f, "quantity")));
+  if (!vid.success || !qty.success) finish(back, loc, "err", "invalid");
+  await guard("inventory.manage", loc, back, async () => {
+    const { error } = await (await staffDb()).rpc("set_stock", { p_variant: vid.data, p_quantity: qty.data });
+    const k = errKey(error); if (k) finish(back, loc, "err", k);
+  });
+  finish(back, loc, "ok", "stock");
+}
+
 export async function setThresholdAction(f: FormData) {
   const loc = readLocale(f); const vid = uuidSchema.safeParse(field(f, "variant")); const t = z.number().int().min(0).max(100000).safeParse(num(field(f, "threshold")));
   if (!vid.success || !t.success) finish("inventory", loc, "err", "invalid");

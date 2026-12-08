@@ -2411,6 +2411,10 @@ export type Database = {
           total_sales: number
         }[]
       }
+      set_stock: {
+        Args: { p_quantity: number; p_variant: string }
+        Returns: undefined
+      }
       set_low_stock_threshold: {
         Args: { p_threshold: number; p_variant: string }
         Returns: undefined

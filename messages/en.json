@@ -590,7 +590,11 @@
       },
       "stockCard": {
         "title": "Stock",
-        "manage": "Add or correct stock"
+        "manage": "Add or correct stock",
+        "have": "How many",
+        "save": "Save",
+        "out": "Out of stock",
+        "isOut": "Out of stock"
       },
       "delete": {
         "title": "Delete",
@@ -639,7 +643,11 @@
         "RETURN": "Return"
       },
       "movements": "Recent stock movements",
-      "noMovements": "No movements yet."
+      "noMovements": "No movements yet.",
+      "have": "How many do you have?",
+      "saveQty": "Save",
+      "markOut": "Out of stock",
+      "more": "More: delivery received, damaged items, low-stock warning"
     },
     "customers": {
       "title": "Customers",

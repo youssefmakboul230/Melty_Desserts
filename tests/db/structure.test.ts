@@ -66,7 +66,7 @@ describe("schema-wide security invariants (guard against future migrations weake
          where n.nspname='public' and p.prokind='f' and has_function_privilege('${who}', p.oid, 'execute') order by 1`,
       )).map((r) => r.proname);
     expect(await exec("anon")).toEqual(["has_permission", "variant_stock_status"]);
-    expect(await exec("authenticated")).toEqual(["adjust_order", "adjust_stock", "customer_stats", "database_cleanup", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "loyalty_adjust", "my_permissions", "purchase_timing", "report_breakdown", "report_products", "report_sales_daily", "report_summary", "retention_candidates", "set_file_exclusion", "set_low_stock_threshold", "storage_browse", "storage_usage", "variant_stock_status", "verify_payment"]);
+    expect(await exec("authenticated")).toEqual(["adjust_order", "adjust_stock", "customer_stats", "database_cleanup", "has_permission", "is_staff", "is_super_admin", "is_trusted_context", "loyalty_adjust", "my_permissions", "purchase_timing", "report_breakdown", "report_products", "report_sales_daily", "report_summary", "retention_candidates", "set_file_exclusion", "set_low_stock_threshold", "set_stock", "storage_browse", "storage_usage", "variant_stock_status", "verify_payment"]);
   });
 
   it("the seeded permission keys match the TypeScript permission list", async () => {

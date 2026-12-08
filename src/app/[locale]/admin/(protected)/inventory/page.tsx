@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ErpFlash } from "@/components/admin/erp-flash";
+import { StockForm } from "@/components/admin/stock-form";
 import { listStock, recentMovements } from "@/server/admin-catalog";
 import { requireStaffPage } from "@/server/auth";
 import { adjustStockAction, setThresholdAction } from "@/server/erp-actions";
@@ -41,7 +42,10 @@ export default async function InventoryPage({ params, searchParams }: { params: 
                 <div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${STYLE[state(r)]}`}>{t(`states.${state(r)}`)}</span><span className="text-2xl font-bold tabular-nums">{r.quantity}</span></div>
               </div>
               {canManage && (
-                <div className="flex flex-wrap items-end gap-3 border-t border-plum/10 pt-3">
+                <div className="space-y-3 border-t border-plum/10 pt-3">
+                <StockForm locale={locale} variantId={r.variantId} quantity={r.quantity} back="inventory" labels={{ qty: t("have"), save: t("saveQty"), out: t("markOut") }} />
+                <details><summary className="cursor-pointer text-xs font-semibold text-plum-500">{t("more")}</summary>
+                <div className="mt-3 flex flex-wrap items-end gap-3">
                   <form action={adjustStockAction} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="locale" value={locale} /><input type="hidden" name="variant" value={r.variantId} /><input type="hidden" name="back" value="inventory" />
                     <label className="flex flex-col gap-1 text-xs font-semibold">{t("kind")}
@@ -56,6 +60,8 @@ export default async function InventoryPage({ params, searchParams }: { params: 
                     <label className="flex flex-col gap-1 text-xs font-semibold">{t("threshold")}<input name="threshold" type="number" min="0" step="1" defaultValue={r.threshold} inputMode="numeric" className={`${small} w-24`} /></label>
                     <button className="rounded-full border border-plum px-4 py-2 text-sm font-semibold">{t("saveThreshold")}</button>
                   </form>
+                </div>
+                </details>
                 </div>
               )}
             </li>

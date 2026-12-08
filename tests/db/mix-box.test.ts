@@ -24,6 +24,8 @@ beforeEach(async () => {
   const piece = async (slug: string, en: string, ar: string, shapeId: string | null) => {
     const id = await one("insert into public.products (slug, shape_id) values ($1, $2) returning id", [slug, shapeId]);
     await s.q("insert into public.product_translations (product_id, locale, name) values ($1,'en',$2),($1,'ar',$3)", [id, en, ar]);
+    const v = await one("insert into public.product_variants (product_id, sku, price) values ($1, $2, 10) returning id", [id, slug]);
+    await s.q("update public.inventory set quantity = 5 where variant_id = $1", [v]);
     return id;
   };
   milk = await piece("milk-mini", "Milk mini", "ميني حليب", shape);
@@ -86,5 +88,35 @@ describe("mix box", () => {
     const q = await quote([box([milk, dark])]);
     expect(q.issues).toHaveLength(0);
     expect(q.lines[0].choices_ar).toBe("ميني دارك، ميني حليب");
+  });
+
+  it("refuses a kind that has run out", async () => {
+    await s.su();
+    await s.q("select public.set_stock(v.id, 0) from public.product_variants v where v.product_id = $1", [dark]);
+    await s.service();
+    expect((await quote([box([milk, milk, dark, dark])])).issues.map((i) => i.code)).toContain("BOX_INCOMPLETE");
+    expect((await quote([box([milk, milk, milk, milk])])).issues).toHaveLength(0);
+  });
+});
+
+describe("setting the quantity", () => {
+  const have = async () => (await s.q<{ quantity: number }>("select quantity from public.inventory where variant_id = $1", [f.variant])).rows[0].quantity;
+  it("lets stock managers set any number, records the movement, and nobody else", async () => {
+    const set = "select public.set_stock($1, $2)";
+    await s.anon();
+    await s.denied(set, [f.variant, 0]);
+    await s.user(f.u.support);
+    await s.denied(set, [f.variant, 0]);
+    await s.user(f.u.inventory);
+    await s.denied(set, [f.variant, -1]);
+    await s.q(set, [f.variant, 0]);
+    await s.q(set, [f.variant, 0]);   // same number again: nothing to record
+    await s.su();
+    expect(await have()).toBe(0);
+    expect((await s.q("select 1 from public.inventory_movements where variant_id = $1 and new_quantity = 0", [f.variant])).rows).toHaveLength(1);
+    await s.user(f.u.inventory);
+    await s.q(set, [f.variant, 25]);
+    await s.su();
+    expect(await have()).toBe(25);
   });
 });
