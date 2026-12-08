@@ -1367,9 +1367,12 @@
         "unavailable": "Ordering is not configured on the server."
       }
     },
-    "customerLink": {
-      "title": "Customer's order link",
-      "hint": "Send this to the customer to follow the order and, for InstaPay, pay and upload the screenshot. Anyone with the link can open it."
+    "customerMessage": {
+      "title": "Message for the customer",
+      "hint": "Copy it and send it from your WhatsApp. Nothing is sent automatically. The link opens this customer's order, so send it to them only.",
+      "copy": "Copy message",
+      "copied": "Copied ✓",
+      "open": "Open in WhatsApp"
     }
   },
   "Store": {
