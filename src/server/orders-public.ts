@@ -2,6 +2,7 @@ import "server-only";
 import { normalizePhone } from "@/lib/checkout/phone";
 import { ORDER_NUMBER_RE, verifyOrderToken } from "@/lib/checkout/token";
 import { staffDb } from "@/server/admin-data";
+import { allowAttempt } from "@/server/rate-limit";
 import { createAdminClient } from "@/server/supabase-admin";
 
 export type OrderView = {
@@ -64,6 +65,7 @@ export async function trackOrder(number: string, phone: string, locale: string):
   const view = await loadOrder({ number: n }, locale);
   if (!view) return null;
   if (!phone.trim()) return { order: view, full: false };
+  if (!(await allowAttempt("track-phone", 30, 600))) return null;       // slows down guessing the phone of an order
   const p = normalizePhone(phone);
   return p && view.phone === p ? { order: view, full: true } : null;
 }

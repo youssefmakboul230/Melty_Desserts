@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
 import { formatMoney } from "@/lib/store/money";
 import { uploadProofAction, type UploadResult } from "@/server/order-actions";
 
@@ -37,10 +38,12 @@ export function PaymentPanel({ number, token, total, customerName, instapay, wha
     e.preventDefault();
     const file = fileRef.current?.files?.[0];
     if (!file || busy) { setResult({ ok: false, error: "invalid" }); return; }
+    if (file.size > MAX_PROOF_BYTES) { setResult({ ok: false, error: "too_large" }); return; }
     setBusy(true); setResult(null);
     const fd = new FormData();
     fd.set("number", number); fd.set("token", token); fd.set("file", file);
-    const r = await uploadProofAction(fd);
+    // A dropped connection or a rejected request must not leave the button spinning forever
+    const r = await uploadProofAction(fd).catch((): UploadResult => ({ ok: false, error: "server" }));
     setBusy(false); setResult(r);
     if (r.ok) router.refresh();
   }

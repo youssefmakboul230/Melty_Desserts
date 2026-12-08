@@ -32,7 +32,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           {rows.map((r) => (
             <div key={r.label} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
               <dt className="font-semibold">{r.label}</dt>
-              <dd dir={r.ltr ? "ltr" : undefined}>{r.href ? <a href={r.href} {...(r.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="underline underline-offset-4">{r.value}</a> : r.value}</dd>
+              <dd dir={r.ltr ? "ltr" : undefined} className="min-w-0 max-w-full break-all">{r.href ? <a href={r.href} {...(r.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="underline underline-offset-4">{r.value}</a> : r.value}</dd>
             </div>
           ))}
         </dl>

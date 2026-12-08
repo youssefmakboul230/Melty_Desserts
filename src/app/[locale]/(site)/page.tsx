@@ -85,7 +85,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Section>
       )}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Melty Desserts", url: absoluteUrl(`/${locale}`), logo: absoluteUrl("/brand/logo-square.png") }).replace(/</g, "\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Melty Desserts", url: absoluteUrl(`/${locale}`), logo: absoluteUrl("/brand/logo-square.png") }).replace(/</g, "\\u003c") }} />
     </>
   );
 }

@@ -7,7 +7,14 @@ import worker, { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "../
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache };
 
 const handlers = {
-  fetch: (request, env, ctx) => worker.fetch(request, env, ctx),
+  fetch: (request, env, ctx) => {
+    const url = new URL(request.url);
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 308);
+    }
+    return worker.fetch(request, env, ctx);
+  },
   async scheduled(_event, env, ctx) {
     if (!env.CRON_SECRET || !env.NEXT_PUBLIC_SITE_URL) return;
     for (const path of ["/api/whatsapp/process", "/api/maintenance"]) {

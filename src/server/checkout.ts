@@ -2,6 +2,7 @@
 import { checkoutSchema } from "@/lib/checkout/schema";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { verifiedLoyaltyCustomer } from "@/server/loyalty";
+import { allowAttempt } from "@/server/rate-limit";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
@@ -53,11 +54,13 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
   if (d.website) return { ok: false, error: "invalid" };
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) return { ok: false, error: "unavailable" };
+  // The database also limits 5 orders per phone; this stops one sender inventing many phone numbers.
+  if (!(await allowAttempt("order", 15, 3600))) return { ok: false, error: "rate_limit" };
   try {
     const redeem = d.redeemPoints ?? 0;
     const loyal = redeem > 0 && d.loyaltyRef ? await verifiedLoyaltyCustomer([d.loyaltyRef], d.phone) : null;
     if (redeem > 0 && !loyal) return { ok: false, error: "loyalty" };
-    const { data, error } = await createAdminClient().rpc("place_order", {
+    const send = () => createAdminClient().rpc("place_order", {
       p: {
         items: itemsOf(d.items), zone_id: d.zoneId ?? null, lat: d.lat ?? null, lng: d.lng ?? null, code: d.code || null, name: d.name, phone: d.phone, whatsapp: d.whatsapp ?? null,
         address_line: d.addressLine, address_details: d.addressDetails ?? null, notes: d.notes ?? null,
@@ -65,6 +68,9 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
         redeem_points: redeem, loyalty_customer: loyal?.customerId ?? null,
       },
     });
+    let { data, error } = await send();
+    // The same checkout sent twice at once: the loser asks again and receives the order the winner created.
+    if (error?.code === "23505") ({ data, error } = await send());
     if (error) {
       if (error.message.includes("ORDER_ISSUES")) {
         let issues: QuoteIssue[] = [];

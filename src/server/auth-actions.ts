@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { allowAttempt } from "@/server/rate-limit";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -14,6 +15,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const locale = localeSchema.catch("en").parse(formData.get("locale"));
   const parsed = credentials.safeParse({ email: String(formData.get("email") ?? "").trim().toLowerCase(), password: formData.get("password") });
   if (!parsed.success) return { error: "invalid" };
+  if (!(await allowAttempt("sign-in", 20, 900))) return { error: "invalid" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -37,7 +39,7 @@ export async function signOutAction(formData: FormData) {
 /** Always answers the same way, whether or not the address exists (no account enumeration). */
 export async function requestPasswordResetAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = z.email().max(254).safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
-  if (email.success) {
+  if (email.success && (await allowAttempt("password-reset", 5, 3600))) {
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     const proto = h.get("x-forwarded-proto") ?? "https";
