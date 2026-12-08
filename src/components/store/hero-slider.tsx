@@ -49,7 +49,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
               role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${count}: ${s.name}`}
               className={`absolute inset-0 flex flex-col items-center transition-all duration-[900ms] ease-[cubic-bezier(0.22,0.7,0.2,1)] ${active ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[0.96] opacity-0"}`}
             >
-              <span className="relative block aspect-square w-[94%] shrink-0 overflow-hidden rounded-[50%_50%_1.5rem_1.5rem/34%_34%_1.5rem_1.5rem] bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
+              <span className="relative block aspect-square w-[94%] shrink-0 overflow-hidden rounded-[50%_50%_1.5rem_1.5rem/24%_24%_1.5rem_1.5rem] bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
                 {s.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={s.image} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
