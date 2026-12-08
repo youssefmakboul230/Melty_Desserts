@@ -34,10 +34,13 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
       role="region" aria-roledescription="carousel" aria-label={t("label")}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}
-      className="relative mx-auto w-full max-w-sm md:max-w-md"
+      className="relative mx-auto w-full max-w-lg"
     >
       <div aria-hidden="true" className="absolute inset-x-6 top-8 bottom-16 rounded-full bg-blush/70 blur-2xl" />
-      <div className="relative aspect-[4/5]">
+      <div className="relative">
+        {/* holds the height: a square photo plus room for the name and price under it */}
+        <div aria-hidden="true" className="aspect-square" />
+        <div aria-hidden="true" className="h-24" />
         {slides.map((s, i) => {
           const active = i === index;
           return (
@@ -46,7 +49,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
               role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${count}: ${s.name}`}
               className={`absolute inset-0 flex flex-col items-center transition-all duration-[900ms] ease-[cubic-bezier(0.22,0.7,0.2,1)] ${active ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[0.96] opacity-0"}`}
             >
-              <span className="relative block h-[82%] w-[78%] overflow-hidden rounded-t-[999px] rounded-b-3xl bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
+              <span className="relative block aspect-square w-[calc(100%-0.75rem)] shrink-0 overflow-hidden rounded-[2rem] bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
                 {s.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={s.image} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
