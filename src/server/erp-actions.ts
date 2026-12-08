@@ -15,7 +15,7 @@ const STATUS = z.enum(["ACTIVE", "INACTIVE", "ARCHIVED"]);
 export async function createProductAction(f: FormData) {
   const loc = readLocale(f);
   const nameEn = textOf(200).min(1).safeParse(field(f, "name_en")); const nameAr = textOf(200).min(1).safeParse(field(f, "name_ar"));
-  const price = money.safeParse(num(field(f, "price"))); const cost = num(field(f, "cost"));
+  const price = money.safeParse(num(field(f, "price")) ?? 0); const cost = num(field(f, "cost"));
   if (!nameEn.success || !nameAr.success || !price.success || (cost !== null && !money.safeParse(cost).success)) finish("catalog/new", loc, "err", "invalid");
   const cats = ids(f, "category");
   let newId = "";
@@ -49,13 +49,14 @@ export async function saveProductAction(f: FormData) {
   }));
   if (!status.success || tr.some((t) => !t.name.success || !t.description.success || !t.ingredients.success || !t.allergens.success || !t.storage.success)) finish(path, loc, "err", "invalid");
   const cats = ids(f, "category");
+  const option = (k: string) => uuidSchema.safeParse(field(f, k)).data ?? null;
   await guard("catalog.manage", loc, path, async () => {
     const db = await staffDb();
     if (status.data === "ACTIVE") {
       const { count } = await db.from("product_variants").select("id", { count: "exact", head: true }).eq("product_id", id.data).eq("is_active", true);
       if (!count) finish(path, loc, "err", "nosize");
     }
-    const up = await db.from("products").update({ status: status.data, is_featured: checked(f, "featured"), is_best_seller: checked(f, "best"), display_order: Math.min(9999, Math.max(0, Math.round(Number(field(f, "order")) || 0))) }).eq("id", id.data).select("id");
+    const up = await db.from("products").update({ status: status.data, is_featured: checked(f, "featured"), is_best_seller: checked(f, "best"), is_new: checked(f, "is_new"), chocolate_id: option("chocolate"), filling_id: option("filling"), nut_id: option("nut"), shape_id: option("shape"), display_order: Math.min(9999, Math.max(0, Math.round(Number(field(f, "order")) || 0))) }).eq("id", id.data).select("id");
     const k = errKey(up.error); if (k) finish(path, loc, "err", k);
     if (!up.data?.length) finish(path, loc, "err", "forbidden");
     const rows = tr.map((t) => ({ product_id: id.data, locale: t.locale, name: t.name.data!, description: t.description.data || null, ingredients: t.ingredients.data || null, allergens: t.allergens.data || null, storage_instructions: t.storage.data || null }));
@@ -97,10 +98,10 @@ export async function saveVariantsAction(f: FormData) {
     const db = await staffDb();
     const canCost = perms.includes("finance.manage");
     for (const [vid, r] of rows) {
-      const price = money.safeParse(num(r.price ?? "")); const sale = num(r.sale ?? ""); const weight = num(r.weight ?? ""); const cost = num(r.cost ?? "");
+      const price = money.safeParse(num(r.price ?? "") ?? 0); const sale = num(r.sale ?? ""); const weight = num(r.weight ?? ""); const cost = num(r.cost ?? "");
       if (!price.success || (sale !== null && !money.safeParse(sale).success) || (cost !== null && !money.safeParse(cost).success) || (weight !== null && !(Number.isInteger(weight) && weight > 0))) finish(path, loc, "err", "invalid");
       if (sale !== null && sale >= price.data) finish(path, loc, "err", "sale");
-      const up = await db.from("product_variants").update({ label_en: textOf(80).parse(r.label_en ?? "") || null, label_ar: textOf(80).parse(r.label_ar ?? "") || null, price: price.data, sale_price: sale, weight_grams: weight, is_active: r.active === "on" })
+      const up = await db.from("product_variants").update({ label_en: textOf(80).parse(r.label_en ?? "") || null, label_ar: textOf(80).parse(r.label_ar ?? "") || null, price: price.data, sale_price: sale, weight_grams: weight, is_active: r.active === "on", ...("order" in r ? { display_order: Math.min(999, Math.max(0, Math.round(Number(r.order) || 0))) } : {}) })
         .eq("id", vid).eq("product_id", pid.data).select("id");
       const k = errKey(up.error); if (k) finish(path, loc, "err", k);
       if (!up.data?.length) finish(path, loc, "err", "forbidden");
@@ -117,7 +118,7 @@ export async function addVariantAction(f: FormData) {
   const loc = readLocale(f); const pid = uuidSchema.safeParse(field(f, "id"));
   if (!pid.success) finish("catalog", loc, "err", "invalid");
   const path = `catalog/${pid.data}`;
-  const price = money.safeParse(num(field(f, "price"))); const cost = num(field(f, "cost")); const weight = num(field(f, "weight"));
+  const price = money.safeParse(num(field(f, "price")) ?? 0); const cost = num(field(f, "cost")); const weight = num(field(f, "weight"));
   const en = textOf(80).safeParse(field(f, "label_en")); const ar = textOf(80).safeParse(field(f, "label_ar"));
   if (!price.success || !en.success || !ar.success || (cost !== null && !money.safeParse(cost).success) || (weight !== null && !(Number.isInteger(weight) && weight > 0))) finish(path, loc, "err", "invalid");
   await guard("catalog.manage", loc, path, async (_u, perms) => {
@@ -197,6 +198,55 @@ export async function setPrimaryImageAction(f: FormData) {
     const k = errKey(r.error); if (k) finish(path, loc, "err", k);
   });
   finish(path, loc, "ok", "primary");
+}
+
+/** Moves a photo one place earlier. The first photo is the main one. */
+export async function moveImageAction(f: FormData) {
+  const loc = readLocale(f); const pid = uuidSchema.safeParse(field(f, "id")); const iid = uuidSchema.safeParse(field(f, "image"));
+  if (!pid.success || !iid.success) finish("catalog", loc, "err", "invalid");
+  const path = `catalog/${pid.data}`;
+  await guard("catalog.manage", loc, path, async () => {
+    const db = await staffDb();
+    const { data } = await db.from("product_images").select("id, is_primary, display_order").eq("product_id", pid.data);
+    const order = [...(data ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order).map((i) => i.id as string);
+    const at = order.indexOf(iid.data);
+    if (at < 1) finish(path, loc, "err", "invalid");
+    [order[at - 1], order[at]] = [order[at], order[at - 1]];
+    for (const [n, id] of order.entries()) {
+      const r = await db.from("product_images").update({ display_order: n, is_primary: n === 0 }).eq("id", id).eq("product_id", pid.data);
+      const k = errKey(r.error); if (k) finish(path, loc, "err", k);
+    }
+  });
+  finish(path, loc, "ok", "saved");
+}
+
+/** Adds or renames a chocolate type, filling, nut or shape. */
+export async function saveOptionAction(f: FormData) {
+  const loc = readLocale(f); const path = "catalog/options";
+  const id = uuidSchema.safeParse(field(f, "id"));
+  const kind = z.enum(["CHOCOLATE", "FILLING", "NUT", "SHAPE"]).safeParse(field(f, "kind"));
+  const en = textOf(80).pipe(z.string().min(1)).safeParse(field(f, "name_en")); const ar = textOf(80).pipe(z.string().min(1)).safeParse(field(f, "name_ar"));
+  const order = Math.min(999, Math.max(0, Math.round(Number(field(f, "order")) || 0)));
+  if (!kind.success || !en.success || !ar.success) finish(path, loc, "err", "invalid");
+  await guard("catalog.manage", loc, path, async () => {
+    const db = await staffDb();
+    const row = { kind: kind.data, name_en: en.data, name_ar: ar.data, display_order: order };
+    const r = id.success ? await db.from("product_options").update(row).eq("id", id.data).select("id") : await db.from("product_options").insert(row).select("id");
+    const k = errKey(r.error); if (k) finish(path, loc, "err", k);
+    if (!r.data?.length) finish(path, loc, "err", "forbidden");
+  });
+  finish(path, loc, "ok", "saved");
+}
+
+export async function deleteOptionAction(f: FormData) {
+  const loc = readLocale(f); const path = "catalog/options"; const id = uuidSchema.safeParse(field(f, "id"));
+  if (!id.success) finish(path, loc, "err", "invalid");
+  await guard("catalog.manage", loc, path, async () => {
+    const r = await (await staffDb()).from("product_options").delete().eq("id", id.data).select("id");
+    const k = errKey(r.error); if (k) finish(path, loc, "err", k);
+    if (!r.data?.length) finish(path, loc, "err", "forbidden");
+  });
+  finish(path, loc, "ok", "saved");
 }
 
 // ============================================================== inventory

@@ -12,6 +12,13 @@ export async function listCategoryOptions(locale: string): Promise<CategoryOpt[]
   return ((data ?? []) as Rec[]).map((c) => ({ id: c.id, name: pick(c.category_translations, locale)?.name ?? c.id.slice(0, 8) }));
 }
 
+export type MenuOption = { id: string; kind: string; nameEn: string; nameAr: string; order: number };
+export async function listMenuOptions(): Promise<MenuOption[]> {
+  const { data, error } = await (await staffDb()).from("product_options").select("id, kind, name_en, name_ar, display_order").order("display_order").order("name_en");
+  if (error) throw new Error(`Failed to load product options: ${error.message}`);
+  return ((data ?? []) as Rec[]).map((o) => ({ id: o.id, kind: o.kind, nameEn: o.name_en, nameAr: o.name_ar, order: o.display_order }));
+}
+
 export type ProductRow = { id: string; name: string; slug: string; status: string; image: string | null; variants: number; min: number | null; max: number | null; stock: number | null; categories: string[]; featured: boolean };
 export async function listProducts(locale: string, q: string, status: string): Promise<ProductRow[]> {
   const db = await staffDb();
@@ -26,7 +33,7 @@ export async function listProducts(locale: string, q: string, status: string): P
     const names = (p.product_translations ?? []).map((t: Rec) => t.name).join(" ");
     const img = [...(p.product_images ?? [])].sort((a: Rec, b: Rec) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)[0];
     const vs = (p.product_variants ?? []) as Rec[];
-    const prices = vs.map((v) => Number(v.sale_price ?? v.price));
+    const prices = vs.map((v) => Number(v.sale_price ?? v.price)).filter((n) => n > 0);
     const hasStock = vs.some((v) => v.inventory);
     return { id: p.id, name: pick(p.product_translations, locale)?.name ?? p.slug, slug: p.slug, status: p.status, featured: p.is_featured,
       image: img ? productImageUrl(img.storage_path) : null, variants: vs.length, min: prices.length ? Math.min(...prices) : null, max: prices.length ? Math.max(...prices) : null,
@@ -35,16 +42,17 @@ export async function listProducts(locale: string, q: string, status: string): P
   }).filter((r) => !needle || (r as unknown as { _hay: string })._hay.toLowerCase().includes(needle)).map((r) => { const { _hay, ...rest } = r as typeof r & { _hay: string }; void _hay; return rest; });
 }
 
-export type VariantEdit = { id: string; sku: string; labelEn: string; labelAr: string; price: number; salePrice: number | null; weight: number | null; active: boolean; quantity: number | null; threshold: number | null; cost: number | null };
+export type VariantEdit = { id: string; sku: string; labelEn: string; labelAr: string; price: number; salePrice: number | null; weight: number | null; active: boolean; quantity: number | null; threshold: number | null; cost: number | null; order: number };
 export type ProductEdit = {
-  id: string; slug: string; status: string; featured: boolean; bestSeller: boolean; displayOrder: number;
+  id: string; slug: string; status: string; featured: boolean; bestSeller: boolean; isNew: boolean; displayOrder: number;
+  options: Record<"chocolate" | "filling" | "nut" | "shape", string>;
   tr: Record<"en" | "ar", { name: string; description: string; ingredients: string; allergens: string; storage: string }>;
   categoryIds: string[]; variants: VariantEdit[]; images: { id: string; path: string; url: string; primary: boolean }[]; hasOrders: boolean; costVisible: boolean;
 };
 export async function getProductEdit(id: string, withCost: boolean): Promise<ProductEdit | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = await staffDb();
-  const { data: p } = await db.from("products").select(`id, slug, status, is_featured, is_best_seller, display_order,
+  const { data: p } = await db.from("products").select(`id, slug, status, is_featured, is_best_seller, is_new, chocolate_id, filling_id, nut_id, shape_id, display_order,
     product_translations(locale, name, description, ingredients, allergens, storage_instructions), product_categories(category_id),
     product_images(id, storage_path, is_primary, display_order),
     product_variants(id, sku, label_en, label_ar, price, sale_price, weight_grams, is_active, display_order, inventory(quantity, low_stock_threshold))`).eq("id", id).maybeSingle();
@@ -57,12 +65,12 @@ export async function getProductEdit(id: string, withCost: boolean): Promise<Pro
   const costMap = new Map(((costs.data ?? []) as Rec[]).map((c) => [c.variant_id, Number(c.cost)]));
   const trOf = (l: string) => { const r = ((p.product_translations ?? []) as Rec[]).find((t) => t.locale === l); return { name: r?.name ?? "", description: r?.description ?? "", ingredients: r?.ingredients ?? "", allergens: r?.allergens ?? "", storage: r?.storage_instructions ?? "" }; };
   return {
-    id: p.id, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, displayOrder: Number(p.display_order ?? 0), tr: { en: trOf("en"), ar: trOf("ar") },
+    id: p.id, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, isNew: p.is_new, options: { chocolate: p.chocolate_id ?? "", filling: p.filling_id ?? "", nut: p.nut_id ?? "", shape: p.shape_id ?? "" }, displayOrder: Number(p.display_order ?? 0), tr: { en: trOf("en"), ar: trOf("ar") },
     categoryIds: ((p.product_categories ?? []) as Rec[]).map((c) => c.category_id),
     variants: [...((p.product_variants ?? []) as Rec[])].sort((a, b) => a.display_order - b.display_order || a.price - b.price).map((v) => {
       const inv = Array.isArray(v.inventory) ? v.inventory[0] : v.inventory;
       return { id: v.id, sku: v.sku, labelEn: v.label_en ?? "", labelAr: v.label_ar ?? "", price: Number(v.price), salePrice: v.sale_price === null ? null : Number(v.sale_price), weight: v.weight_grams, active: v.is_active,
-        quantity: inv ? Number(inv.quantity) : null, threshold: inv ? Number(inv.low_stock_threshold) : null, cost: costMap.has(v.id) ? costMap.get(v.id)! : null };
+        quantity: inv ? Number(inv.quantity) : null, threshold: inv ? Number(inv.low_stock_threshold) : null, cost: costMap.has(v.id) ? costMap.get(v.id)! : null, order: Number(v.display_order ?? 0) };
     }),
     images: [...((p.product_images ?? []) as Rec[])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order).map((i) => ({ id: i.id, path: i.storage_path, url: productImageUrl(i.storage_path), primary: i.is_primary })),
     hasOrders: (used.count ?? 0) > 0, costVisible: withCost,

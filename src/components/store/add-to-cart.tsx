@@ -17,7 +17,7 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
   const [done, setDone] = useState(false);
   const variant = variants.find((v) => v.id === variantId) ?? firstAvailable;
   const max = Math.max(1, variant.stock?.maxQty ?? 1);
-  const available = !!variant.stock?.inStock;
+  const available = variant.priced && !!variant.stock?.inStock;
   const qty = Math.min(rawQty, max);   // derived, so switching to a variant with less stock can never over-select
 
   return (
@@ -28,7 +28,7 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
           <div className="flex flex-wrap gap-2">
             {variants.map((v) => {
               const selected = v.id === variantId;
-              const out = !v.stock?.inStock;
+              const out = v.priced && !v.stock?.inStock;
               return (
                 <label key={v.id} className={`relative cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${selected ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"} ${out ? "opacity-60" : ""}`}>
                   <input type="radio" name="variant" value={v.id} checked={selected} onChange={() => { setVariantId(v.id); setDone(false); }} className="sr-only" />
@@ -42,14 +42,16 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
       )}
 
       <div className="flex flex-wrap items-baseline gap-3" aria-live="polite">
-        <span className="text-3xl font-bold tabular-nums">{formatMoney(variant.unit, locale)}</span>
+        <span className="text-3xl font-bold tabular-nums">{variant.priced ? formatMoney(variant.unit, locale) : t("common.priceSoon")}</span>
         {variant.onSale && <s className="text-lg tabular-nums text-plum-300">{formatMoney(variant.price, locale)}</s>}
         {variant.onSale && <span className="rounded-full bg-plum px-3 py-1 text-xs font-semibold text-blush">{t("common.off", { percent: variant.discountPercent })}</span>}
       </div>
 
-      <p className={`text-sm font-medium ${available ? "text-plum" : "text-plum-300"}`}>
-        {!available ? t("common.soldOut") : variant.stock?.lowStock ? t("common.lowStock") : t("common.inStock")}
-      </p>
+      {variant.priced && (
+        <p className={`text-sm font-medium ${available ? "text-plum" : "text-plum-300"}`}>
+          {!available ? t("common.soldOut") : variant.stock?.lowStock ? t("common.lowStock") : t("common.inStock")}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-4">
         <div className="inline-flex items-center rounded-full border-2 border-plum/25" role="group" aria-label={t("common.quantity")}>

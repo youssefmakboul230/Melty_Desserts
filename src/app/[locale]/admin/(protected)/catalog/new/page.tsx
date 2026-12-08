@@ -23,7 +23,7 @@ export default async function NewProductPage({ params, searchParams }: { params:
         <label className="flex flex-col gap-1.5 text-sm font-medium">{t("nameEn")}<input name="name_en" required maxLength={200} dir="ltr" className={input} /></label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">{t("nameAr")}<input name="name_ar" required maxLength={200} dir="rtl" className={input} /></label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("price")} ({t("egp")})<input name="price" type="number" step="0.01" min="0" required inputMode="decimal" className={input} /></label>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">{t("price")} ({t("egp")})<input name="price" type="number" step="0.01" min="0" inputMode="decimal" className={input} /></label>
           {canCost && <label className="flex flex-col gap-1.5 text-sm font-medium">{t("cost")} ({t("egp")})<input name="cost" type="number" step="0.01" min="0" inputMode="decimal" className={input} /></label>}
         </div>
         {cats.length > 0 && (

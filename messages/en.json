@@ -565,7 +565,8 @@
         "tooBig": "A photo is larger than 25 MB.",
         "badType": "Only JPG, PNG, WebP or AVIF photos are allowed.",
         "failed": "A photo could not be uploaded. Try again.",
-        "done": "Photos uploaded."
+        "done": "Photos uploaded.",
+        "earlier": "Move earlier"
       },
       "details": {
         "title": "Details",
@@ -577,7 +578,8 @@
         "featured": "Featured on the home page",
         "bestSeller": "Best seller badge",
         "save": "Save details",
-        "order": "Display order (small first)"
+        "order": "Display order (small first)",
+        "isNew": "New"
       },
       "ready": {
         "title": "Ready to sell?",
@@ -596,6 +598,12 @@
         "hasOrders": "Products with orders can't be deleted. Set the status to Archived instead.",
         "button": "Delete product",
         "confirm": "Delete this product for good?"
+      },
+      "options": {
+        "CHOCOLATE": "Chocolate type",
+        "FILLING": "Filling",
+        "NUT": "Nuts",
+        "SHAPE": "Shape"
       }
     },
     "inventory": {
@@ -1373,6 +1381,23 @@
       "copy": "Copy message",
       "copied": "Copied ✓",
       "open": "Open in WhatsApp"
+    },
+    "options": {
+      "title": "Types and fillings",
+      "lead": "The lists you choose from on a product. Deleting one only clears it from the products that used it.",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "confirm": "Delete this item?",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "order": "Order",
+      "kinds": {
+        "CHOCOLATE": "Chocolate types",
+        "FILLING": "Fillings",
+        "NUT": "Nuts",
+        "SHAPE": "Shapes"
+      }
     }
   },
   "Store": {
@@ -1414,7 +1439,9 @@
       "viewAll": "View all",
       "viewProduct": "View {name}",
       "noImage": "Photo coming soon",
-      "backToShop": "Back to the shop"
+      "backToShop": "Back to the shop",
+      "priceSoon": "Price coming soon",
+      "offer": "Offer"
     },
     "home": {
       "featured": "Featured favorites",
@@ -1429,8 +1456,7 @@
       "follow": "Follow us",
       "orderWhatsapp": "Order or ask us on WhatsApp",
       "emptyTitle": "Our shelves are being stocked",
-      "emptyBody": "Products will appear here soon. Please check back shortly.",
-      "kinds": "Chocolates|Cookie pops|Candy|Dried fruits|Gift boxes"
+      "emptyBody": "Products will appear here soon. Please check back shortly."
     },
     "shop": {
       "title": "Shop",
@@ -1469,7 +1495,13 @@
       "sku": "SKU",
       "selected": "Selected option",
       "availability": "Availability",
-      "notFoundTitle": "Product not found"
+      "notFoundTitle": "Product not found",
+      "facts": {
+        "CHOCOLATE": "Chocolate",
+        "FILLING": "Filling",
+        "NUT": "Nuts",
+        "SHAPE": "Shape"
+      }
     },
     "cart": {
       "title": "Your cart",

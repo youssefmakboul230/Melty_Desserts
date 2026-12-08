@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { absoluteUrl, pageAlternates } from "@/lib/seo";
 import { formatMoney } from "@/lib/store/money";
 import { intervalMs, pickSlides, type HeroSliderConfig } from "@/lib/store/hero-slides";
-import { getActiveProducts, withStock } from "@/server/catalog";
+import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
 import { getContent } from "@/server/content";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -29,15 +29,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "Store" });
   const tb = await getTranslations({ locale, namespace: "Brand" });
 
-  const [all, content] = await Promise.all([getActiveProducts(locale), getContent(locale, ["home.hero", "home.hero_slider", "home.offers_banner"])]);
+  const [all, content, categories] = await Promise.all([getActiveProducts(locale), getContent(locale, ["home.hero", "home.hero_slider", "home.offers_banner"]), getCategories(locale)]);
   const offers = await withStock(all.filter((p) => p.onSale).sort((a, b) => b.maxDiscount - a.maxDiscount).slice(0, 4));
+  const best = await withStock(all.filter((p) => p.isBestSeller).slice(0, 4));
+  const fresh = await withStock(all.filter((p) => p.isNew).slice(0, 4));
   const hero = (content["home.hero"] ?? {}) as { eyebrow?: string; title?: string; subtitle?: string; cta?: string };
   const slides: Slide[] = pickSlides(all, content["home.hero_slider"] as HeroSliderConfig | undefined).map((p) => ({
     id: p.id, slug: p.slug, name: p.name, image: p.images[0]?.url ?? null, alt: p.images[0]?.alt ?? p.name,
-    price: `${p.variants.length > 1 && p.fromPrice !== p.variants[0]?.unit ? `${t("common.from")} ` : ""}${formatMoney(p.fromPrice, locale)}`,
+    price: !p.priced ? t("common.priceSoon") : `${p.variants.length > 1 && p.fromPrice !== p.variants[0]?.unit ? `${t("common.from")} ` : ""}${formatMoney(p.fromPrice, locale)}`,
     badge: p.onSale ? t("common.off", { percent: p.maxDiscount }) : p.isBestSeller ? t("common.bestSeller") : p.isNew ? t("common.new") : null,
   }));
-  const kinds = t("home.kinds").split("|");
   const banner = content["home.offers_banner"] as { title?: string; body?: string; cta?: string; href?: string } | undefined;
   const bannerHref = ["/offers", "/shop", "/best-sellers", "/new"].includes(banner?.href ?? "") ? banner!.href! : "/offers";
 
@@ -59,7 +60,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section aria-label={tb("name")} className="border-y border-plum/10 bg-white/60">
         <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-5 font-display text-lg font-semibold text-plum/80 sm:px-6 lg:px-8">
-          {kinds.map((k, i) => <li key={k} className="flex items-center gap-8">{i > 0 && <span aria-hidden="true" className="text-gold">✦</span>}{k}</li>)}
+          {categories.map((c, i) => <li key={c.id} className="flex items-center gap-8">{i > 0 && <span aria-hidden="true" className="text-gold">✦</span>}<Link href={`/category/${c.slug}`} className="underline-offset-4 hover:text-plum hover:underline">{c.name}</Link></li>)}
         </ul>
       </section>
 
@@ -82,6 +83,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {offers.length > 0 && (
         <Section title={t("home.offers")} href="/offers" viewAll={t("common.viewAll")} id="offers">
           <ProductGrid products={offers} locale={locale} priorityCount={4} />
+        </Section>
+      )}
+
+      {best.length > 0 && (
+        <Section title={t("nav.bestSellers")} href="/best-sellers" viewAll={t("common.viewAll")} id="best-sellers">
+          <ProductGrid products={best} locale={locale} />
+        </Section>
+      )}
+
+      {fresh.length > 0 && (
+        <Section title={t("nav.newArrivals")} href="/new" viewAll={t("common.viewAll")} id="new">
+          <ProductGrid products={fresh} locale={locale} />
         </Section>
       )}
 

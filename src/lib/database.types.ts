@@ -1720,6 +1720,11 @@ export type Database = {
           id: string
           is_best_seller: boolean
           is_featured: boolean
+          chocolate_id: string | null
+          filling_id: string | null
+          is_new: boolean
+          nut_id: string | null
+          shape_id: string | null
           slug: string
           status: string
           updated_at: string
@@ -1731,6 +1736,11 @@ export type Database = {
           id?: string
           is_best_seller?: boolean
           is_featured?: boolean
+          chocolate_id?: string | null
+          filling_id?: string | null
+          is_new?: boolean
+          nut_id?: string | null
+          shape_id?: string | null
           slug: string
           status?: string
           updated_at?: string
@@ -1741,9 +1751,42 @@ export type Database = {
           id?: string
           is_best_seller?: boolean
           is_featured?: boolean
+          chocolate_id?: string | null
+          filling_id?: string | null
+          is_new?: boolean
+          nut_id?: string | null
+          shape_id?: string | null
           slug?: string
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      product_options: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          kind: string
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          kind: string
+          name_ar: string
+          name_en: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          kind?: string
+          name_ar?: string
+          name_en?: string
         }
         Relationships: []
       }

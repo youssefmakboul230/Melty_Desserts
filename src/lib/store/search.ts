@@ -40,7 +40,7 @@ export function filterAndSort<T extends Listable>(items: T[], query: ListQuery):
   const by: Record<SortKey, (a: T, b: T) => number> = {
     featured: (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
     newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-    price_asc: (a, b) => a.fromPrice - b.fromPrice || a.displayOrder - b.displayOrder,
+    price_asc: (a, b) => (a.fromPrice || Infinity) - (b.fromPrice || Infinity) || a.displayOrder - b.displayOrder,
     price_desc: (a, b) => b.fromPrice - a.fromPrice || a.displayOrder - b.displayOrder,
   };
   out = [...out].sort(by[query.sort ?? "featured"]);

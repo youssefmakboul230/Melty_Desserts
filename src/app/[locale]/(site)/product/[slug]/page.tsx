@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description ?? undefined,
     image: p.images.map((i) => i.url), sku: p.variants[0]?.sku, brand: { "@type": "Brand", name: "Melty Desserts" },
-    offers: p.variants.map((v) => ({
+    offers: p.variants.filter((v) => v.priced).map((v) => ({
       "@type": "Offer", sku: v.sku, price: v.unit.toFixed(2), priceCurrency: "EGP", url: absoluteUrl(`/${locale}/product/${slug}`),
       availability: v.stock?.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     })),
@@ -67,10 +67,16 @@ export default async function ProductPage({ params }: Props) {
             <div className="flex flex-wrap gap-2">
               {p.isBestSeller && <span className="rounded-full bg-plum px-3 py-1 text-xs font-semibold text-blush">{t("common.bestSeller")}</span>}
               {p.isFeatured && <span className="rounded-full border border-plum px-3 py-1 text-xs font-semibold">{t("common.featured")}</span>}
-              {p.soldOut && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold">{t("common.soldOut")}</span>}
+              {p.isNew && <span className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">{t("common.new")}</span>}
+              {p.priced && p.soldOut && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold">{t("common.soldOut")}</span>}
             </div>
             <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{p.name}</h1>
-            {available.length === 0 && p.variants.length > 0 && <p className="text-plum-500">{t("common.soldOut")}</p>}
+            {p.priced && available.length === 0 && <p className="text-plum-500">{t("common.soldOut")}</p>}
+            {p.facts.length > 0 && (
+              <dl className="flex flex-wrap gap-2 text-sm">
+                {p.facts.map((f) => <div key={f.kind} className="rounded-2xl bg-blush-50 px-4 py-2"><dt className="text-xs text-plum-500">{t(`product.facts.${f.kind}`)}</dt><dd className="font-semibold">{f.value}</dd></div>)}
+              </dl>
+            )}
             <AddToCart variants={p.variants} />
             {weightNotes.length > 0 && <p className="text-sm text-plum-500">{weightNotes.join(" · ")}</p>}
             {details.length > 0 && (

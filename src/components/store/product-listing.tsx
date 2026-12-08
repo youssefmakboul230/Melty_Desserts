@@ -16,7 +16,7 @@ export const readParams = (sp: Record<string, string | string[] | undefined>): L
 export async function ProductListing({ locale, basePath, params, fixedCategorySlug, scope }: { locale: string; basePath: string; params: ListingParams; fixedCategorySlug?: string; scope?: "best" | "offers" | "new" }) {
   const t = await getTranslations({ locale, namespace: "Store" });
   const [everything, categories] = await Promise.all([getActiveProducts(locale), getCategories(locale)]);
-  const all = scope === "best" ? everything.filter((p) => p.isBestSeller) : everything;
+  const all = scope === "best" ? everything.filter((p) => p.isBestSeller) : scope === "new" ? everything.filter((p) => p.isNew) : everything;
 
   const slug = fixedCategorySlug ?? params.category;
   const category = slug ? categories.find((c) => c.slug === slug) : undefined;

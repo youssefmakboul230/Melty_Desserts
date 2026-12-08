@@ -15,7 +15,7 @@ const LINKS: { href: string; any: Permission[] }[] = [
   { href: "/admin/whatsapp", any: ["whatsapp.view"] }, { href: "/admin/whatsapp/templates", any: ["whatsapp.view", "notifications.manage"] },
   { href: "/admin/sales", any: ["finance.view", "reports.view"] }, { href: "/admin/profit", any: ["finance.view"] }, { href: "/admin/expenses", any: ["finance.view"] },
   { href: "/admin/offers", any: ["catalog.manage"] }, { href: "/admin/bundles", any: ["catalog.manage"] },
-  { href: "/admin/catalog/categories", any: ["catalog.view"] }, { href: "/admin/content", any: ["content.manage"] },
+  { href: "/admin/catalog/categories", any: ["catalog.view"] }, { href: "/admin/catalog/options", any: ["catalog.view"] }, { href: "/admin/content", any: ["content.manage"] },
   { href: "/admin/settings/store", any: ["settings.view"] }, { href: "/admin/settings/staff", any: ["staff.manage"] }, { href: "/admin/settings/audit", any: ["audit.view"] },
   { href: "/admin/reports", any: ["reports.view"] }, { href: "/admin/loyalty", any: ["loyalty.view"] },
   { href: "/admin/analytics", any: ["analytics.view"] }, { href: "/admin/storage", any: ["storage.view"] }, { href: "/admin/storage/cleanup", any: ["storage.view"] },

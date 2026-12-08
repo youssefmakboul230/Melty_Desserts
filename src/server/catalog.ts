@@ -7,19 +7,21 @@ import { getActiveOffers, offerPercentFor } from "@/server/offers";
 export type StockInfo = { inStock: boolean; lowStock: boolean; maxQty: number };
 export type VariantView = {
   id: string; sku: string; label: string | null; price: number; salePrice: number | null;
-  unit: number; onSale: boolean; discountPercent: number; weightGrams: number | null; stock?: StockInfo;
+  unit: number; onSale: boolean; discountPercent: number; weightGrams: number | null; priced: boolean; stock?: StockInfo;
 };
 export type ProductView = {
   id: string; slug: string; name: string; description: string | null; ingredients: string | null;
   allergens: string | null; storageInstructions: string | null; isFeatured: boolean; isBestSeller: boolean;
   displayOrder: number; createdAt: string; images: { id: string; url: string; alt: string }[];
   variants: VariantView[]; categoryIds: string[]; fromPrice: number; fromListPrice: number;
-  onSale: boolean; maxDiscount: number; searchText: string; soldOut?: boolean; isNew: boolean;
+  onSale: boolean; maxDiscount: number; searchText: string; soldOut?: boolean; isNew: boolean; priced: boolean;
+  facts: { kind: OptionKind; value: string }[];
 };
+export type OptionKind = "CHOCOLATE" | "FILLING" | "NUT" | "SHAPE";
 export type CategoryView = { id: string; slug: string; name: string; description: string | null; displayOrder: number };
 
 const PRODUCT_SELECT = `
-  id, slug, is_featured, is_best_seller, display_order, created_at,
+  id, slug, is_featured, is_best_seller, is_new, display_order, created_at, chocolate_id, filling_id, nut_id, shape_id,
   product_translations (locale, name, description, ingredients, allergens, storage_instructions),
   product_variants (id, sku, label_en, label_ar, price, sale_price, weight_grams, is_active, display_order),
   product_images (id, storage_path, alt_en, alt_ar, display_order, is_primary),
@@ -30,15 +32,19 @@ const pick = <T extends { locale: string }>(rows: T[], locale: string): T | unde
 
 /** Hard cap so one request can never pull an unbounded catalog. Larger catalogs need server-side pagination (tracked for M9). */
 export const CATALOG_LIMIT = 500;
-const NEW_DAYS = 30;
+
+const getOptions = cache(async () => {
+  const { data, error } = await createAnonClient().from("product_options").select("id, kind, name_en, name_ar");
+  if (error) throw new Error(`Failed to load product options: ${error.message}`);
+  return new Map((data ?? []).map((o) => [o.id, o]));
+});
 
 export const getActiveProducts = cache(async (locale: string): Promise<ProductView[]> => {
   const { data, error } = await createAnonClient()
     .from("products").select(PRODUCT_SELECT).eq("status", "ACTIVE").order("display_order").limit(CATALOG_LIMIT);
   if (error) throw new Error(`Failed to load products: ${error.message}`);
 
-  const now = Date.now();
-  const offers = await getActiveOffers();
+  const [offers, options] = await Promise.all([getActiveOffers(), getOptions()]);
   return (data ?? []).map((p) => {
     const tr = pick(p.product_translations, locale);
     const offerPercent = offerPercentFor(offers, p.id, p.product_categories.map((c) => c.category_id));
@@ -49,23 +55,29 @@ export const getActiveProducts = cache(async (locale: string): Promise<ProductVi
         const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price), offerPercent };
         return {
           id: v.id, sku: v.sku, label: (locale === "ar" ? v.label_ar ?? v.label_en : v.label_en ?? v.label_ar) ?? null,
-          ...priced, unit: unitPrice(priced), onSale: isOnSale(priced), discountPercent: discountPercent(priced), weightGrams: v.weight_grams,
+          ...priced, unit: unitPrice(priced), onSale: isOnSale(priced), discountPercent: discountPercent(priced), weightGrams: v.weight_grams, priced: priced.price > 0,
         };
       });
     const images = [...p.product_images]
       .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)
       .map((i) => ({ id: i.id, url: productImageUrl(i.storage_path), alt: (locale === "ar" ? i.alt_ar ?? i.alt_en : i.alt_en ?? i.alt_ar) ?? tr?.name ?? "" }));
     const allNames = p.product_translations.map((t) => t.name).join(" ");
+    const sellable = variants.filter((v) => v.priced);
+    const facts = [p.chocolate_id, p.filling_id, p.nut_id, p.shape_id].flatMap((id) => {
+      const o = id ? options.get(id) : undefined;
+      return o ? [{ kind: o.kind as OptionKind, value: locale === "ar" ? o.name_ar : o.name_en }] : [];
+    });
     return {
+      priced: sellable.length > 0, facts,
       id: p.id, slug: p.slug, name: tr?.name ?? p.slug, description: tr?.description ?? null, ingredients: tr?.ingredients ?? null,
       allergens: tr?.allergens ?? null, storageInstructions: tr?.storage_instructions ?? null,
       isFeatured: p.is_featured, isBestSeller: p.is_best_seller, displayOrder: p.display_order, createdAt: p.created_at,
       images, variants, categoryIds: p.product_categories.map((c) => c.category_id),
-      fromPrice: variants.length ? Math.min(...variants.map((v) => v.unit)) : 0,
-      fromListPrice: variants.length ? Math.min(...variants.map((v) => v.price)) : 0,
+      fromPrice: sellable.length ? Math.min(...sellable.map((v) => v.unit)) : 0,
+      fromListPrice: sellable.length ? Math.min(...sellable.map((v) => v.price)) : 0,
       onSale: variants.some((v) => v.onSale), maxDiscount: Math.max(0, ...variants.map((v) => v.discountPercent)),
       searchText: `${allNames} ${tr?.description ?? ""}`,
-      isNew: now - new Date(p.created_at).getTime() < NEW_DAYS * 86_400_000,
+      isNew: p.is_new,
     };
   }).filter((p) => p.variants.length > 0);   // a product with no purchasable variant is not shown
 });

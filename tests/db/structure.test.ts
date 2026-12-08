@@ -38,7 +38,7 @@ describe("schema-wide security invariants (guard against future migrations weake
     )).map((r) => r.table_name).sort();
     expect(sel).toEqual([
       "business_settings", "categories", "category_translations", "delivery_zones", "offers", "product_categories",
-      "product_images", "product_translations", "product_variants", "products", "website_content",
+      "product_images", "product_options", "product_translations", "product_variants", "products", "website_content",
     ]);
   });
 

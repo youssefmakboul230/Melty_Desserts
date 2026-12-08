@@ -5,9 +5,9 @@ import { ErpFlash } from "@/components/admin/erp-flash";
 import { PhotoUploader } from "@/components/admin/photo-uploader";
 import { ProductSizes } from "@/components/admin/product-sizes";
 import { Link } from "@/i18n/navigation";
-import { getProductEdit, listCategoryOptions } from "@/server/admin-catalog";
+import { getProductEdit, listCategoryOptions, listMenuOptions } from "@/server/admin-catalog";
 import { requireStaffPage } from "@/server/auth";
-import { deleteProductAction, removeImageAction, saveProductAction, setPrimaryImageAction } from "@/server/erp-actions";
+import { deleteProductAction, moveImageAction, removeImageAction, saveProductAction, setPrimaryImageAction } from "@/server/erp-actions";
 
 export const dynamic = "force-dynamic";
 const input = "w-full rounded-2xl border border-plum/20 bg-white px-4 py-3 text-base";
@@ -20,7 +20,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const t = await getTranslations({ locale, namespace: "Admin.catalog" });
   const canManage = permissions.includes("catalog.manage");
   const canCost = permissions.includes("finance.manage"); const showCost = permissions.includes("finance.view");
-  const [p, cats] = await Promise.all([getProductEdit(id, showCost), listCategoryOptions(locale)]);
+  const [p, cats, menu] = await Promise.all([getProductEdit(id, showCost), listCategoryOptions(locale), listMenuOptions()]);
   if (!p) notFound();
   const title = p.tr[locale === "ar" ? "ar" : "en"].name || p.tr.en.name || p.slug;
   const stock = p.variants.reduce((n, v) => n + (v.quantity ?? 0), 0);
@@ -30,7 +30,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
     { ok: !!(p.tr.en.ingredients || p.tr.ar.ingredients), label: t("ready.ingredients") },
     { ok: stock > 0, label: t("ready.stock") },
   ];
-  const sizeLabels = { en: t("sizes.en"), ar: t("sizes.ar"), sell: t("sizes.sell"), price: t("price"), sale: t("sizes.sale"), cost: t("cost"), margin: t("sizes.margin"), weight: t("sizes.weight"), stock: t("sizes.stock"), remove: t("sizes.remove"), save: t("sizes.save"), confirmRemove: t("sizes.confirmRemove"), hint: t("sizes.hint"), costHint: t("sizes.costHint"), addTitle: t("sizes.addTitle"), add: t("sizes.add"), sku: "SKU" };
+  const sizeLabels = { en: t("sizes.en"), ar: t("sizes.ar"), sell: t("sizes.sell"), price: t("price"), sale: t("sizes.sale"), cost: t("cost"), margin: t("sizes.margin"), weight: t("sizes.weight"), stock: t("sizes.stock"), remove: t("sizes.remove"), save: t("sizes.save"), confirmRemove: t("sizes.confirmRemove"), hint: t("sizes.hint"), costHint: t("sizes.costHint"), addTitle: t("sizes.addTitle"), add: t("sizes.add"), sku: "SKU", order: t("details.order") };
   const ro = !canManage;
   return (
     <>
@@ -56,7 +56,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <p className="text-sm text-plum-500">{t("photos.lead")}</p>
             {p.images.length === 0 ? <p className="rounded-2xl bg-cream p-6 text-center text-sm text-plum-500">{t("photos.none")}</p> : (
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {p.images.map((i) => (
+                {p.images.map((i, n) => (
                   <li key={i.id} className="space-y-2 rounded-2xl border border-plum/10 p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={i.url} alt="" className="aspect-square w-full rounded-xl object-cover" />
@@ -65,6 +65,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                         {i.primary ? <span className="rounded-full bg-plum px-3 py-1 font-semibold text-blush">{t("photos.main")}</span> : (
                           <form action={setPrimaryImageAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} /><input type="hidden" name="image" value={i.id} /><button className="rounded-full border border-plum px-3 py-1 font-semibold">{t("photos.makeMain")}</button></form>
                         )}
+                        {n > 0 && <form action={moveImageAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} /><input type="hidden" name="image" value={i.id} /><button className="rounded-full border border-plum/30 px-3 py-1 font-semibold">{t("photos.earlier")}</button></form>}
                         <form action={removeImageAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} /><input type="hidden" name="image" value={i.id} /><button className="rounded-full border border-red-300 px-3 py-1 font-semibold text-red-800">{t("photos.remove")}</button></form>
                       </div>
                     )}
@@ -91,12 +92,20 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                   </div>
                 ))}
               </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {([["chocolate", "CHOCOLATE"], ["filling", "FILLING"], ["nut", "NUT"], ["shape", "SHAPE"]] as const).map(([name, kind]) => (
+                  <label key={name} className="flex flex-col gap-1.5 text-sm font-medium">{t(`options.${kind}`)}
+                    <select name={name} defaultValue={p.options[name]} className={input}><option value="">—</option>{menu.filter((o) => o.kind === kind).map((o) => <option key={o.id} value={o.id}>{locale === "ar" ? o.nameAr : o.nameEn}</option>)}</select>
+                  </label>
+                ))}
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1.5 text-sm font-medium">{t("status")}
                   <select name="status" defaultValue={p.status} className={input}>{["ACTIVE", "INACTIVE", "ARCHIVED"].map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}</select>
                 </label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="featured" defaultChecked={p.featured} className="h-5 w-5 accent-plum" />{t("details.featured")}</label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="best" defaultChecked={p.bestSeller} className="h-5 w-5 accent-plum" />{t("details.bestSeller")}</label>
+                <label className="flex items-center gap-3 text-sm font-medium"><input type="checkbox" name="is_new" defaultChecked={p.isNew} className="h-5 w-5 accent-plum" />{t("details.isNew")}</label>
                 <label className="flex flex-col gap-1.5 text-sm font-medium">{t("details.order")}<input name="order" type="number" min={0} max={9999} defaultValue={p.displayOrder} className={input} /></label>
               </div>
               {cats.length > 0 && (

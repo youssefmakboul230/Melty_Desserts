@@ -42,7 +42,7 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
   let hasIssues = false;
   for (const item of items) {
     const v = byId.get(item.variantId);
-    if (!v || !v.is_active || v.products.status !== "ACTIVE") { hasIssues = true; continue; }   // product removed/hidden: silently drop from the priced cart
+    if (!v || !v.is_active || v.products.status !== "ACTIVE" || Number(v.price) <= 0) { hasIssues = true; continue; }   // product removed/hidden: silently drop from the priced cart
     const tr = v.products.product_translations.find((t) => t.locale === locale) ?? v.products.product_translations[0];
     const img = [...v.products.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)[0];
     const priced = { price: Number(v.price), salePrice: v.sale_price == null ? null : Number(v.sale_price), offerPercent: offerPercentFor(offers, v.product_id, v.products.product_categories.map((c) => c.category_id)) };

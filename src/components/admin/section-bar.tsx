@@ -11,7 +11,7 @@ const SECTIONS: Section[] = [
     { href: "/admin/queue/preparing", key: "queue.stages.preparing" }, { href: "/admin/queue/ready", key: "queue.stages.ready" },
     { href: "/admin/queue/delivery", key: "queue.stages.delivery" }, { href: "/admin/payments", key: "nav.payments" }, { href: "/admin/orders", key: "nav.orders" },
   ] },
-  { key: "catalog", home: "/admin/catalog", prefixes: ["/admin/catalog"], items: [{ href: "/admin/catalog", key: "catalog.title", match: "/admin/catalog" }, { href: "/admin/catalog/new", key: "catalog.newProduct" }, { href: "/admin/catalog/categories", key: "categories.title" }] },
+  { key: "catalog", home: "/admin/catalog", prefixes: ["/admin/catalog"], items: [{ href: "/admin/catalog", key: "catalog.title", match: "/admin/catalog" }, { href: "/admin/catalog/new", key: "catalog.newProduct" }, { href: "/admin/catalog/categories", key: "categories.title" }, { href: "/admin/catalog/options", key: "options.title" }] },
   { key: "finance", home: "/admin/sales", prefixes: ["/admin/sales", "/admin/profit", "/admin/expenses", "/admin/reports"], items: [
     { href: "/admin/sales", key: "reports.sales.title" }, { href: "/admin/profit", key: "reports.profit.title" }, { href: "/admin/expenses", key: "expenses.title" }, { href: "/admin/reports", key: "business.title" },
   ] },
