@@ -27,7 +27,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
   }));
 
   const pair = (key: string, fields: { name: string; max: number; rows?: number }[]) => (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {(["en", "ar"] as const).map((l) => (
         <div key={l} className="space-y-3" dir={l === "ar" ? "rtl" : "ltr"}>
           <p className="text-sm font-bold">{l === "en" ? "English" : "العربية"}</p>
@@ -56,7 +56,7 @@ export default async function ContentPage({ params, searchParams }: { params: Pr
       {form("hero", pair("home.hero", [{ name: "title", max: 120 }, { name: "subtitle", max: 300, rows: 3 }, { name: "cta", max: 40 }]))}
       {form("slider", (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("slider.mode")}
               <select name="mode" defaultValue={slider.mode ?? "featured"} className={input}><option value="featured">{t("slider.featured")}</option><option value="manual">{t("slider.manual")}</option></select>
             </label>

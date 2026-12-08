@@ -35,7 +35,7 @@ export default async function ErpPage({ params }: { params: Promise<{ locale: st
         <h1 className="text-3xl font-bold">{t("erp.title")}</h1>
         <p className="text-plum-500">{t("erp.lead")}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stages.filter((s) => s.show).map((s) => <Tile key={s.key} href={s.href} icon={s.icon} title={t(`erp.stages.${s.key}.title`)} desc={t(`erp.stages.${s.key}.desc`)} badge={s.badge} />)}
       </div>
     </>

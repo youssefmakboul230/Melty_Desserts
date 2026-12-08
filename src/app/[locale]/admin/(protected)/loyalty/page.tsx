@@ -33,7 +33,7 @@ export default async function LoyaltyPage({ params, searchParams }: { params: Pr
     <>
       <div><h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-plum-500">{t("lead")}</p></div>
       <ErpFlash ok={sp.ok} err={sp.err} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Kpi label={t("holders")} value={count(d.holders)} />
         <Kpi label={t("outstanding")} value={count(d.outstanding)} />
         <Kpi label={t("worth")} value={formatMoney(worth, locale as "en" | "ar")} hint={t("worthHint")} />
@@ -43,7 +43,7 @@ export default async function LoyaltyPage({ params, searchParams }: { params: Pr
         <h2 className="text-xl font-bold">{t("rules")}</h2>
         <fieldset disabled={!canManage} className="space-y-4">
           <label className="flex items-center gap-3 font-semibold"><input type="checkbox" name="enabled" defaultChecked={d.rules.enabled} className="h-5 w-5 accent-plum" />{t("enabled")}</label>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rules.map((r) => (
               <label key={r.name} className="flex flex-col gap-1.5 text-sm font-medium">{t(`fields.${r.name}`)}
                 <input name={r.name} type="number" step={r.step} min="0" required defaultValue={r.value} dir="ltr" className={`${input} text-start`} />
@@ -54,7 +54,7 @@ export default async function LoyaltyPage({ params, searchParams }: { params: Pr
         <p className="text-sm text-plum-500">{t("how")}</p>
         {canManage && <button className="rounded-full bg-plum px-6 py-3 text-sm font-semibold text-blush">{t("save")}</button>}
       </form>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className={card}>
           <h2 className="text-xl font-bold">{t("members")}</h2>
           <form className="flex gap-2"><input name="q" defaultValue={sp.q ?? ""} placeholder={t("search")} aria-label={t("search")} className={input} /><button className="shrink-0 rounded-full border-2 border-plum px-5 text-sm font-semibold">{t("find")}</button></form>

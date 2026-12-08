@@ -32,7 +32,7 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
         <Link href="/admin/whatsapp" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("title")}</Link>
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="space-y-4 rounded-3xl bg-white p-6" aria-labelledby="h-thread">
           <h2 id="h-thread" className="sr-only">{t("thread")}</h2>
           <ul className="space-y-3" aria-live="polite">

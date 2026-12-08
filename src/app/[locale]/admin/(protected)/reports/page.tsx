@@ -41,13 +41,13 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
           {exports.map((x) => <a key={x} href={`/${locale}/admin/reports/export?type=${x}&${rangeQuery(r).slice(1)}`} className="rounded-full border border-plum/30 px-3 py-1.5 font-semibold transition hover:bg-plum hover:text-blush">{t(`exports.${x}`)}</a>)}
         </section>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("sales")} value={money(sum.totalSales)} />
         <Kpi label={t("orders")} value={count(sum.orders)} hint={sum.orders ? `${t("average")}: ${money(sum.totalSales / sum.orders)}` : undefined} />
         <Kpi label={t("buyers")} value={count(b.customers.buyers)} hint={t("newReturning", { new: b.customers.new, returning: b.customers.returning })} />
         <Kpi label={t("returningShare")} value={b.customers.buyers ? `${Math.round((b.customers.returning / b.customers.buyers) * 100)}%` : "—"} hint={t("repeatN", { n: b.customers.repeat })} />
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className={card}>
           {b.monthly.length === 0 ? <><h2 className="text-xl font-bold">{t("monthly")}</h2>{none}</> : <BarChart label={t("monthly")} data={b.monthly.map((m) => ({ label: month(m.month), value: Number(m.total) }))} format={money} />}
         </section>
@@ -89,7 +89,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
       {showStock && (
         <section className={card}>
           <h2 className="text-xl font-bold">{t("stock")}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi label={t("units")} value={count(units)} />
             <Kpi label={t("retail")} value={money(retail)} />
             {costValue !== null && <Kpi label={t("costValue")} value={money(costValue)} hint={t("costHint")} />}

@@ -53,7 +53,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {gauges.map((g) => {
           const level = usageLevel(g.used, g.quota, o.thresholds);
           const pct = (g.used / g.quota) * 100;
@@ -74,7 +74,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
 
       <section className={card}>
         <h2 className="text-xl font-bold">{t("byCategory", { n: files })}</h2>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {CATEGORIES.map((c) => {
             const row = o.usage.categories.find((x) => x.category === c);
             return <li key={c}><Link href={`/admin/storage?category=${c}`} className="flex justify-between gap-3 rounded-2xl bg-cream px-4 py-3 text-sm hover:bg-blush/60"><span className="font-semibold">{t(`category.${c}`)}</span><span dir="ltr">{row?.files ?? 0} · {formatBytes(Number(row?.bytes ?? 0))}</span></Link></li>;
@@ -118,7 +118,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
         <form action={deleteFilesAction} className="space-y-4">
           <input type="hidden" name="locale" value={locale} />
           {list.files.length === 0 ? <p className="text-sm text-plum-500">{t("empty")}</p> : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {list.files.map((x, i) => (
                 <li key={fileKey(x)} data-testid="file-card" className="space-y-2 rounded-2xl border border-plum/15 p-3 text-xs">
                   {x.url
@@ -143,7 +143,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
           )}
           {canDelete && list.files.length > 0 && (
             <div className="space-y-3 rounded-2xl bg-cream p-4 text-sm">
-              <input name="reason" maxLength={300} placeholder={t("reason")} className={`${input} w-full`} />
+              <input name="reason" maxLength={300} placeholder={t("reason")} aria-label={t("reason")} className={`${input} w-full`} />
               <label className="flex items-start gap-2"><input type="checkbox" name="confirm_used" value="1" className="mt-1 size-4 accent-plum" />{t("confirmUsed")}</label>
               {isOwner && <label className="flex items-start gap-2 font-semibold text-red-800"><input type="checkbox" name="confirm_protected" value="1" className="mt-1 size-4 accent-red-700" />{t("confirmProtected")}</label>}
               <ConfirmButton message={t("confirmDelete")} className="rounded-full bg-red-700 px-6 py-3 font-semibold text-white">{t("deleteSelected")}</ConfirmButton>

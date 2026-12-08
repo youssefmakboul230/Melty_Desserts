@@ -44,7 +44,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
       {p.status === "INACTIVE" && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm">{t("draftBanner")}</p>}
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <section className={card} aria-labelledby="h-sizes">
             <h2 id="h-sizes" className="text-xl font-bold">{t("sizes.title")}</h2>
@@ -79,7 +79,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={p.id} />
             <h2 id="h-details" className="text-xl font-bold">{t("details.title")}</h2>
             <fieldset disabled={ro} className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {(["en", "ar"] as const).map((l) => (
                   <div key={l} className="space-y-3" dir={l === "ar" ? "rtl" : "ltr"}>
                     <p className="text-sm font-bold">{l === "en" ? "English" : "العربية"}</p>
@@ -91,7 +91,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                   </div>
                 ))}
               </div>
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1.5 text-sm font-medium">{t("status")}
                   <select name="status" defaultValue={p.status} className={input}>{["ACTIVE", "INACTIVE", "ARCHIVED"].map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}</select>
                 </label>

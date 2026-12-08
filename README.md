@@ -7,6 +7,7 @@ E-commerce site, ERP and admin dashboard for Melty Desserts.
 - [Maintenance guide](docs/MAINTENANCE.md)
 - [WhatsApp setup](docs/WHATSAPP-SETUP.md)
 - [Launch status](docs/MILESTONE-10.md)
+- [Project review](docs/FINAL-REVIEW.md)
 
 ## Setup
 1. `npm ci`

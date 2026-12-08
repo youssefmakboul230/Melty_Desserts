@@ -43,7 +43,7 @@ export default async function WhatsappInbox({ params, searchParams }: { params: 
           </div>
         ))}
       </section>
-      <section className="grid gap-4 rounded-3xl bg-white p-6 md:grid-cols-[1fr_auto]" aria-labelledby="h-status">
+      <section className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-6 md:grid-cols-[minmax(0,1fr)_auto]" aria-labelledby="h-status">
         <div className="space-y-3">
           <h2 id="h-status" className="text-lg font-bold">{t("status.title")}</h2>
           <div className="flex flex-wrap gap-2">

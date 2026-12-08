@@ -2,6 +2,7 @@
 import { createAdminClient } from "@/server/supabase-admin";
 import { noteUploadFailure } from "@/server/upload-failures";
 import { z } from "zod";
+import { normalizePhone } from "@/lib/checkout/phone";
 import { errKey, field, finish, guard, num, randomCode, readLocale, slugify, textOf, uuidSchema } from "@/server/admin-guard";
 import { staffDb } from "@/server/admin-data";
 
@@ -234,7 +235,7 @@ export async function saveCustomerAction(f: FormData) {
   const wa = textOf(20).safeParse(field(f, "whatsapp")); const email = textOf(200).safeParse(field(f, "email"));
   if (!name.success || !phone.success || !wa.success || !email.success || (wa.data && wa.data.length < 6) || (email.data && !z.email().safeParse(email.data).success)) finish(path, loc, "err", "invalid");
   await guard("customers.manage", loc, path, async () => {
-    const r = await (await staffDb()).from("customers").update({ full_name: name.data, phone: phone.data, whatsapp_number: wa.data || null, email: email.data || null }).eq("id", id.data).select("id");
+    const r = await (await staffDb()).from("customers").update({ full_name: name.data, phone: normalizePhone(phone.data) ?? phone.data, whatsapp_number: (wa.data && normalizePhone(wa.data)) || wa.data || null, email: email.data || null }).eq("id", id.data).select("id");
     const k = errKey(r.error); if (k) finish(path, loc, "err", k);
     if (!r.data?.length) finish(path, loc, "err", "forbidden");
   });

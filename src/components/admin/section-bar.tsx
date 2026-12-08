@@ -7,7 +7,7 @@ type Section = { key: string; home: string; prefixes: string[]; items: Item[] };
 
 const SECTIONS: Section[] = [
   { key: "erp", home: "/admin/erp", prefixes: ["/admin/erp", "/admin/orders", "/admin/queue", "/admin/payments"], items: [
-    { href: "/admin/erp", key: "erp.overview" }, { href: "/admin/queue/new", key: "queue.stages.new", match: "/admin/queue/new" },
+    { href: "/admin/erp", key: "erp.overview" }, { href: "/admin/orders/new", key: "newOrder.title" }, { href: "/admin/queue/new", key: "queue.stages.new", match: "/admin/queue/new" },
     { href: "/admin/queue/preparing", key: "queue.stages.preparing" }, { href: "/admin/queue/ready", key: "queue.stages.ready" },
     { href: "/admin/queue/delivery", key: "queue.stages.delivery" }, { href: "/admin/payments", key: "nav.payments" }, { href: "/admin/orders", key: "nav.orders" },
   ] },

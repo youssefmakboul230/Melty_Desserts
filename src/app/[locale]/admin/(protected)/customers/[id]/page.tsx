@@ -33,12 +33,12 @@ export default async function CustomerPage({ params, searchParams }: { params: P
         <Link href="/admin/customers" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("all")}</Link>
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-5"><p className="text-3xl font-bold tabular-nums">{live.length}</p><p className="text-sm text-plum-500">{t("statOrders")}</p></div>
         <div className="rounded-2xl bg-white p-5"><p className="text-3xl font-bold tabular-nums">{money(spent)}</p><p className="text-sm text-plum-500">{t("statSpent")}</p></div>
         <div className="rounded-2xl bg-white p-5"><p className="text-3xl font-bold tabular-nums">{live.length ? money(spent / live.length) : "—"}</p><p className="text-sm text-plum-500">{t("statAverage")}</p></div>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <form action={saveCustomerAction} className={card}>
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={c.id} />
           <h2 className="text-xl font-bold">{t("details")}</h2>
@@ -56,7 +56,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             <h2 className="text-xl font-bold">{t("notes")}</h2>
             {canManage && (
               <form action={addCustomerNoteAction} className="space-y-2"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={c.id} />
-                <textarea name="note" required rows={2} maxLength={1000} placeholder={t("noteHint")} className={input} /><button className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("addNote")}</button></form>
+                <textarea name="note" required rows={2} maxLength={1000} placeholder={t("noteHint")} aria-label={t("addNote")} className={input} /><button className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("addNote")}</button></form>
             )}
             {d.notes.length === 0 ? <p className="text-sm text-plum-500">{t("noNotes")}</p> : (
               <ul className="space-y-2 text-sm">{d.notes.map((n) => <li key={n.id} className="rounded-2xl bg-cream p-3"><p>{n.note}</p><p className="mt-1 text-xs text-plum-500">{d.people[n.created_by] ?? ""} · {when(n.created_at)}</p></li>)}</ul>

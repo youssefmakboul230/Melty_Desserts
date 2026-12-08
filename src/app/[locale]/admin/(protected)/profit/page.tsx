@@ -31,7 +31,7 @@ export default async function ProfitPage({ params, searchParams }: { params: Pro
       <div><h1 className="text-3xl font-bold">{t("profit.title")}</h1><p className="text-plum-500">{t("profit.lead")}</p></div>
       <RangePicker locale={locale} base="/admin/profit" range={r} />
       {missing > 0 && <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm">{t("profit.missingCost", { n: missing })} <Link href="/admin/catalog" className="font-semibold underline underline-offset-4">{t("profit.addCosts")}</Link></p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Kpi label={t("profit.revenue")} value={money(sum.itemsNet)} hint={t("profit.revenueHint")} />
         <Kpi label={t("profit.cogs")} value={money(cogs)} />
         <Kpi label={t("profit.gross")} value={money(gross)} tone={gross < 0 ? "bad" : undefined} />
@@ -40,7 +40,7 @@ export default async function ProfitPage({ params, searchParams }: { params: Pro
       </div>
       <p className="text-xs text-plum-500">{t("profit.deliveryNote", { amount: money(sum.delivery) })}</p>
       <section className="rounded-3xl bg-white p-5"><BarChart label={t("charts.salesPerDay")} data={daily.map((d) => ({ label: dayLabel(d.day, locale), value: d.itemsNet }))} format={money} /></section>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="space-y-4 rounded-3xl bg-white p-6"><h2 className="text-lg font-bold">{t("profit.mostProfitable")}</h2>{products.length ? <HBars rows={byProfit.slice(0, 5).map((p) => ({ label: name(p), value: p.profit ?? 0, sub: margin(p) }))} format={money} /> : <p className="text-sm text-plum-500">{t("empty")}</p>}</section>
         <section className="space-y-4 rounded-3xl bg-white p-6"><h2 className="text-lg font-bold">{t("profit.bestSellers")}</h2>{products.length ? <HBars rows={byQty.slice(0, 5).map((p) => ({ label: name(p), value: p.qty }))} format={count} /> : <p className="text-sm text-plum-500">{t("empty")}</p>}</section>
         <section className="space-y-4 rounded-3xl bg-white p-6"><h2 className="text-lg font-bold">{t("profit.mostOrdered")}</h2>{products.length ? <HBars rows={byOrders.slice(0, 5).map((p) => ({ label: name(p), value: p.orders }))} format={count} /> : <p className="text-sm text-plum-500">{t("empty")}</p>}</section>

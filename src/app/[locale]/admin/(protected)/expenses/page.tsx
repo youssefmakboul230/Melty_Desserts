@@ -30,7 +30,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
       <div><h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-plum-500">{t("lead")}</p></div>
       <ErpFlash ok={sp.ok} err={sp.err} />
       <RangePicker locale={locale} base="/admin/expenses" range={r} />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="space-y-4 rounded-3xl bg-white p-6">
           <div className="flex items-baseline justify-between gap-3"><h2 className="text-xl font-bold">{t("list")}</h2><p className="text-lg font-bold tabular-nums">{money(total)}</p></div>
           {rows.length === 0 ? <p className="text-sm text-plum-500">{t("none")}</p> : (

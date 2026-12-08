@@ -211,7 +211,12 @@
       "open": "Review",
       "waiting": "Waiting since {since}",
       "other": "Other InstaPay orders awaiting a transfer",
-      "noProof": "No proof yet"
+      "noProof": "No proof yet",
+      "unmatched": "WhatsApp pictures not linked to an order",
+      "unmatchedHint": "Pictures from the last 14 days. If one is a transfer receipt, choose its order; you still verify the payment as usual.",
+      "chooseOrder": "Choose the order",
+      "attach": "Attach to order",
+      "noPendingOrders": "No InstaPay order is waiting for a transfer."
     },
     "delivery": {
       "title": "Delivery zones",
@@ -1331,6 +1336,40 @@
       "title": "This page could not load",
       "body": "Nothing was lost. Try again; if it keeps happening, send the code below to whoever maintains the site.",
       "retry": "Try again"
+    },
+    "newOrder": {
+      "title": "New order",
+      "lead": "Record an order taken by phone or chat. Prices, offers and stock work exactly as on the website, even when the website is closed.",
+      "items": "Products",
+      "pick": "Choose a product",
+      "add": "Add",
+      "qty": "Quantity",
+      "remove": "Remove",
+      "stock": "{n} in stock",
+      "noProducts": "There are no active products yet.",
+      "source": "Where the order came from",
+      "sourcePhone": "Phone or in person",
+      "sourceWhatsapp": "WhatsApp chat",
+      "customerLocale": "Customer's language",
+      "addressDetails": "Building, floor, apartment, landmark",
+      "create": "Create order",
+      "afterHint": "Cash orders are confirmed at once. InstaPay orders wait for the transfer: send the customer the link shown on the order page.",
+      "errors": {
+        "noItems": "Add at least one product.",
+        "invalid": "Check the name, phone and address.",
+        "location": "Pin the delivery location on the map.",
+        "issues": "Some items are no longer available. Check the quantities.",
+        "closed": "The store is closed. The database update for staff orders has not been applied.",
+        "loyalty": "Loyalty points changed. Try again.",
+        "rate_limit": "Too many orders for this number in the last hour.",
+        "server": "Something went wrong. Nothing was created.",
+        "forbidden": "You are not allowed to create orders.",
+        "unavailable": "Ordering is not configured on the server."
+      }
+    },
+    "customerLink": {
+      "title": "Customer's order link",
+      "hint": "Send this to the customer to follow the order and, for InstaPay, pay and upload the screenshot. Anyone with the link can open it."
     }
   },
   "Store": {

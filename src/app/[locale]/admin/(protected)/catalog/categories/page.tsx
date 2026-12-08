@@ -21,7 +21,7 @@ export default async function CategoriesPage({ params, searchParams }: { params:
   const rows = (data ?? []) as unknown as Row[];
   const name = (r: Row, l: string) => r.category_translations.find((x) => x.locale === l)?.name ?? "";
   const fields = (r?: Row) => (
-    <fieldset disabled={!canManage} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_6rem_auto]">
+    <fieldset disabled={!canManage} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_1fr_6rem_auto]">
       <label className="flex flex-col gap-1 text-sm font-medium">{t("nameEn")}<input name="name_en" required maxLength={120} dir="ltr" defaultValue={r ? name(r, "en") : ""} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm font-medium">{t("nameAr")}<input name="name_ar" required maxLength={120} dir="rtl" defaultValue={r ? name(r, "ar") : ""} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm font-medium">{t("order")}<input name="order" type="number" min={0} max={9999} defaultValue={r?.display_order ?? 0} className={input} /></label>

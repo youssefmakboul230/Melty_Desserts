@@ -32,9 +32,10 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t("title")} <span className="text-base font-normal text-plum-500">· {t("count", { n: total })}</span></h1>
+        {permissions.includes("orders.create") && <Link href="/admin/orders/new" className="ms-auto rounded-full bg-plum px-5 py-2 text-sm font-semibold text-blush">+ {(await getTranslations({ locale, namespace: "Admin.newOrder" }))("title")}</Link>}
         {permissions.includes("orders.export") && <a href={`/${locale}/admin/orders/export?${qs({ page: 1 })}`} className="rounded-full border border-plum px-4 py-2 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("export")}</a>}
       </div>
-      <form method="get" className="grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="get" className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
         <input name="q" defaultValue={f.q} placeholder={t("searchPlaceholder")} aria-label={t("search")} className={`${field} lg:col-span-2`} />
         {sel("status", f.status, t("allStatuses"), ORDER_STATUSES, (o) => ts(o))}
         {sel("method", f.method, t("allMethods"), PAYMENT_METHODS, (o) => ts(`method.${o}`))}

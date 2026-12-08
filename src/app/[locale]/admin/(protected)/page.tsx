@@ -41,7 +41,7 @@ export default async function AdminHome({ params }: { params: Promise<{ locale: 
         <h1 className="text-3xl font-bold">{t("home.title")}</h1>
         <p className="text-plum-500">{t("signedInAs", { email: user?.email ?? "" })}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.filter((x) => x.show).map((x) => (
           <Tile key={x.key} href={x.href} icon={x.icon} title={t(`tiles.${x.key}.title`)} desc={t(`tiles.${x.key}.desc`)} badge={x.badge} soon={x.soon} soonLabel={t("home.soon")} />
         ))}

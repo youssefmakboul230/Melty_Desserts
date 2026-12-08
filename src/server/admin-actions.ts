@@ -2,12 +2,14 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { cairoLocalToIso } from "@/lib/admin/range";
 import { detectImage, MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
 import { canTransition, ORDER_STATUSES, type OrderStatus } from "@/lib/order-status";
 import type { Permission } from "@/lib/permissions";
 import { AuthzError, requirePermission } from "@/server/auth";
 import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
+import { assignImageToOrder } from "@/server/whatsapp/assign";
 import { noteUploadFailure } from "@/server/upload-failures";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
@@ -137,6 +139,18 @@ export async function recordWhatsappProofAction(f: FormData) {
   done(path, loc, "ok", "proof");
 }
 
+/** An unmatched WhatsApp picture is attached to the order it pays for. The order then waits for verification. */
+export async function assignProofAction(f: FormData) {
+  const loc = locale.catch("en").parse(f.get("locale")); const message = uuid.safeParse(str(f, "message")); const order = uuid.safeParse(str(f, "order"));
+  if (!message.success || !order.success) done("payments", loc, "err", "invalid");
+  await guarded("payments.verify", loc, "payments", async () => {
+    const result = await assignImageToOrder(createAdminClient(), message.data, order.data);
+    if (result !== "ok") done("payments", loc, "err", result);
+  });
+  kickNotifications();
+  done(`orders/${order.data}`, loc, "ok", "proof");
+}
+
 /** Waive/change the delivery fee or add a discount on ONE order. The database logs who/why and enforces the rules. */
 export async function adjustOrderAction(f: FormData) {
   const loc = locale.catch("en").parse(f.get("locale")); const id = uuid.safeParse(str(f, "id"));
@@ -238,7 +252,7 @@ const discountSchema = z.object({
   max_discount: optNum(100000).refine((v) => v === null || v > 0), min_subtotal: money, max_uses: optInt(1_000_000).refine((v) => v === null || v > 0),
   starts_at: z.string().max(40).nullable(), ends_at: z.string().max(40).nullable(), is_active: z.boolean(),
 }).refine((d) => d.kind !== "PERCENT" || d.value <= 100);
-const dateOrNull = (v: string) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? "bad" : d.toISOString(); };
+const dateOrNull = (v: string) => (v ? cairoLocalToIso(v) ?? "bad" : null);     // staff type Cairo time
 
 export async function saveDiscountAction(f: FormData) {
   const loc = locale.catch("en").parse(f.get("locale")); const id = str(f, "id");

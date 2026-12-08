@@ -44,7 +44,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
       <div><h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-plum-500">{t("lead")}</p></div>
       <ErpFlash ok={sp.ok} err={sp.err} />
       {o.customers < 10 && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm">{t("little", { n: o.customers })}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("customers")} value={count(o.customers)} />
         <Kpi label={t("repeatRate")} value={o.repeatRate === null ? "—" : `${count(o.repeatRate * 100)}%`} hint={t("returningN", { n: o.returning })} />
         <Kpi label={t("lifetime")} value={o.averageValue === null ? "—" : money(o.averageValue)} hint={t("lifetimeHint")} />
@@ -96,7 +96,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
       <h2 className="text-xl font-bold">{t("timing")}</h2>
       <RangePicker locale={locale} base="/admin/analytics" range={r} />
       {timing.orders === 0 ? <p className="text-sm text-plum-500">{t("noOrders")}</p> : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section className={card}><BarChart label={t("byDay")} data={Array.from({ length: 7 }, (_, d) => ({ label: weekday((d + 6) % 7), value: timing.weekdays.find((w) => w.day === (d + 6) % 7)?.orders ?? 0 }))} format={(v) => count(v)} /></section>
           <section className={card}><BarChart label={t("byHour")} data={Array.from({ length: 24 }, (_, h) => ({ label: `${h}:00`, value: timing.hours.find((x) => x.hour === h)?.orders ?? 0 }))} format={(v) => count(v)} color="#8a4a78" /></section>
         </div>
@@ -111,7 +111,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
           <summary className="cursor-pointer text-xl font-bold">{t("rulesTitle")}</summary>
           <form action={saveSegmentRulesAction} className="space-y-4">
             <input type="hidden" name="locale" value={locale} />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {fields.map((k) => <label key={k} className="flex flex-col gap-1.5 text-sm font-medium">{t(`field.${k}`)}<input name={k} type="number" min={1} required defaultValue={rules[k]} className={input} /></label>)}
             </div>
             <button className="rounded-full bg-plum px-6 py-3 text-sm font-semibold text-blush">{t("saveRules")}</button>

@@ -33,7 +33,7 @@ export default async function OffersPage({ params, searchParams }: { params: Pro
     <>
       <div><h1 className="text-3xl font-bold">{t("title")}</h1><p className="text-plum-500">{t("lead")}</p></div>
       <ErpFlash ok={sp.ok} err={sp.err} />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section className="space-y-4 rounded-3xl bg-white p-6">
           <h2 className="text-xl font-bold">{t("list")}</h2>
           {offers.length === 0 ? <p className="text-sm text-plum-500">{t("none")}</p> : (

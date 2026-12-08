@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
 import { nextStatuses, type OrderStatus } from "@/lib/order-status";
 import { formatMoney } from "@/lib/store/money";
+import { makeOrderToken } from "@/lib/checkout/token";
 import { getOrderDetail, proofUrl } from "@/server/admin-data";
 import { addNoteAction, adjustOrderAction, cancelOrderAction, changeStatusAction, markCodCollectedAction, markRefundedAction, recordWhatsappProofAction, verifyPaymentAction } from "@/server/admin-actions";
 import { requireStaffPage } from "@/server/auth";
@@ -41,6 +42,12 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const reasonOf = (r: { label_en: string; label_ar: string }) => (ar ? r.label_ar : r.label_en);
   const cancelledReason = o.cancellation_reason || (d.reasons.find((r) => r.code === o.cancellation_reason_code) ? reasonOf(d.reasons.find((r) => r.code === o.cancellation_reason_code)!) : o.cancellation_reason_code);
 
+  // Orders typed in by staff have no checkout page for the customer to land on, so staff pass the link on.
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  const customerLink = can("orders.create") && o.source !== "WEBSITE" && secret
+    ? `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/${o.customer_locale}/order/${o.order_number}?t=${await makeOrderToken(o.order_number, secret)}` : null;
+  const tl = await getTranslations({ locale, namespace: "Admin.customerLink" });
+
   return (
     <>
       <Link href="/admin/orders" className="text-sm underline underline-offset-4">← {(await getTranslations({ locale, namespace: "Admin.orders" }))("title")}</Link>
@@ -51,12 +58,19 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       </div>
       <p className="text-sm text-plum-500">{t("placed", { date: date(o.created_at) })}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />
+      {customerLink && (
+        <section className={card}>
+          <h2 className="text-xl font-bold">{tl("title")}</h2>
+          <input readOnly value={customerLink} dir="ltr" aria-label={tl("title")} className={field} />
+          <p className="text-xs text-plum-500">{tl("hint")}</p>
+        </section>
+      )}
 
       {o.payment_status === "REFUND_REVIEW" && (
         <section className="space-y-3 rounded-2xl border-2 border-red-300 bg-red-50 p-5">
           <p className="font-semibold text-red-900">{t("refundWarning")}</p>
           {can("payments.refund_record") && (
-            <form action={markRefundedAction} className="flex flex-wrap gap-2">{hidden}<input name="note" maxLength={500} placeholder={t("refundNote")} className={`${field} max-w-md`} /><button className={btn}>{t("markRefunded")}</button></form>
+            <form action={markRefundedAction} className="flex flex-wrap gap-2">{hidden}<input name="note" maxLength={500} placeholder={t("refundNote")} aria-label={t("refundNote")} className={`${field} max-w-md`} /><button className={btn}>{t("markRefunded")}</button></form>
           )}
         </section>
       )}
@@ -79,7 +93,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       )}
       {awaitingVerification && !can("payments.verify") && <p className="rounded-2xl bg-orange-50 p-4 text-sm">{t("verifyNotAllowed")}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section className={card}>
             <h2 className="text-xl font-bold">{t("items")}</h2>
@@ -121,7 +135,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
 
           <section className={card}>
             <h2 className="text-xl font-bold">{t("notes")}</h2>
-            <form action={addNoteAction} className="flex gap-2">{hidden}<input name="note" required maxLength={1000} placeholder={t("notePlaceholder")} className={field} /><button className={btn}>{t("addNote")}</button></form>
+            <form action={addNoteAction} className="flex gap-2">{hidden}<input name="note" required maxLength={1000} placeholder={t("notePlaceholder")} aria-label={t("addNote")} className={field} /><button className={btn}>{t("addNote")}</button></form>
             {d.notes.length === 0 ? <p className="text-sm text-plum-500">{t("noNotes")}</p> : <ul className="space-y-2 text-sm">{d.notes.map((n) => <li key={n.id} className="rounded-xl bg-blush/30 p-3"><p className="whitespace-pre-line">{n.note}</p><p className="mt-1 text-xs text-plum-500">{who(n.created_by)} · {date(n.created_at)}</p></li>)}</ul>}
           </section>
         </div>

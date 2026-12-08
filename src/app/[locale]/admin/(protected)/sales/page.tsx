@@ -26,17 +26,17 @@ export default async function SalesPage({ params, searchParams }: { params: Prom
     <>
       <div><h1 className="text-3xl font-bold">{t("sales.title")}</h1><p className="text-plum-500">{t("sales.lead")}</p></div>
       <RangePicker locale={locale} base="/admin/sales" range={r} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("kpi.sales")} value={money(sum.totalSales)} hint={t("kpi.salesHint")} />
         <Kpi label={t("kpi.orders")} value={count(sum.orders)} />
         <Kpi label={t("kpi.average")} value={sum.orders ? money(sum.totalSales / sum.orders) : "—"} />
         <Kpi label={t("kpi.items")} value={money(sum.itemsNet)} hint={`${t("kpi.delivery")}: ${money(sum.delivery)}`} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="rounded-3xl bg-white p-5"><BarChart label={t("charts.salesPerDay")} data={daily.map((d) => ({ label: dayLabel(d.day, locale), value: d.total }))} format={money} /></section>
         <section className="rounded-3xl bg-white p-5"><BarChart label={t("charts.ordersPerDay")} data={daily.map((d) => ({ label: dayLabel(d.day, locale), value: d.orders }))} format={count} color="#8a4a78" /></section>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className="space-y-4 rounded-3xl bg-white p-6">
           <h2 className="text-xl font-bold">{t("sales.topProducts")}</h2>
           {top.length === 0 ? <p className="text-sm text-plum-500">{t("empty")}</p> : <HBars rows={top.map((p) => ({ label: locale === "ar" ? p.nameAr : p.nameEn, value: p.revenue, sub: t("sales.unitsSold", { n: p.qty }) }))} format={money} />}

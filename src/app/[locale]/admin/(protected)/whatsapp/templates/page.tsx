@@ -30,7 +30,7 @@ export default async function TemplatesPage({ params, searchParams }: { params: 
       {keys.map((k) => (
         <section key={k} className="space-y-4 rounded-3xl bg-white p-6" aria-labelledby={`h-${k}`}>
           <h2 id={`h-${k}`} className="text-lg font-bold" dir="ltr">{k}</h2>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {rows.filter((r) => r.key === k).map((r) => {
               const order = placeholderOrder(r.body);
               const meta = order.reduce((s, name, i) => s.replaceAll(`{${name}}`, `{{${i + 1}}}`), r.body);

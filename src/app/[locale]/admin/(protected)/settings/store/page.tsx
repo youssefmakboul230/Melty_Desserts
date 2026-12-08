@@ -38,11 +38,11 @@ export default async function StorePage({ params, searchParams }: { params: Prom
       {form("availability", (
         <>
           <label className="flex items-center gap-3 font-semibold"><input type="checkbox" name="open" defaultChecked={m.get("store_availability")?.open !== false} className="h-5 w-5 accent-plum" />{t("availability.open")}</label>
-          <div className="grid gap-4 md:grid-cols-2">{text("store_availability", "message_en", 200, { dir: "ltr" })}{text("store_availability", "message_ar", 200, { dir: "rtl" })}</div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{text("store_availability", "message_en", 200, { dir: "ltr" })}{text("store_availability", "message_ar", 200, { dir: "rtl" })}</div>
         </>
       ))}
       {form("contact", (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {text("contact", "whatsapp_number", 20, { dir: "ltr", type: "tel" })}{text("contact", "phone", 20, { dir: "ltr", type: "tel" })}
           {text("contact", "email", 120, { dir: "ltr", type: "email" })}{text("contact", "instagram", 200, { dir: "ltr", type: "url" })}
           {text("contact", "facebook", 200, { dir: "ltr", type: "url" })}<span className="hidden md:block" />
@@ -50,7 +50,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
         </div>
       ))}
       {form("policies", (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {text("policies", "returns_en", 5000, { rows: 6, dir: "ltr" })}{text("policies", "returns_ar", 5000, { rows: 6, dir: "rtl" })}
           {text("policies", "privacy_en", 5000, { rows: 6, dir: "ltr" })}{text("policies", "privacy_ar", 5000, { rows: 6, dir: "rtl" })}
         </div>

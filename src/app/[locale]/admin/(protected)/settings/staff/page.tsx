@@ -25,7 +25,7 @@ export default async function StaffPage({ params, searchParams }: { params: Prom
       <form action={addStaffAction} className={card}>
         <input type="hidden" name="locale" value={locale} />
         <h2 className="text-xl font-bold">{t("add")}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("email")}<input name="email" type="email" required maxLength={200} dir="ltr" autoComplete="off" className={`${input} text-start`} /></label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("name")}<input name="name" maxLength={120} autoComplete="off" className={input} /></label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("role")}

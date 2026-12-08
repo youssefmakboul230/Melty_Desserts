@@ -21,7 +21,7 @@ export default async function InstapaySettingsPage({ params, searchParams }: { p
       <p className="text-plum-500">{t("lead")}</p>
       {!v.link && !v.account_handle && <p className="rounded-2xl bg-amber-50 p-4 text-sm">{t("missing")}</p>}
       <Flash ok={sp.ok} err={sp.err} okText={sp.ok === "saved" ? t("saved") : null} errText={sp.err ? (["forbidden", "invalid", "failed"].includes(sp.err) ? tc(sp.err) : tc("failed")) : null} />
-      <form action={saveInstapayAction} className="grid gap-4 rounded-2xl bg-white p-5 sm:grid-cols-2">
+      <form action={saveInstapayAction} className="grid grid-cols-1 gap-4 rounded-2xl bg-white p-5 sm:grid-cols-2">
         <input type="hidden" name="locale" value={locale} />
         <label className="space-y-1 text-sm font-semibold sm:col-span-2">{t("link")}<input name="link" type="url" dir="ltr" maxLength={500} placeholder="https://ipn.eg/…" defaultValue={v.link ?? ""} className={field} /></label>
         <label className="space-y-1 text-sm font-semibold">{t("accountName")}<input name="account_name" maxLength={120} defaultValue={v.account_name ?? ""} className={field} /></label>

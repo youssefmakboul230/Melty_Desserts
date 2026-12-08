@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { parseWebhook } from "@/lib/whatsapp/parse";
 import { handleWebhook } from "@/server/whatsapp/inbound";
 import { processQueue } from "@/server/whatsapp/outbound";
+import { assignImageToOrder } from "@/server/whatsapp/assign";
 import { FakeDb } from "./support/fake-supabase";
 
 const CFG = { token: "TKN", phoneNumberId: "555", version: "v21.0", base: "http://meta.test" };
@@ -52,6 +53,20 @@ const bodies = () => sent.map((s) => (s.body.text as { body: string } | undefine
 const conv = () => db.rows("whatsapp_conversations")[0];
 
 beforeEach(seed);
+
+describe("unmatched payment pictures", () => {
+  it("staff can attach one to an order: it moves to payment proofs and the order waits for verification", async () => {
+    await feed(image());                                       // no InstaPay order is waiting, so it cannot be matched
+    const msg = db.rows("whatsapp_messages").find((m) => m.direction === "IN")!;
+    expect(msg.storage_bucket).toBe("customer-uploads");
+    db.rows("orders").push({ id: "o-2", order_number: "MD-10002", status: "AWAITING_PAYMENT", payment_method: "INSTAPAY", created_at: "2026-12-02T10:00:00Z" });
+    expect(await assignImageToOrder(db as never, msg.id as string, "o-2")).toBe("ok");
+    expect(msg).toMatchObject({ storage_bucket: "payment-proofs", order_id: "o-2" });
+    expect([...db.files.keys()]).toEqual([`payment-proofs/${msg.storage_path}`]);        // moved, not duplicated
+    expect(db.rows("orders").find((o) => o.id === "o-2")!.status).toBe("AWAITING_PAYMENT_VERIFICATION");
+    expect(await assignImageToOrder(db as never, msg.id as string, "o-2")).toBe("state");   // already attached
+  });
+});
 
 describe("inbound: customer messages and the assistant", () => {
   it("stores the message, links the customer and answers 'my order status' in Arabic", async () => {

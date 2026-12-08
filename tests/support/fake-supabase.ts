@@ -21,6 +21,7 @@ export class FakeDb {
   from(t: string) { return new Q(this, t); }
   async rpc(name: string, args: Row) { this.rpcCalls.push({ name, args }); const h = this.rpcHandlers[name]; return h ? h(args) : { data: null, error: { message: `no handler for ${name}` } }; }
   storage = { from: (bucket: string) => ({
+    download: async (path: string) => { const b = this.files.get(`${bucket}/${path}`); return b ? { data: new Blob([new Uint8Array(b)]), error: null } : { data: null, error: { message: "not found" } }; },
     upload: async (path: string, bytes: Uint8Array) => { if (this.failUpload > 0) { this.failUpload--; return { data: null, error: { message: "storage down" } }; } this.files.set(`${bucket}/${path}`, bytes); return { data: { path }, error: null }; },
     remove: async (paths: string[]) => { for (const p of paths) this.files.delete(`${bucket}/${p}`); return { data: null, error: null }; },
   }) };

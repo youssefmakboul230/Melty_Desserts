@@ -22,7 +22,6 @@
 | WhatsApp production integration and real notifications | Meta account is locked |
 | Own domain | Owner (optional; steps in the deployment guide) |
 | Removal of test orders, screenshots, test accounts and demo products | Owner's approval |
-| **Manual order entry by staff** (specification section 7). The database accepts it; there is no admin screen | To be built |
 
 ## Acceptance criteria (specification section 23)
 | Area | State |
@@ -30,7 +29,7 @@
 | Customer website | Verified in Milestone 9 |
 | Cash on delivery | Verified, except the customer actually receiving the WhatsApp confirmation |
 | InstaPay | Verified for website proofs; proof by WhatsApp and notifications covered by automated tests only |
-| Order management | Status, cancellation and history verified; **manual entry missing**; notifications not verified live |
+| Order management | Status, cancellation, history and manual entry verified; notifications not verified live |
 | ERP | Verified |
 | WhatsApp | Signature, duplicates and media covered by automated tests; **not verified with Meta** |
 | Customer analytics | Verified on test data |
@@ -38,4 +37,4 @@
 | Security | No unresolved Critical or High findings; no third-party penetration test |
 | Deployment | Verified |
 
-A page-by-page review of the whole project against the specification follows this milestone.
+Manual order entry and the follow-up review: [FINAL-REVIEW.md](FINAL-REVIEW.md).

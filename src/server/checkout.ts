@@ -1,4 +1,5 @@
 "use server";
+import { placeError } from "@/lib/checkout/place-error";
 import { checkoutSchema } from "@/lib/checkout/schema";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { verifiedLoyaltyCustomer } from "@/server/loyalty";
@@ -72,17 +73,14 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
     // The same checkout sent twice at once: the loser asks again and receives the order the winner created.
     if (error?.code === "23505") ({ data, error } = await send());
     if (error) {
-      if (error.message.includes("ORDER_ISSUES")) {
+      const kind = placeError(error.message);
+      if (kind === "issues") {
         let issues: QuoteIssue[] = [];
         try { issues = JSON.parse(error.details ?? "[]") as QuoteIssue[]; } catch { /* keep empty */ }
         return { ok: false, error: "issues", issues };
       }
-      if (error.message.includes("STORE_CLOSED")) return { ok: false, error: "closed" };
-      if (error.message.includes("LOYALTY_CHANGED")) return { ok: false, error: "loyalty" };
-      if (error.message.includes("RATE_LIMIT")) return { ok: false, error: "rate_limit" };
-      if (/INVALID_DETAILS|INVALID_PAYMENT_METHOD|EMPTY_CART|TOO_MANY_LINES/.test(error.message)) return { ok: false, error: "invalid" };
-      console.error("place_order failed", error.code, error.message.slice(0, 120));
-      return { ok: false, error: "server" };
+      if (kind === "server") console.error("place_order failed", error.code, error.message.slice(0, 120));
+      return { ok: false, error: kind };
     }
     const r = data as { order_id: string; order_number: string; payment_method: "COD" | "INSTAPAY" };
     const token = await makeOrderToken(r.order_number, secret);

@@ -19,7 +19,7 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
   const [zones, pricing] = await Promise.all([listZones(), readDeliveryPricing()]);
   const manage = permissions.includes("delivery.manage");
   const form = (z: Record<string, any> | null) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
-    <form action={saveZoneAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <form action={saveZoneAction} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="locale" value={locale} />{z && <input type="hidden" name="id" value={z.id} />}
       <label className="text-sm font-semibold">{t("nameEn")}<input name="name_en" required maxLength={120} defaultValue={z?.name_en ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("nameAr")}<input name="name_ar" required maxLength={120} dir="rtl" defaultValue={z?.name_ar ?? ""} className={`${field} mt-1 font-normal`} /></label>

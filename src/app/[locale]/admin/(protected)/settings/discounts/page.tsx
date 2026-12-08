@@ -1,12 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Flash } from "@/components/admin/flash";
+import { isoToCairoLocal } from "@/lib/admin/range";
 import { listDiscounts } from "@/server/admin-data";
 import { deleteDiscountAction, saveDiscountAction } from "@/server/admin-actions";
 import { requireStaffPage } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 const field = "w-full rounded-xl border border-plum/20 bg-white px-3 py-2 text-sm";
-const local = (iso: string | null) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
 
 export default async function DiscountsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ ok?: string; err?: string }> }) {
   const { locale } = await params;
@@ -15,10 +15,11 @@ export default async function DiscountsPage({ params, searchParams }: { params: 
   const { permissions } = await requireStaffPage(locale, "settings.view");
   const t = await getTranslations({ locale, namespace: "Admin.discounts" });
   const tc = await getTranslations({ locale, namespace: "Admin.common" });
+  const to = await getTranslations({ locale, namespace: "Admin.offers" });
   const rows = await listDiscounts();
   const manage = permissions.includes("settings.manage");
   const form = (d: Record<string, any> | null) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
-    <form action={saveDiscountAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <form action={saveDiscountAction} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="locale" value={locale} />{d && <input type="hidden" name="id" value={d.id} />}
       <label className="text-sm font-semibold">{t("code")}<input name="code" required maxLength={32} dir="ltr" defaultValue={d?.code ?? ""} className={`${field} mt-1 font-normal uppercase`} /></label>
       <label className="text-sm font-semibold">{t("kind")}<select name="kind" defaultValue={d?.kind ?? "PERCENT"} className={`${field} mt-1 font-normal`}><option value="PERCENT">{t("percent")}</option><option value="FIXED">{t("fixed")}</option></select></label>
@@ -26,8 +27,9 @@ export default async function DiscountsPage({ params, searchParams }: { params: 
       <label className="text-sm font-semibold">{t("maxDiscount")}<input name="max_discount" type="number" step="0.01" min="0" defaultValue={d?.max_discount ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("minSubtotal")}<input name="min_subtotal" type="number" step="0.01" min="0" defaultValue={d?.min_subtotal ?? 0} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("maxUses")}<input name="max_uses" type="number" min="1" defaultValue={d?.max_uses ?? ""} className={`${field} mt-1 font-normal`} /></label>
-      <label className="text-sm font-semibold">{t("starts")}<input name="starts_at" type="datetime-local" defaultValue={local(d?.starts_at ?? null)} className={`${field} mt-1 font-normal`} /></label>
-      <label className="text-sm font-semibold">{t("ends")}<input name="ends_at" type="datetime-local" defaultValue={local(d?.ends_at ?? null)} className={`${field} mt-1 font-normal`} /></label>
+      <label className="text-sm font-semibold">{t("starts")}<input name="starts_at" type="datetime-local" defaultValue={isoToCairoLocal(d?.starts_at ?? null)} className={`${field} mt-1 font-normal`} /></label>
+      <label className="text-sm font-semibold">{t("ends")}<input name="ends_at" type="datetime-local" defaultValue={isoToCairoLocal(d?.ends_at ?? null)} className={`${field} mt-1 font-normal`} /></label>
+      <p className="self-end text-xs text-plum-500">{to("cairoNote")}</p>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={d ? d.is_active : true} /> {tc("active")}</label>
       <button className="rounded-full bg-plum px-5 py-2 text-sm font-semibold text-blush sm:col-span-2 lg:col-span-4 lg:w-fit">{tc("save")}</button>
     </form>

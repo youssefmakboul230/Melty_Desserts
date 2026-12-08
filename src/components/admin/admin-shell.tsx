@@ -7,7 +7,7 @@ import { SectionBar } from "./section-bar";
 
 /** Which section links each permission unlocks (the pages themselves enforce the permission again on the server). */
 const LINKS: { href: string; any: Permission[] }[] = [
-  { href: "/admin/erp", any: ["orders.view", "payments.view", "payments.verify"] },
+  { href: "/admin/erp", any: ["orders.view", "payments.view", "payments.verify"] }, { href: "/admin/orders/new", any: ["orders.create"] },
   { href: "/admin/queue/new", any: ["orders.view"] }, { href: "/admin/queue/preparing", any: ["orders.view"] },
   { href: "/admin/queue/ready", any: ["orders.view"] }, { href: "/admin/queue/delivery", any: ["orders.view"] },
   { href: "/admin/payments", any: ["payments.view", "payments.verify"] }, { href: "/admin/orders", any: ["orders.view"] },

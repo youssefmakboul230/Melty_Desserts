@@ -19,7 +19,7 @@ function Row({ v, showCost, canCost, canManage, labels }: { v: SizeRow; showCost
   const n = (k: string) => `v.${v.id}.${k}`;
   return (
     <tr className="border-t border-plum/10 align-top">
-      <td className="space-y-1 p-2"><input name={n("label_en")} defaultValue={v.labelEn} placeholder={labels.en} maxLength={80} dir="ltr" className={cell} /><input name={n("label_ar")} defaultValue={v.labelAr} placeholder={labels.ar} maxLength={80} dir="rtl" className={cell} /><p className="px-1 text-[11px] text-plum-300" dir="ltr">{v.sku}</p></td>
+      <td className="space-y-1 p-2"><input name={n("label_en")} defaultValue={v.labelEn} placeholder={labels.en} aria-label={labels.en} maxLength={80} dir="ltr" className={cell} /><input name={n("label_ar")} defaultValue={v.labelAr} placeholder={labels.ar} aria-label={labels.ar} maxLength={80} dir="rtl" className={cell} /><p className="px-1 text-[11px] text-plum-300" dir="ltr">{v.sku}</p></td>
       <td className="p-2"><label className="flex items-center gap-2 py-2"><input type="checkbox" name={n("active")} defaultChecked={v.active} className="h-5 w-5 accent-plum" /><span className="sr-only">{labels.sell}</span></label></td>
       <td className="p-2"><input name={n("price")} value={price} onChange={(e) => setPrice(e.target.value)} type="number" step="0.01" min="0" required inputMode="decimal" className={cell} aria-label={labels.price} /></td>
       <td className="p-2"><input name={n("sale")} value={sale} onChange={(e) => setSale(e.target.value)} type="number" step="0.01" min="0" inputMode="decimal" className={cell} aria-label={labels.sale} /></td>
@@ -55,10 +55,10 @@ export function ProductSizes({ productId, locale, rows, showCost, canCost, canMa
           <input type="hidden" name="id" value={productId} /><input type="hidden" name="locale" value={locale} />
           <h3 className="text-sm font-bold">{labels.addTitle}</h3>
           <div className="grid gap-3 sm:grid-cols-5">
-            <input name="label_en" placeholder={labels.en} maxLength={80} dir="ltr" className={cell} /><input name="label_ar" placeholder={labels.ar} maxLength={80} dir="rtl" className={cell} />
-            <input name="price" type="number" step="0.01" min="0" required placeholder={labels.price} inputMode="decimal" className={cell} />
-            {canCost ? <input name="cost" type="number" step="0.01" min="0" placeholder={labels.cost} inputMode="decimal" className={cell} /> : <span />}
-            <input name="weight" type="number" step="1" min="1" placeholder={labels.weight} inputMode="numeric" className={cell} />
+            <input name="label_en" aria-label={labels.en} placeholder={labels.en} maxLength={80} dir="ltr" className={cell} /><input name="label_ar" aria-label={labels.ar} placeholder={labels.ar} maxLength={80} dir="rtl" className={cell} />
+            <input name="price" type="number" step="0.01" min="0" required aria-label={labels.price} placeholder={labels.price} inputMode="decimal" className={cell} />
+            {canCost ? <input name="cost" type="number" step="0.01" min="0" aria-label={labels.cost} placeholder={labels.cost} inputMode="decimal" className={cell} /> : <span />}
+            <input name="weight" type="number" step="1" min="1" aria-label={labels.weight} placeholder={labels.weight} inputMode="numeric" className={cell} />
           </div>
           <button className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold hover:bg-plum hover:text-blush">{labels.add}</button>
         </form>
