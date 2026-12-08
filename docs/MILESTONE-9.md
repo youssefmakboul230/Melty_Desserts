@@ -23,12 +23,11 @@ The isolated copy matches the live database: 52 tables with their grants and 96 
 ### Not tested
 - Real WhatsApp sending and receiving (the Meta account is locked; webhook signature, duplicate events and media handling are covered by automated tests only).
 - Load testing, and large catalogues.
-- A large upload on the deployed Worker, until this release is live (Workers Free limits CPU time per request).
 
 ## Findings
 | # | Title | Severity | Component | Status |
 |---|---|---|---|---|
-| 1 | Payment screenshots over 1 MB could not be uploaded | High (availability) | `next.config.ts` | Fixed, retested locally |
+| 1 | Payment screenshots could not be uploaded above 1 MB, then above about 8–10 MB on the live Worker | High (availability) | proof upload | Fixed; retest on the live site below |
 | 2 | Nothing limited one sender ordering with many phone numbers | Medium | checkout, sign-in, tracking | Fixed in code; **active only after the migration is applied** |
 | 3 | The site answered over plain HTTP | Medium | Worker entry | Fixed; retest after deploy |
 | 4 | No Content-Security-Policy | Low | headers | Fixed, retested |
@@ -44,7 +43,7 @@ The isolated copy matches the live database: 52 tables with their grants and 96 
 | 14 | Anyone can see an order's progress by its number (no personal data) | Info | tracking | By design |
 
 ### Details of fixed and open items
-1. **Upload limit.** *Reproduce:* send an InstaPay screenshot larger than 1 MB. *Impact:* most phone screenshots rejected, orders stuck unpaid. *Fix:* action and proxy body limit 11 MB; the page checks the 10 MB cap and reports failures. *Retest:* 6 MB accepted, 10 MB + refused.
+1. **Upload limit.** *Reproduce:* send an InstaPay screenshot larger than 1 MB. *Impact:* most phone screenshots rejected, orders stuck unpaid. *First fix:* raise the request body limit to 11 MB. That was not enough: on the deployed Worker 8 MB succeeded but 9.8 MB never got an answer. *Final fix:* the browser now sends the screenshot straight to private storage through a one-file upload link (issued only to the holder of the order link, while the order waits for payment, at most 6 files per order); the server then reads it back, checks the real file type and size, and records it. Files that fail the check are removed. *Retest:* 9.9 MB accepted byte for byte, a disguised file refused and removed. Staff attaching a screenshot by hand still sends it through the Worker, so very large files (over about 8 MB) may fail there; WhatsApp images are far smaller.
 2. **Rate limit.** *Reproduce:* place many cash orders with invented numbers. *Impact:* stock reserved by fake orders, messages sent to strangers. *Fix:* per-visitor limit (hashed address, expires in a day) for orders (15/hour), sign-in (20/15 min), password reset (5/hour), tracking by phone (30/10 min). If the limiter is unavailable the action is allowed. *Retest:* database tests; not yet exercised on the live site. A determined attacker with many addresses can still get through.
 3. **HTTP.** *Reproduce:* request `http://…/en`, get 200. *Impact:* first visit can be read or altered on a hostile network. *Fix:* permanent redirect to HTTPS. HSTS was already sent.
 4. **CSP.** *Impact:* injected markup could load foreign resources. *Fix:* allow only this site, Supabase and OpenStreetMap; no framing. Inline scripts are still allowed because Next.js needs them, so this is not a complete defence against script injection (none was found; React escapes output).
@@ -53,7 +52,6 @@ The isolated copy matches the live database: 52 tables with their grants and 96 
 ## Production readiness
 No unresolved Critical or High findings. Before opening to customers:
 1. Apply `supabase/migrations/20261212100000_rate_limits.sql`.
-2. Confirm a large screenshot upload and the HTTP redirect on the deployed site.
-3. Turn off public sign-up.
-4. Remove test data and demo products.
-5. Finish WhatsApp when Meta unlocks the account.
+2. Turn off public sign-up.
+3. Remove test data and demo products.
+4. Finish WhatsApp when Meta unlocks the account.

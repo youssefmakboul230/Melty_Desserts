@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
 import { formatMoney } from "@/lib/store/money";
-import { uploadProofAction, type UploadResult } from "@/server/order-actions";
+import { createClient } from "@/lib/supabase/client";
+import { finishProofUploadAction, reportProofUploadFailureAction, startProofUploadAction, type UploadResult } from "@/server/order-actions";
 
 type Props = {
   number: string; token: string; total: number; customerName: string;
@@ -40,12 +41,22 @@ export function PaymentPanel({ number, token, total, customerName, instapay, wha
     if (!file || busy) { setResult({ ok: false, error: "invalid" }); return; }
     if (file.size > MAX_PROOF_BYTES) { setResult({ ok: false, error: "too_large" }); return; }
     setBusy(true); setResult(null);
-    const fd = new FormData();
-    fd.set("number", number); fd.set("token", token); fd.set("file", file);
     // A dropped connection or a rejected request must not leave the button spinning forever
-    const r = await uploadProofAction(fd).catch((): UploadResult => ({ ok: false, error: "server" }));
+    const r = await send(file).catch((): UploadResult => ({ ok: false, error: "server" }));
     setBusy(false); setResult(r);
     if (r.ok) router.refresh();
+  }
+
+  /** Ask for a one-file link, send the screenshot straight to private storage, then let the server check it. */
+  async function send(file: File): Promise<UploadResult> {
+    const ticket = await startProofUploadAction({ number, token, type: file.type, size: file.size });
+    if (!ticket.ok) return ticket;
+    const up = await createClient().storage.from("payment-proofs").uploadToSignedUrl(ticket.path, ticket.uploadToken, file, { contentType: file.type });
+    if (up.error) {
+      await reportProofUploadFailureAction({ number, token, message: up.error.message, size: file.size });
+      return { ok: false, error: "server" };
+    }
+    return finishProofUploadAction({ number, token, path: ticket.path });
   }
 
   if (!awaitingProof) return null;
