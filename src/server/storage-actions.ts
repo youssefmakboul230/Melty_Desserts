@@ -29,10 +29,13 @@ export async function deleteFilesAction(f: FormData) {
     const files = found.filter((x) => wanted.has(fileKey(x)));
     // payment screenshots are payment evidence: removing them also needs permission to see payments
     if (files.some((x) => x.category === "payment_proof") && !permissions.includes("payments.view")) finish("storage", loc, "err", "forbidden");
-    const plan = planDeletion(files, confirmed);
+    // only the owner may remove evidence that is still open, and only after ticking that box
+    const override = f.get("confirm_protected") === "1" && (await (await staffDb()).rpc("is_super_admin")).data === true;
+    const plan = planDeletion(files, confirmed, override);
     if (plan.needsConfirm.length) finish("storage", loc, "err", "referenced");
     if (!plan.allowed.length) finish("storage", loc, "err", plan.blocked.length ? "protected" : "invalid");
-    const result: RunResult = await deleteFiles(db, plan.allowed, keys.length > 1 ? "BULK" : "MANUAL", reason, user.id);
+    const why = plan.allowed.some((x) => x.keep_reason) ? `owner override of protected evidence: ${reason}`.slice(0, 300) : reason;
+    const result: RunResult = await deleteFiles(db, plan.allowed, keys.length > 1 ? "BULK" : "MANUAL", why, user.id);
     return { ...result, blocked: plan.blocked.length };
   });
   if (out.failed) finish("storage", loc, "err", "somefailed");

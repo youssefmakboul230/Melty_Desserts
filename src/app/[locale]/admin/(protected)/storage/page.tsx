@@ -4,6 +4,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ErpFlash } from "@/components/admin/erp-flash";
 import { Link } from "@/i18n/navigation";
 import { CATEGORIES, FILE_SORTS, fileKey, formatBytes, isReferenced, QUOTA, usageLevel } from "@/lib/storage";
+import { staffDb } from "@/server/admin-data";
 import { requireStaffPage } from "@/server/auth";
 import { browseFiles, getStorageOverview } from "@/server/storage";
 import { deleteFilesAction, excludeFileAction, saveThresholdsAction } from "@/server/storage-actions";
@@ -40,6 +41,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
     { key: "database", used: Number(o.usage.database_bytes), quota: QUOTA.database },
   ] as const;
   const canDelete = permissions.includes("storage.delete");
+  const isOwner = canDelete && (await (await staffDb()).rpc("is_super_admin")).data === true;
   const canConfigure = permissions.includes("storage.configure");
   const pages = Math.max(1, Math.ceil(list.total / PAGE));
   const href = (extra: Record<string, string>) => `/admin/storage?${new URLSearchParams({ ...(category ? { category } : {}), ...(search ? { q: search } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}), sort, ...extra })}`;
@@ -131,7 +133,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
                   {x.used_by && <p className={isReferenced(x) ? "font-semibold text-amber-700" : ""}>{t(`usedBy.${x.used_by}`)}{x.order_number ? <span dir="ltr"> {x.order_number}</span> : null}</p>}
                   {x.keep_reason && <p className="rounded-lg bg-red-50 px-2 py-1 font-semibold text-red-800">{t(`keep.${x.keep_reason}`)}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    {canDelete && !x.keep_reason && (x.category !== "payment_proof" || permissions.includes("payments.view"))
+                    {canDelete && (!x.keep_reason || isOwner) && (x.category !== "payment_proof" || permissions.includes("payments.view"))
                       ? <label className="flex items-center gap-1.5 font-semibold"><input type="checkbox" name="file" value={fileKey(x)} className="size-4 accent-plum" />{t("select")}</label> : <span />}
                     {canConfigure && <button form={`keep-${i}`} className="underline underline-offset-4">{x.excluded ? t("unexclude") : t("exclude")}</button>}
                   </div>
@@ -143,6 +145,7 @@ export default async function StoragePage({ params, searchParams }: { params: Pr
             <div className="space-y-3 rounded-2xl bg-cream p-4 text-sm">
               <input name="reason" maxLength={300} placeholder={t("reason")} className={`${input} w-full`} />
               <label className="flex items-start gap-2"><input type="checkbox" name="confirm_used" value="1" className="mt-1 size-4 accent-plum" />{t("confirmUsed")}</label>
+              {isOwner && <label className="flex items-start gap-2 font-semibold text-red-800"><input type="checkbox" name="confirm_protected" value="1" className="mt-1 size-4 accent-red-700" />{t("confirmProtected")}</label>}
               <ConfirmButton message={t("confirmDelete")} className="rounded-full bg-red-700 px-6 py-3 font-semibold text-white">{t("deleteSelected")}</ConfirmButton>
               <p className="text-xs text-plum-500">{t("deleteNote")}</p>
             </div>

@@ -34,12 +34,18 @@ export const usageLevel = (used: number, quota: number, t: Thresholds): "ok" | "
 /** A file still shown somewhere on the site or in the admin needs an extra "yes, even though it is in use". */
 export const isReferenced = (f: Pick<StoredFile, "used_by">) => f.used_by !== null && f.used_by !== "archived_product";
 
-/** What a manual deletion may do. Unsettled payment evidence is never deletable; files in use need the extra confirmation. */
-export function planDeletion(files: StoredFile[], confirmReferenced: boolean) {
-  const blocked = files.filter((f) => f.keep_reason !== null);
-  const needsConfirm = confirmReferenced ? [] : files.filter((f) => f.keep_reason === null && isReferenced(f));
-  const allowed = files.filter((f) => f.keep_reason === null && (confirmReferenced || !isReferenced(f)));
-  return { allowed, blocked, needsConfirm };
+/**
+ * What a manual deletion may do. Files in use need the extra confirmation. Unsettled payment evidence is blocked unless
+ * `overrideProtected` is set, which the server allows only for the owner (super admin) who explicitly confirmed it.
+ * Automatic cleanup never uses this: it does not see protected files at all.
+ */
+export function planDeletion(files: StoredFile[], confirmReferenced: boolean, overrideProtected = false) {
+  const ok = (f: StoredFile) => (f.keep_reason !== null ? overrideProtected : confirmReferenced || !isReferenced(f));
+  return {
+    allowed: files.filter(ok),
+    blocked: files.filter((f) => f.keep_reason !== null && !overrideProtected),
+    needsConfirm: files.filter((f) => f.keep_reason === null && !ok(f)),
+  };
 }
 
 export const fileKey = (f: { bucket: string; path: string }) => `${f.bucket}/${f.path}`;

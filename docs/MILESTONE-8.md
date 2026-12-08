@@ -12,7 +12,7 @@ Actions need their own permission: `storage.delete`, `storage.configure`, `stora
 
 ## Safety rules
 - Files are deleted only through the Storage API; the database records a deletion only for objects the API reports as removed.
-- Payment evidence that is not settled (under review, waiting for a new screenshot, unpaid, refund review) and pictures of open conversations cannot be deleted.
+- Payment evidence that is not settled (under review, waiting for a new screenshot, unpaid, refund review) and pictures of open conversations cannot be deleted by staff or by retention rules. The owner (super admin) can delete them by hand after an extra confirmation; the deletion log records the override, and the order and payment records stay.
 - Files still in use need a second confirmation. Product photos are never removed by retention rules.
 - Orders, payment records, verification results and audit history stay after a file is deleted.
 - All retention rules start switched off.

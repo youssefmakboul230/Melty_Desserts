@@ -13,6 +13,12 @@ describe("storage rules", () => {
     expect(planDeletion(files, true).allowed.map((f) => f.path)).toEqual(["free", "used"]);
     expect(planDeletion(files, true).blocked.map((f) => f.path)).toEqual(["proof"]);
   });
+  it("lets the owner override protected evidence only when asked", () => {
+    const files = [file({ path: "proof", used_by: "payment", keep_reason: "under_review" }), file({ path: "used", used_by: "product" })];
+    expect(planDeletion(files, false, true).allowed.map((f) => f.path)).toEqual(["proof"]);
+    expect(planDeletion(files, false, true).needsConfirm.map((f) => f.path)).toEqual(["used"]);
+    expect(planDeletion(files, true).allowed.map((f) => f.path)).toEqual(["used"]);
+  });
   it("warns at the configured levels", () => {
     const t = thresholdsFrom({ warn_percent: 70, critical_percent: 85 });
     expect([usageLevel(69, 100, t), usageLevel(70, 100, t), usageLevel(85, 100, t)]).toEqual(["ok", "warn", "critical"]);

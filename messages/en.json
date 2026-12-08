@@ -1270,7 +1270,8 @@
       "thresholds": "Warning levels",
       "warnAt": "First warning at %",
       "criticalAt": "Urgent warning at %",
-      "save": "Save"
+      "save": "Save",
+      "confirmProtected": "Owner only: also delete protected payment screenshots and open-chat pictures. The proof of payment will be gone for good."
     },
     "cleanup": {
       "title": "Retention & cleanup",
