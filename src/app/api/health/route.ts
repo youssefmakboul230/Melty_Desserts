@@ -3,7 +3,7 @@ import { publicEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
-/** Liveness + Supabase reachability. Says nothing about configuration or secrets. */
+/** Liveness + Supabase auth and database reachability (503 when degraded, for uptime monitors). Says nothing about secrets. */
 export async function GET() {
   const env = publicEnv();
   let supabase = "unreachable";
@@ -14,5 +14,12 @@ export async function GET() {
     supabase = res.ok ? "ok" : `http_${res.status}`;
   } catch {}
 
-  return NextResponse.json({ status: "ok", supabase }, { headers: { "Cache-Control": "no-store" } });
+  // A real read of public data: the auth service can answer while the database is paused or down.
+  let database = "unreachable";
+  try {
+    const res = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/delivery_zones?select=id&limit=1`, { headers: { apikey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } });
+    database = res.ok ? "ok" : `http_${res.status}`;
+  } catch {}
+  const healthy = supabase === "ok" && database === "ok";
+  return NextResponse.json({ status: healthy ? "ok" : "degraded", supabase, database }, { status: healthy ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

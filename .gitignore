@@ -16,3 +16,6 @@ next-env.d.ts
 !.env.example
 AGENTS.md
 !.env.production
+
+# local data backups (customer data: never commit)
+/backups/

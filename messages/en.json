@@ -1326,6 +1326,11 @@
         "BULK": "selection",
         "RETENTION": "retention rule"
       }
+    },
+    "crash": {
+      "title": "This page could not load",
+      "body": "Nothing was lost. Try again; if it keeps happening, send the code below to whoever maintains the site.",
+      "retry": "Try again"
     }
   },
   "Store": {
