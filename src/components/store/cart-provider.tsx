@@ -5,9 +5,9 @@ import { getCartServerSnapshot, getCartSnapshot, subscribeCart, writeCart } from
 
 type CartApi = {
   items: CartItem[]; count: number; ready: boolean; lastAdded: number;
-  add: (variantId: string, qty?: number, maxQty?: number) => void;
-  setQuantity: (variantId: string, qty: number, maxQty?: number) => void;
-  remove: (variantId: string) => void; clear: () => void;
+  add: (variantId: string, qty?: number, maxQty?: number, picks?: string[]) => void;
+  setQuantity: (key: string, qty: number, maxQty?: number) => void;
+  remove: (key: string) => void; clear: () => void;
 };
 const Ctx = createContext<CartApi | null>(null);
 const subscribeNoop = () => () => {};
@@ -18,7 +18,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const ready = useSyncExternalStore(subscribeNoop, () => true, () => false);   // false on the server / during hydration
   const [lastAdded, setLastAdded] = useState(0);
 
-  const add = useCallback((id: string, qty = 1, max?: number) => { writeCart(addItem(getCartSnapshot(), id, qty, max)); setLastAdded(Date.now()); }, []);
+  const add = useCallback((id: string, qty = 1, max?: number, picks?: string[]) => { writeCart(addItem(getCartSnapshot(), id, qty, max, picks)); setLastAdded(Date.now()); }, []);
   const setQuantity = useCallback((id: string, qty: number, max?: number) => writeCart(setQty(getCartSnapshot(), id, qty, max)), []);
   const remove = useCallback((id: string) => writeCart(removeItem(getCartSnapshot(), id)), []);
   const clear = useCallback(() => writeCart([]), []);

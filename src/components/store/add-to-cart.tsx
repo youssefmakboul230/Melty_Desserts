@@ -5,9 +5,10 @@ import { Link } from "@/i18n/navigation";
 import { flyToCart } from "@/lib/store/fly-to-cart";
 import { formatMoney } from "@/lib/store/money";
 import type { VariantView } from "@/server/catalog";
+import { BoxPicker, type BoxChoice } from "./box-picker";
 import { useCart } from "./cart-provider";
 
-export function AddToCart({ variants }: { variants: VariantView[] }) {
+export function AddToCart({ variants, box, note }: { variants: VariantView[]; box?: { size: number; choices: BoxChoice[] }; note?: React.ReactNode }) {
   const t = useTranslations("Store");
   const locale = useLocale();
   const { add } = useCart();
@@ -15,6 +16,7 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
   const [variantId, setVariantId] = useState(firstAvailable.id);
   const [rawQty, setQty] = useState(1);
   const [done, setDone] = useState(false);
+  const [picks, setPicks] = useState<string[]>([]);
   const variant = variants.find((v) => v.id === variantId) ?? firstAvailable;
   const max = Math.max(1, variant.stock?.maxQty ?? 1);
   const available = variant.priced && !!variant.stock?.inStock;
@@ -47,6 +49,10 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
         {variant.onSale && <span className="rounded-full bg-plum px-3 py-1 text-xs font-semibold text-blush">{t("common.off", { percent: variant.discountPercent })}</span>}
       </div>
 
+      {note}
+
+      {box && <BoxPicker size={box.size} choices={box.choices} value={picks} onChange={(next) => { setPicks(next); setDone(false); }} />}
+
       {variant.priced && (
         <p className={`text-sm font-medium ${available ? "text-plum" : "text-plum-300"}`}>
           {!available ? t("common.soldOut") : variant.stock?.lowStock ? t("common.lowStock") : t("common.inStock")}
@@ -59,8 +65,8 @@ export function AddToCart({ variants }: { variants: VariantView[] }) {
           <output aria-live="polite" className="w-10 text-center font-semibold tabular-nums">{qty}</output>
           <button type="button" onClick={() => setQty(Math.min(max, qty + 1))} disabled={!available || qty >= max} aria-label={t("common.increase")} className="h-11 w-11 rounded-full text-xl transition hover:bg-plum/10 disabled:opacity-30">+</button>
         </div>
-        <button type="button" disabled={!available}
-          onClick={(e) => { add(variant.id, qty, max); setDone(true); flyToCart(e.currentTarget); }}
+        <button type="button" disabled={!available || (!!box && picks.length !== box.size)}
+          onClick={(e) => { add(variant.id, qty, max, box ? picks : undefined); setDone(true); if (box) setPicks([]); flyToCart(e.currentTarget); }}
           className="inline-flex h-12 min-w-48 flex-1 items-center justify-center rounded-full bg-plum px-8 font-semibold text-blush transition hover:bg-plum-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
           {t("common.addToCart")}
         </button>

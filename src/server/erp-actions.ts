@@ -50,13 +50,16 @@ export async function saveProductAction(f: FormData) {
   if (!status.success || tr.some((t) => !t.name.success || !t.description.success || !t.ingredients.success || !t.allergens.success || !t.storage.success)) finish(path, loc, "err", "invalid");
   const cats = ids(f, "category");
   const option = (k: string) => uuidSchema.safeParse(field(f, k)).data ?? null;
+  const pieces = num(field(f, "pieces")); const mixShapes = ids(f, "mix_shape");
+  if (pieces !== null && !(Number.isInteger(pieces) && pieces >= 1 && pieces <= 100)) finish(path, loc, "err", "invalid");
+  if (mixShapes.length && pieces === null) finish(path, loc, "err", "invalid");
   await guard("catalog.manage", loc, path, async () => {
     const db = await staffDb();
     if (status.data === "ACTIVE") {
       const { count } = await db.from("product_variants").select("id", { count: "exact", head: true }).eq("product_id", id.data).eq("is_active", true);
       if (!count) finish(path, loc, "err", "nosize");
     }
-    const up = await db.from("products").update({ status: status.data, is_featured: checked(f, "featured"), is_best_seller: checked(f, "best"), is_new: checked(f, "is_new"), chocolate_id: option("chocolate"), filling_id: option("filling"), nut_id: option("nut"), shape_id: option("shape"), display_order: Math.min(9999, Math.max(0, Math.round(Number(field(f, "order")) || 0))) }).eq("id", id.data).select("id");
+    const up = await db.from("products").update({ status: status.data, is_featured: checked(f, "featured"), is_best_seller: checked(f, "best"), is_new: checked(f, "is_new"), chocolate_id: option("chocolate"), filling_id: option("filling"), nut_id: option("nut"), shape_id: option("shape"), pieces, mix_shape_ids: mixShapes, display_order: Math.min(9999, Math.max(0, Math.round(Number(field(f, "order")) || 0))) }).eq("id", id.data).select("id");
     const k = errKey(up.error); if (k) finish(path, loc, "err", k);
     if (!up.data?.length) finish(path, loc, "err", "forbidden");
     const rows = tr.map((t) => ({ product_id: id.data, locale: t.locale, name: t.name.data!, description: t.description.data || null, ingredients: t.ingredients.data || null, allergens: t.allergens.data || null, storage_instructions: t.storage.data || null }));

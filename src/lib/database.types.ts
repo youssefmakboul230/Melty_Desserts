@@ -1723,6 +1723,8 @@ export type Database = {
           chocolate_id: string | null
           filling_id: string | null
           is_new: boolean
+          mix_shape_ids: string[]
+          pieces: number | null
           nut_id: string | null
           shape_id: string | null
           slug: string
@@ -1739,6 +1741,8 @@ export type Database = {
           chocolate_id?: string | null
           filling_id?: string | null
           is_new?: boolean
+          mix_shape_ids?: string[]
+          pieces?: number | null
           nut_id?: string | null
           shape_id?: string | null
           slug: string
@@ -1754,6 +1758,8 @@ export type Database = {
           chocolate_id?: string | null
           filling_id?: string | null
           is_new?: boolean
+          mix_shape_ids?: string[]
+          pieces?: number | null
           nut_id?: string | null
           shape_id?: string | null
           slug?: string

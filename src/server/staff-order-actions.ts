@@ -30,7 +30,7 @@ export async function createStaffOrderAction(input: unknown): Promise<StaffOrder
   const db = createAdminClient();
   const { data, error } = await db.rpc("place_order", {
     p: {
-      items: d.items.map((i) => ({ variant_id: i.variantId, qty: i.qty })), zone_id: d.zoneId ?? null, lat: d.lat ?? null, lng: d.lng ?? null, code: d.code || null,
+      items: d.items.map((i) => ({ variant_id: i.variantId, qty: i.qty, picks: i.picks ?? null })), zone_id: d.zoneId ?? null, lat: d.lat ?? null, lng: d.lng ?? null, code: d.code || null,
       name: d.name, phone: d.phone, whatsapp: d.whatsapp ?? null, address_line: d.addressLine, address_details: d.addressDetails ?? null, notes: d.notes ?? null,
       payment_method: d.paymentMethod, locale: d.locale, idempotency_key: d.idempotencyKey, staff_id: staffId, source: d.source,
     },

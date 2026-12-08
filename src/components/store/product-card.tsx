@@ -28,6 +28,7 @@ export async function ProductCard({ product, locale, priority = false }: { produ
             {product.name}
           </Link>
         </h3>
+        {product.pieces && <p className="text-sm text-plum-500">{product.packGrams ? t("packWeight", { n: product.pieces, grams: product.packGrams }) : t("pack", { n: product.pieces })}</p>}
         <div className="mt-auto">
           {product.priced
             ? <Price unit={product.fromPrice} list={cheapest?.onSale ? cheapest.price : undefined} off={cheapest?.onSale ? t("off", { percent: cheapest.discountPercent }) : undefined} locale={locale} from={multi} fromLabel={t("from")} />

@@ -2,8 +2,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { BoxPicker } from "@/components/store/box-picker";
 import type { Point } from "@/components/store/location-picker";
 import { useRouter } from "@/i18n/navigation";
+import { addItem, lineKey, removeItem, setQty, type CartItem } from "@/lib/store/cart-core";
 import { formatMoney } from "@/lib/store/money";
 import { quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
 import type { DeliveryConfig, ZoneView } from "@/server/delivery";
@@ -22,7 +24,8 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
   const locale = useLocale() as "en" | "ar";
   const router = useRouter();
   const distance = config.mode === "DISTANCE";
-  const [items, setItems] = useState<{ variantId: string; qty: number }[]>([]);
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [picks, setPicks] = useState<string[]>([]);
   const [pick, setPick] = useState("");
   const [zoneId, setZoneId] = useState("");
   const [pin, setPin] = useState<Point | null>(null);
@@ -54,10 +57,18 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
   const issueText = (i: QuoteIssue) => i.code === "INSUFFICIENT_STOCK" ? c("errors.stock", { count: i.available ?? 0, name: nameOf(i.variant_id) }) : c("errors.soldOut", { name: nameOf(i.variant_id) });
   const labels = { searchPlaceholder: c("mapSearchPlaceholder"), search: c("mapSearch"), searching: c("mapSearching"), useMyLocation: c("useMyLocation"), hint: c("mapHint"), notFound: c("mapNotFound"), geoDenied: c("geoDenied"), geoBlocked: c("geoBlocked"), geoUnavailable: c("geoUnavailable"), geoTimeout: c("geoTimeout"), mapLabel: c("mapLabel") };
 
+  const box = variants.find((v) => v.id === pick)?.box ?? null;
+  const choicesOf = (i: CartItem) => {
+    const options = variants.find((v) => v.id === i.variantId)?.box?.choices ?? [];
+    const counts = new Map<string, number>();
+    for (const id of i.picks ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return [...counts].map(([id, n]) => `${options.find((o) => o.id === id)?.name ?? ""} ×${n}`).join("، ");
+  };
+
   function add() {
-    if (!pick) return;
-    setItems((cur) => cur.some((i) => i.variantId === pick) ? cur.map((i) => i.variantId === pick ? { ...i, qty: Math.min(99, i.qty + 1) } : i) : [...cur, { variantId: pick, qty: 1 }]);
-    setPick("");
+    if (!pick || (box && picks.length !== box.size)) return;
+    setItems((cur) => addItem(cur, pick, 1, 99, box ? picks : undefined));
+    setPick(""); setPicks([]);
     setError(null);
   }
 
@@ -90,19 +101,20 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
         <section className={card}>
           <h2 className="text-xl font-bold">{t("items")}</h2>
           <div className="flex gap-2">
-            <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t("pick")} className={field}>
+            <select value={pick} onChange={(e) => { setPick(e.target.value); setPicks([]); }} aria-label={t("pick")} className={field}>
               <option value="">{t("pick")}</option>
               {variants.map((v) => <option key={v.id} value={v.id} disabled={v.stock < 1}>{v.name} ({t("stock", { n: v.stock })})</option>)}
             </select>
-            <button type="button" onClick={add} className="shrink-0 rounded-full border border-plum px-5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("add")}</button>
+            <button type="button" onClick={add} disabled={!!box && picks.length !== box.size} className="shrink-0 disabled:opacity-40 rounded-full border border-plum px-5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("add")}</button>
           </div>
+          {box && <BoxPicker size={box.size} choices={box.choices} value={picks} onChange={setPicks} />}
           <ul className="divide-y divide-plum/10 text-sm">
             {items.map((i) => (
-              <li key={i.variantId} className="flex flex-wrap items-center gap-3 py-2">
-                <span className="min-w-0 flex-1">{nameOf(i.variantId)}</span>
+              <li key={lineKey(i)} className="flex flex-wrap items-center gap-3 py-2">
+                <span className="min-w-0 flex-1">{nameOf(i.variantId)}{i.picks ? <span className="block text-xs text-plum-500">{choicesOf(i)}</span> : null}</span>
                 <input type="number" min={1} max={99} value={i.qty} aria-label={`${t("qty")} ${nameOf(i.variantId)}`} className="w-20 rounded-xl border border-plum/20 bg-white px-3 py-2 text-sm"
-                  onChange={(e) => { const qty = Math.min(99, Math.max(1, Math.trunc(Number(e.target.value)) || 1)); setItems((cur) => cur.map((x) => x.variantId === i.variantId ? { ...x, qty } : x)); }} />
-                <button type="button" onClick={() => setItems((cur) => cur.filter((x) => x.variantId !== i.variantId))} className="text-red-700 underline">{t("remove")}</button>
+                  onChange={(e) => { const qty = Math.min(99, Math.max(1, Math.trunc(Number(e.target.value)) || 1)); setItems((cur) => setQty(cur, lineKey(i), qty)); }} />
+                <button type="button" onClick={() => setItems((cur) => removeItem(cur, lineKey(i)))} className="text-red-700 underline">{t("remove")}</button>
               </li>
             ))}
           </ul>
@@ -142,7 +154,7 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
         <label className={label}>{c("code")}<input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={32} dir="ltr" className={field} /></label>
         {code.trim() && codeIssue && <p role="alert" className="text-sm text-red-700">{codeIssue.code === "CODE_MIN_SUBTOTAL" ? c("codeMin", { amount: formatMoney(codeIssue.min_subtotal ?? 0, locale) }) : c("codeInvalid")}</p>}
         <ul className="divide-y divide-plum/10 text-sm">
-          {shown?.lines.map((l) => <li key={l.variantId} className="flex justify-between gap-3 py-1.5"><span>{l.name}{l.label ? ` · ${l.label}` : ""} ×{l.qty}</span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>)}
+          {shown?.lines.map((l) => <li key={l.key} className="flex justify-between gap-3 py-1.5"><span>{l.name}{l.label ? ` · ${l.label}` : ""} ×{l.qty}{l.choices ? <span className="block text-xs text-plum-500">{l.choices}</span> : null}</span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>)}
         </ul>
         {shown && (
           <dl className="space-y-1 border-t border-plum/10 pt-3 text-sm">

@@ -5,11 +5,11 @@ import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
 import { ProductGrid } from "./product-grid";
 
 export const PAGE_SIZE = 12;
-export type ListingParams = { q?: string; category?: string; sort?: string; sale?: string; page?: string };
+export type ListingParams = { q?: string; category?: string; sort?: string; sale?: string; page?: string; type?: string };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 export const readParams = (sp: Record<string, string | string[] | undefined>): ListingParams => ({
-  q: one(sp.q)?.slice(0, 80), category: one(sp.category)?.slice(0, 80), sort: one(sp.sort), sale: one(sp.sale), page: one(sp.page),
+  q: one(sp.q)?.slice(0, 80), category: one(sp.category)?.slice(0, 80), sort: one(sp.sort), sale: one(sp.sale), page: one(sp.page), type: one(sp.type)?.slice(0, 40),
 });
 
 /** Shared by /shop and /category/[slug]. All filtering is done in the URL (GET form), so it works without JavaScript. */
@@ -22,13 +22,20 @@ export async function ProductListing({ locale, basePath, params, fixedCategorySl
   const category = slug ? categories.find((c) => c.slug === slug) : undefined;
   const sort = params.sort ? parseSort(params.sort) : scope === "new" ? "newest" : "featured";
   const onSale = scope === "offers" || params.sale === "1";
-  const rows = filterAndSort(all, { q: params.q, categoryId: category?.id, sort, onSale });
+  // Inside a category, products are also grouped by shape (filled bar, mini bar, hearts…).
+  const shapes = new Map<string, string>();
+  if (category) for (const p of all) {
+    const name = p.facts.find((f) => f.kind === "SHAPE")?.value;
+    if (name && p.shapeId && p.categoryIds.includes(category.id)) shapes.set(p.shapeId, name);
+  }
+  const type = params.type && shapes.has(params.type) ? params.type : undefined;
+  const rows = filterAndSort(type ? all.filter((p) => p.shapeId === type) : all, { q: params.q, categoryId: category?.id, sort, onSale });
   const pg = paginate(rows, Number(params.page), PAGE_SIZE);
   const visible = await withStock(pg.items);
 
   const qs = (over: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
-    const merged: Record<string, string | undefined> = { q: params.q, category: fixedCategorySlug ? undefined : params.category, sort: sort === (scope === "new" ? "newest" : "featured") ? undefined : sort, sale: onSale && scope !== "offers" ? "1" : undefined, ...over };
+    const merged: Record<string, string | undefined> = { q: params.q, category: fixedCategorySlug ? undefined : params.category, sort: sort === (scope === "new" ? "newest" : "featured") ? undefined : sort, sale: onSale && scope !== "offers" ? "1" : undefined, type, ...over };
     for (const [k, v] of Object.entries(merged)) if (v) sp.set(k, v);
     const s = sp.toString();
     return s ? `${basePath}?${s}` : basePath;
@@ -58,6 +65,14 @@ export async function ProductListing({ locale, basePath, params, fixedCategorySl
           <Link href={qs({ category: undefined, page: undefined })} aria-current={!category ? "page" : undefined} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${!category ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>{t("shop.allCategories")}</Link>
           {categories.map((c) => (
             <Link key={c.id} href={qs({ category: c.slug, page: undefined })} aria-current={category?.id === c.id ? "page" : undefined} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${category?.id === c.id ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>{c.name}</Link>
+          ))}
+        </nav>
+      )}
+
+      {shapes.size > 1 && (
+        <nav aria-label={t("shop.type")} className="flex flex-wrap gap-2">
+          {[[undefined, t("shop.allTypes")] as const, ...shapes].map(([id, name]) => (
+            <Link key={id ?? "all"} href={qs({ type: id, page: undefined })} aria-current={type === id ? "page" : undefined} className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${type === id ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>{name}</Link>
           ))}
         </nav>
       )}

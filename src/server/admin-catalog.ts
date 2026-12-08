@@ -45,14 +45,14 @@ export async function listProducts(locale: string, q: string, status: string): P
 export type VariantEdit = { id: string; sku: string; labelEn: string; labelAr: string; price: number; salePrice: number | null; weight: number | null; active: boolean; quantity: number | null; threshold: number | null; cost: number | null; order: number };
 export type ProductEdit = {
   id: string; slug: string; status: string; featured: boolean; bestSeller: boolean; isNew: boolean; displayOrder: number;
-  options: Record<"chocolate" | "filling" | "nut" | "shape", string>;
+  options: Record<"chocolate" | "filling" | "nut" | "shape", string>; pieces: number | null; mixShapeIds: string[];
   tr: Record<"en" | "ar", { name: string; description: string; ingredients: string; allergens: string; storage: string }>;
   categoryIds: string[]; variants: VariantEdit[]; images: { id: string; path: string; url: string; primary: boolean }[]; hasOrders: boolean; costVisible: boolean;
 };
 export async function getProductEdit(id: string, withCost: boolean): Promise<ProductEdit | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = await staffDb();
-  const { data: p } = await db.from("products").select(`id, slug, status, is_featured, is_best_seller, is_new, chocolate_id, filling_id, nut_id, shape_id, display_order,
+  const { data: p } = await db.from("products").select(`id, slug, status, is_featured, is_best_seller, is_new, chocolate_id, filling_id, nut_id, shape_id, pieces, mix_shape_ids, display_order,
     product_translations(locale, name, description, ingredients, allergens, storage_instructions), product_categories(category_id),
     product_images(id, storage_path, is_primary, display_order),
     product_variants(id, sku, label_en, label_ar, price, sale_price, weight_grams, is_active, display_order, inventory(quantity, low_stock_threshold))`).eq("id", id).maybeSingle();
@@ -65,7 +65,7 @@ export async function getProductEdit(id: string, withCost: boolean): Promise<Pro
   const costMap = new Map(((costs.data ?? []) as Rec[]).map((c) => [c.variant_id, Number(c.cost)]));
   const trOf = (l: string) => { const r = ((p.product_translations ?? []) as Rec[]).find((t) => t.locale === l); return { name: r?.name ?? "", description: r?.description ?? "", ingredients: r?.ingredients ?? "", allergens: r?.allergens ?? "", storage: r?.storage_instructions ?? "" }; };
   return {
-    id: p.id, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, isNew: p.is_new, options: { chocolate: p.chocolate_id ?? "", filling: p.filling_id ?? "", nut: p.nut_id ?? "", shape: p.shape_id ?? "" }, displayOrder: Number(p.display_order ?? 0), tr: { en: trOf("en"), ar: trOf("ar") },
+    id: p.id, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, isNew: p.is_new, pieces: p.pieces, mixShapeIds: p.mix_shape_ids ?? [], options: { chocolate: p.chocolate_id ?? "", filling: p.filling_id ?? "", nut: p.nut_id ?? "", shape: p.shape_id ?? "" }, displayOrder: Number(p.display_order ?? 0), tr: { en: trOf("en"), ar: trOf("ar") },
     categoryIds: ((p.product_categories ?? []) as Rec[]).map((c) => c.category_id),
     variants: [...((p.product_variants ?? []) as Rec[])].sort((a, b) => a.display_order - b.display_order || a.price - b.price).map((v) => {
       const inv = Array.isArray(v.inventory) ? v.inventory[0] : v.inventory;

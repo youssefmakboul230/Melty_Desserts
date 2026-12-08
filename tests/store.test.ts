@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addItem, clampQty, countItems, MAX_LINES, MAX_QTY, parseStoredCart, removeItem, setQty } from "../src/lib/store/cart-core";
+import { addItem, clampQty, countItems, lineKey, MAX_LINES, MAX_QTY, parseStoredCart, removeItem, setQty } from "../src/lib/store/cart-core";
 import { formatMoney, toCents } from "../src/lib/store/money";
 import { discountPercent, isOnSale, lineTotal, subtotal, unitPrice } from "../src/lib/store/pricing";
 import { filterAndSort, normalizeText, paginate, parseSort, type Listable } from "../src/lib/store/search";
@@ -70,6 +70,16 @@ describe("cart state", () => {
     expect(parseStoredCart('{"a":1}')).toEqual([]);
     expect(parseStoredCart(JSON.stringify([{ variantId: A, qty: 2 }, { variantId: A, qty: 9 }, { variantId: "x", qty: 1 }, { variantId: B, qty: 9999 }, null, { qty: 1 }, { variantId: B, qty: "5" }])))
       .toEqual([{ variantId: A, qty: 2 }, { variantId: B, qty: MAX_QTY }]);
+  });
+  it("keeps two fillings of one mix box apart, whatever order the pieces were chosen in", () => {
+    const x = "00000000-0000-4000-8000-0000000000a1";
+    const y = "00000000-0000-4000-8000-0000000000a2";
+    let c = addItem([], A, 1, MAX_QTY, [y, x]);
+    c = addItem(c, A, 1, MAX_QTY, [x, y]);
+    c = addItem(c, A, 1, MAX_QTY, [x, x]);
+    expect(c.map((i) => i.qty)).toEqual([2, 1]);
+    expect(parseStoredCart(JSON.stringify(c))).toEqual(c);
+    expect(removeItem(c, lineKey(c[0]))).toEqual([c[1]]);
   });
   it("does not store prices", () => {
     expect(Object.keys(addItem([], A, 1)[0]).sort()).toEqual(["qty", "variantId"]);

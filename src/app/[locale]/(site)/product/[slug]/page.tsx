@@ -47,11 +47,19 @@ export default async function ProductPage({ params }: Props) {
     { title: t("product.allergens"), body: p.allergens }, { title: t("product.storage"), body: p.storageInstructions },
   ].filter((d) => d.body);
 
+  const box = p.mixShapeIds.length && p.pieces ? {
+    size: p.pieces,
+    choices: all.filter((o) => !o.mixShapeIds.length && o.shapeId && p.mixShapeIds.includes(o.shapeId))
+      .sort((a, b) => a.displayOrder - b.displayOrder).map((o) => ({ id: o.id, name: o.name, image: o.images[0]?.url ?? null })),
+  } : undefined;
+  // A single-kind pack points to the mix box that can hold it.
+  const mix = !box && p.shapeId ? all.find((o) => o.mixShapeIds.includes(p.shapeId!)) : undefined;
+
   // Show weights only when the variant label doesn't already say them (avoids "250 g: 250 g").
   const latin = (x: string) => x.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
   const weightNotes = p.variants
-    .filter((v) => v.weightGrams && !latin(v.label ?? "").includes(String(v.weightGrams)))
-    .map((v) => `${v.label ?? v.sku}: ${t("product.weight", { grams: v.weightGrams! })}`);
+    .filter((v) => !p.pieces && v.weightGrams && !latin(v.label ?? "").includes(String(v.weightGrams)))
+    .map((v) => (v.label ? `${v.label}: ` : "") + t("product.weight", { grams: v.weightGrams! }));
 
   return (
     <>
@@ -77,7 +85,10 @@ export default async function ProductPage({ params }: Props) {
                 {p.facts.map((f) => <div key={f.kind} className="rounded-2xl bg-blush-50 px-4 py-2"><dt className="text-xs text-plum-500">{t(`product.facts.${f.kind}`)}</dt><dd className="font-semibold">{f.value}</dd></div>)}
               </dl>
             )}
-            <AddToCart variants={p.variants} />
+            {p.pieces && <p className="rounded-2xl bg-plum px-4 py-3 text-base font-semibold text-blush">{p.packGrams ? t("common.packWeight", { n: p.pieces, grams: p.packGrams }) : t("common.pack", { n: p.pieces })}</p>}
+            <AddToCart variants={p.variants} box={box} note={mix && (
+              <Link href={`/product/${mix.slug}`} className="block rounded-2xl border-2 border-dashed border-plum/40 px-4 py-3 text-sm font-semibold transition hover:bg-blush-50">{t("product.mixHint")} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span></Link>
+            )} />
             {weightNotes.length > 0 && <p className="text-sm text-plum-500">{weightNotes.join(" · ")}</p>}
             {details.length > 0 && (
               <div className="divide-y divide-plum/15 rounded-3xl bg-blush-50 px-5">

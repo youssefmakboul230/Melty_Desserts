@@ -99,6 +99,11 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                   </label>
                 ))}
               </div>
+              <div className="space-y-3 rounded-2xl bg-cream p-4">
+                <label className="flex max-w-xs flex-col gap-1.5 text-sm font-medium">{t("pack.pieces")}<input name="pieces" type="number" min={1} max={100} defaultValue={p.pieces ?? ""} className={input} /></label>
+                <p className="text-sm font-medium">{t("pack.mix")}</p>
+                <div className="flex flex-wrap gap-2">{menu.filter((o) => o.kind === "SHAPE").map((o) => <label key={o.id} className="flex items-center gap-2 rounded-full border border-plum/20 bg-white px-4 py-2 text-sm"><input type="checkbox" name="mix_shape" value={o.id} defaultChecked={p.mixShapeIds.includes(o.id)} className="accent-plum" />{locale === "ar" ? o.nameAr : o.nameEn}</label>)}</div>
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1.5 text-sm font-medium">{t("status")}
                   <select name="status" defaultValue={p.status} className={input}>{["ACTIVE", "INACTIVE", "ARCHIVED"].map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}</select>

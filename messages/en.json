@@ -604,6 +604,10 @@
         "FILLING": "Filling",
         "NUT": "Nuts",
         "SHAPE": "Shape"
+      },
+      "pack": {
+        "pieces": "Pieces in the pack (empty = single item)",
+        "mix": "Mix box: the customer chooses the pieces from these shapes (leave unticked for a normal product)"
       }
     },
     "inventory": {
@@ -1441,7 +1445,9 @@
       "noImage": "Photo coming soon",
       "backToShop": "Back to the shop",
       "priceSoon": "Price coming soon",
-      "offer": "Offer"
+      "offer": "Offer",
+      "pack": "Box of {n} pieces",
+      "packWeight": "Box of {n} pieces · about {grams} g"
     },
     "home": {
       "featured": "Featured favorites",
@@ -1480,7 +1486,9 @@
       "page": "Page {page} of {pages}",
       "prev": "Previous",
       "next": "Next",
-      "pagination": "Pagination"
+      "pagination": "Pagination",
+      "type": "Type",
+      "allTypes": "All"
     },
     "product": {
       "options": "Options",
@@ -1501,7 +1509,8 @@
         "FILLING": "Filling",
         "NUT": "Nuts",
         "SHAPE": "Shape"
-      }
+      },
+      "mixHint": "Want a variety? Build your own mix box"
     },
     "cart": {
       "title": "Your cart",
@@ -1724,6 +1733,12 @@
       "title": "Policies",
       "returns": "Returns and cancellation",
       "privacy": "Privacy"
+    },
+    "box": {
+      "title": "Fill your box",
+      "count": "{chosen} of {size} chosen",
+      "add": "Add one {name}",
+      "remove": "Remove one {name}"
     }
   },
   "Status": {

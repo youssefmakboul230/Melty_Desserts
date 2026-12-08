@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { lineKey } from "@/lib/store/cart-core";
 import { formatMoney } from "@/lib/store/money";
 import { getCartViewAction, type CartView } from "@/server/cart-actions";
 import { useCart } from "./cart-provider";
@@ -44,11 +45,11 @@ export function CartPage() {
   useEffect(() => {
     const view = fetched;
     if (!view || viewSig !== JSON.stringify(items)) return;   // never reconcile against a stale pricing response
-    const known = new Set(view.lines.map((l) => l.variantId));
-    for (const i of items) if (!known.has(i.variantId)) remove(i.variantId);
+    const known = new Set(view.lines.map((l) => l.key));
+    for (const i of items) if (!known.has(lineKey(i))) remove(lineKey(i));
     for (const l of view.lines) {
-      const local = items.find((i) => i.variantId === l.variantId);
-      if (local && l.available && local.qty !== l.qty) setQuantity(l.variantId, l.qty);
+      const local = items.find((i) => lineKey(i) === l.key);
+      if (local && l.available && local.qty !== l.qty) setQuantity(l.key, l.qty);
     }
   }, [fetched, viewSig]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -79,7 +80,7 @@ export function CartPage() {
         {view?.hasIssues && <p role="status" className="rounded-2xl bg-blush-50 px-4 py-3 text-sm">{t("cart.issues")}</p>}
         <ul className="space-y-4">
           {lines.map((l) => (
-            <li key={l.variantId} className="flex gap-4 rounded-3xl bg-blush-50 p-3 sm:p-4">
+            <li key={l.key} className="flex gap-4 rounded-3xl bg-blush-50 p-3 sm:p-4">
               <Link href={`/product/${l.productSlug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-28 sm:w-28">
                 <ProductImage url={l.image} alt={l.name} placeholderLabel={t("common.noImage")} className="h-full w-full" />
               </Link>
@@ -88,8 +89,9 @@ export function CartPage() {
                   <div className="min-w-0">
                     <Link href={`/product/${l.productSlug}`} className="font-display text-base font-semibold leading-snug hover:underline sm:text-lg">{l.name}</Link>
                     {l.label && <p className="text-sm text-plum-300">{l.label}</p>}
+                    {l.choices && <p className="text-sm text-plum-500">{l.choices}</p>}
                   </div>
-                  <button type="button" onClick={() => remove(l.variantId)} className="shrink-0 text-sm underline underline-offset-4 hover:text-plum-500" aria-label={`${t("common.remove")}: ${l.name}`}>{t("common.remove")}</button>
+                  <button type="button" onClick={() => remove(l.key)} className="shrink-0 text-sm underline underline-offset-4 hover:text-plum-500" aria-label={`${t("common.remove")}: ${l.name}`}>{t("common.remove")}</button>
                 </div>
                 {!l.available ? (
                   <p className="text-sm font-medium text-plum-300">{t("cart.unavailable")}</p>
@@ -98,9 +100,9 @@ export function CartPage() {
                     {l.adjusted && <p className="text-xs text-plum-300">{t("cart.qtyAdjusted")}</p>}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                       <div className="inline-flex items-center rounded-full border-2 border-plum/25" role="group" aria-label={t("common.quantity")}>
-                        <button type="button" onClick={() => setQuantity(l.variantId, l.qty - 1)} aria-label={t("common.decrease")} className="h-9 w-9 rounded-full hover:bg-plum/10">−</button>
+                        <button type="button" onClick={() => setQuantity(l.key, l.qty - 1)} aria-label={t("common.decrease")} className="h-9 w-9 rounded-full hover:bg-plum/10">−</button>
                         <output className="w-8 text-center text-sm font-semibold tabular-nums">{l.qty}</output>
-                        <button type="button" onClick={() => setQuantity(l.variantId, l.qty + 1, l.maxQty)} disabled={l.qty >= l.maxQty} aria-label={t("common.increase")} className="h-9 w-9 rounded-full hover:bg-plum/10 disabled:opacity-30">+</button>
+                        <button type="button" onClick={() => setQuantity(l.key, l.qty + 1, l.maxQty)} disabled={l.qty >= l.maxQty} aria-label={t("common.increase")} className="h-9 w-9 rounded-full hover:bg-plum/10 disabled:opacity-30">+</button>
                       </div>
                       <p className="text-end">
                         <span className="block font-bold tabular-nums">{formatMoney(l.lineTotal, locale)}</span>

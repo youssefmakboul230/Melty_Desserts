@@ -1,13 +1,14 @@
 "use server";
 import { placeError } from "@/lib/checkout/place-error";
 import { checkoutSchema } from "@/lib/checkout/schema";
+import { lineKey } from "@/lib/store/cart-core";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { verifiedLoyaltyCustomer } from "@/server/loyalty";
 import { allowAttempt } from "@/server/rate-limit";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
-export type QuoteLine = { variantId: string; name: string; label: string | null; unit: number; qty: number; total: number };
+export type QuoteLine = { key: string; choices: string | null; variantId: string; name: string; label: string | null; unit: number; qty: number; total: number };
 export type QuoteIssue = { code: string; variant_id?: string; available?: number; min_subtotal?: number; max_km?: number; distance_km?: number };
 export type Quote = { lines: QuoteLine[]; subtotal: number; deliveryFee: number; discount: number; total: number; code: string | null; issues: QuoteIssue[]; zone: { id: string | null; freeFrom: number | null; distanceKm: number | null } | null };
 
@@ -16,14 +17,14 @@ export type PlaceResult =
   | { ok: false; error: "invalid" | "issues" | "rate_limit" | "loyalty" | "closed" | "unavailable" | "server"; issues?: QuoteIssue[]; fields?: string[] };
 
 type RawQuote = {
-  lines: { variant_id: string; name_en: string; name_ar: string; label_en: string | null; label_ar: string | null; unit_price: number; qty: number; line_total: number }[];
+  lines: { variant_id: string; picks?: string[] | null; choices_en?: string | null; choices_ar?: string | null; name_en: string; name_ar: string; label_en: string | null; label_ar: string | null; unit_price: number; qty: number; line_total: number }[];
   issues: QuoteIssue[]; subtotal: number; delivery_fee: number; discount: number; total: number; code: string | null; zone: { id: string | null; free_delivery_threshold: number | null; distance_km?: number } | null;
 };
 
-const itemsOf = (items: { variantId: string; qty: number }[]) => items.map((i) => ({ variant_id: i.variantId, qty: i.qty }));
+const itemsOf = (items: { variantId: string; qty: number; picks?: string[] }[]) => items.map((i) => ({ variant_id: i.variantId, qty: i.qty, picks: i.picks ?? null }));
 
 /** Price preview for the checkout page. The numbers come from the database, not from the browser. */
-export async function quoteAction(input: { items: { variantId: string; qty: number }[]; zoneId?: string | null; code?: string; lat?: number | null; lng?: number | null; locale: "en" | "ar" }): Promise<{ ok: true; quote: Quote } | { ok: false }> {
+export async function quoteAction(input: { items: { variantId: string; qty: number; picks?: string[] }[]; zoneId?: string | null; code?: string; lat?: number | null; lng?: number | null; locale: "en" | "ar" }): Promise<{ ok: true; quote: Quote } | { ok: false }> {
   const parsed = checkoutSchema.pick({ items: true, locale: true }).safeParse(input);
   const zoneOk = !input.zoneId || /^[0-9a-f-]{36}$/i.test(input.zoneId);
   const code = (input.code ?? "").trim().slice(0, 32);
@@ -37,7 +38,7 @@ export async function quoteAction(input: { items: { variantId: string; qty: numb
     return {
       ok: true,
       quote: {
-        lines: q.lines.map((l) => ({ variantId: l.variant_id, name: ar ? l.name_ar : l.name_en, label: (ar ? l.label_ar ?? l.label_en : l.label_en ?? l.label_ar) ?? null, unit: Number(l.unit_price), qty: l.qty, total: Number(l.line_total) })),
+        lines: q.lines.map((l) => ({ key: lineKey({ variantId: l.variant_id, picks: l.picks ?? undefined }), choices: (ar ? l.choices_ar : l.choices_en) ?? null, variantId: l.variant_id, name: ar ? l.name_ar : l.name_en, label: (ar ? l.label_ar ?? l.label_en : l.label_en ?? l.label_ar) ?? null, unit: Number(l.unit_price), qty: l.qty, total: Number(l.line_total) })),
         subtotal: Number(q.subtotal), deliveryFee: Number(q.delivery_fee), discount: Number(q.discount), total: Number(q.total), code: q.code, issues: q.issues,
         zone: q.zone ? { id: q.zone.id, freeFrom: q.zone.free_delivery_threshold == null ? null : Number(q.zone.free_delivery_threshold), distanceKm: q.zone.distance_km == null ? null : Number(q.zone.distance_km) } : null,
       },

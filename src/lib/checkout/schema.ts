@@ -27,7 +27,7 @@ export const checkoutSchema = z.object({
   notes: z.string().trim().max(500).optional(),
   paymentMethod: z.enum(["COD", "INSTAPAY"]),
   code: z.string().trim().max(32).regex(/^[A-Za-z0-9_-]*$/).optional(),
-  items: z.array(z.object({ variantId: z.uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
+  items: z.array(z.object({ variantId: z.uuid(), qty: z.number().int().min(1).max(99), picks: z.array(z.uuid()).max(100).optional() })).min(1).max(50),
   locale: z.enum(["en", "ar"]),
   idempotencyKey: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
   redeemPoints: z.number().int().min(0).max(10_000_000).optional(),        // loyalty: needs loyaltyRef

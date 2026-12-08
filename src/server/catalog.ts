@@ -16,12 +16,13 @@ export type ProductView = {
   variants: VariantView[]; categoryIds: string[]; fromPrice: number; fromListPrice: number;
   onSale: boolean; maxDiscount: number; searchText: string; soldOut?: boolean; isNew: boolean; priced: boolean;
   facts: { kind: OptionKind; value: string }[];
+  shapeId: string | null; pieces: number | null; mixShapeIds: string[]; packGrams: number | null;
 };
 export type OptionKind = "CHOCOLATE" | "FILLING" | "NUT" | "SHAPE";
 export type CategoryView = { id: string; slug: string; name: string; description: string | null; displayOrder: number };
 
 const PRODUCT_SELECT = `
-  id, slug, is_featured, is_best_seller, is_new, display_order, created_at, chocolate_id, filling_id, nut_id, shape_id,
+  id, slug, is_featured, is_best_seller, is_new, display_order, created_at, chocolate_id, filling_id, nut_id, shape_id, pieces, mix_shape_ids,
   product_translations (locale, name, description, ingredients, allergens, storage_instructions),
   product_variants (id, sku, label_en, label_ar, price, sale_price, weight_grams, is_active, display_order),
   product_images (id, storage_path, alt_en, alt_ar, display_order, is_primary),
@@ -69,6 +70,7 @@ export const getActiveProducts = cache(async (locale: string): Promise<ProductVi
     });
     return {
       priced: sellable.length > 0, facts,
+      shapeId: p.shape_id, pieces: p.pieces, mixShapeIds: p.mix_shape_ids ?? [], packGrams: variants.length === 1 ? variants[0].weightGrams : null,
       id: p.id, slug: p.slug, name: tr?.name ?? p.slug, description: tr?.description ?? null, ingredients: tr?.ingredients ?? null,
       allergens: tr?.allergens ?? null, storageInstructions: tr?.storage_instructions ?? null,
       isFeatured: p.is_featured, isBestSeller: p.is_best_seller, displayOrder: p.display_order, createdAt: p.created_at,

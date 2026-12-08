@@ -176,7 +176,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
         <h2 className="font-display text-xl font-bold">{t("summary")}</h2>
         <ul className="divide-y divide-plum/10 text-sm">
           {fresh?.lines.map((l) => (
-            <li key={l.variantId} className="flex justify-between gap-3 py-2"><span>{l.name}{l.label ? <span className="text-plum-300"> · {l.label}</span> : null} <span className="text-plum-300">×{l.qty}</span></span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>
+            <li key={l.key} className="flex justify-between gap-3 py-2"><span>{l.name}{l.label ? <span className="text-plum-300"> · {l.label}</span> : null} <span className="text-plum-300">×{l.qty}</span>{l.choices ? <span className="block text-xs text-plum-500">{l.choices}</span> : null}</span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>
           )) ?? <li className="py-2 text-plum-300">…</li>}
         </ul>
         <div className="flex gap-2">
