@@ -29,12 +29,12 @@ The isolated copy matches the live database: 52 tables with their grants and 96 
 |---|---|---|---|---|
 | 1 | Payment screenshots could not be uploaded above 1 MB, then above about 8–10 MB on the live Worker | High (availability) | proof upload | Fixed; retested on the live site (9.9 MB accepted) |
 | 1b | On the deployed site browser code had no Supabase settings, so uploads from the browser failed (product photos included) | High (availability) | build configuration | Fixed with a public-only `.env.production`; retested on the live site |
-| 2 | Nothing limited one sender ordering with many phone numbers | Medium | checkout, sign-in, tracking | Fixed in code; **active only after the migration is applied** |
+| 2 | Nothing limited one sender ordering with many phone numbers | Medium | checkout, sign-in, tracking | Fixed; migration applied 8 December |
 | 3 | The site answered over plain HTTP | Medium | Worker entry | Fixed; live site now redirects (308) |
 | 4 | No Content-Security-Policy | Low | headers | Fixed, retested |
 | 5 | A double submit returned an error instead of the order | Low | checkout | Fixed, retested |
 | 6 | Contact page scrolled sideways on phones | Low (UI) | contact page | Fixed, retested |
-| 7 | Public sign-up is enabled in Supabase Auth | Low | Supabase settings | **Open: owner action** |
+| 7 | Public sign-up is enabled in Supabase Auth | Low | Supabase settings | Closed: turned off by the owner, verified |
 | 8 | Staff sign-in has no second factor | Low | authentication | Open, recommendation |
 | 9 | 4 moderate advisories in `terser` | Low | build tooling only | Accepted; the offered fix breaks the adapter |
 | 10 | Health endpoint reported whether the server key works | Info | `/api/health` | Fixed |
@@ -53,7 +53,5 @@ The isolated copy matches the live database: 52 tables with their grants and 96 
 
 ## Production readiness
 No unresolved Critical or High findings. Before opening to customers:
-1. Apply `supabase/migrations/20261212100000_rate_limits.sql`.
-2. Turn off public sign-up.
-3. Remove test data and demo products, including 10 test payment screenshots (about 69 MB) left by these runs.
-4. Finish WhatsApp when Meta unlocks the account.
+1. Remove test data and demo products, including 10 test payment screenshots (about 69 MB) left by these runs.
+2. Finish WhatsApp when Meta unlocks the account.
