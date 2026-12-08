@@ -52,7 +52,6 @@ export async function saveProductAction(f: FormData) {
   const option = (k: string) => uuidSchema.safeParse(field(f, k)).data ?? null;
   const pieces = num(field(f, "pieces")); const mixShapes = ids(f, "mix_shape");
   if (pieces !== null && !(Number.isInteger(pieces) && pieces >= 1 && pieces <= 100)) finish(path, loc, "err", "invalid");
-  if (mixShapes.length && pieces === null) finish(path, loc, "err", "invalid");
   await guard("catalog.manage", loc, path, async () => {
     const db = await staffDb();
     if (status.data === "ACTIVE") {

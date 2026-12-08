@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/server/supabase-admin";
 
-export type SellableVariant = { id: string; name: string; stock: number; box: { size: number; choices: { id: string; name: string }[] } | null };
+export type SellableVariant = { id: string; name: string; stock: number; box: { size: number | null; choices: { id: string; name: string }[] } | null };
 
 /** Sizes staff can put on a manual order: active sizes of active products, with today's stock. Check permission first. */
 export async function sellableVariants(locale: string): Promise<SellableVariant[]> {
@@ -14,7 +14,7 @@ export async function sellableVariants(locale: string): Promise<SellableVariant[
   if (error) throw new Error(`Failed to load products: ${error.message}`);
   return (data ?? []).map((v) => {
     const product = (Array.isArray(v.products) ? v.products[0] : v.products) as { pieces: number | null; mix_shape_ids: string[]; product_translations: { locale: string; name: string }[] };
-    const box = product.mix_shape_ids.length && product.pieces ? {
+    const box = product.mix_shape_ids.length ? {
       size: product.pieces,
       choices: (pieces.data ?? []).filter((p) => !p.mix_shape_ids.length && p.shape_id && product.mix_shape_ids.includes(p.shape_id))
         .map((p) => ({ id: p.id, name: (p.product_translations.find((n) => n.locale === locale) ?? p.product_translations[0])?.name ?? "" })),

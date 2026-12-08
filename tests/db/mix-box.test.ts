@@ -75,4 +75,16 @@ describe("mix box", () => {
     expect(labels).toEqual(["ميني دارك ×1، ميني حليب ×3", "ميني دارك ×4"].sort());
     expect((await s.q<{ quantity: number }>("select quantity from public.inventory where variant_id = $1", [f.variant])).rows[0].quantity).toBe(1);
   });
+
+  it("without a piece count takes two or more different kinds, once each", async () => {
+    await s.su();
+    await s.q("update public.products set pieces = null where id = $1", [f.product]);
+    await s.service();
+    for (const picks of [[milk], [milk, milk], [milk, dark, dark], [milk, other]]) {
+      expect((await quote([box(picks)])).issues.map((i) => i.code), String(picks)).toContain("BOX_INCOMPLETE");
+    }
+    const q = await quote([box([milk, dark])]);
+    expect(q.issues).toHaveLength(0);
+    expect(q.lines[0].choices_ar).toBe("ميني دارك، ميني حليب");
+  });
 });

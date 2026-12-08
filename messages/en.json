@@ -607,7 +607,7 @@
       },
       "pack": {
         "pieces": "Pieces in the pack (empty = single item)",
-        "mix": "Mix box: the customer chooses the pieces from these shapes (leave unticked for a normal product)"
+        "mix": "Mix: the customer chooses from these shapes. With a piece count they pick that many pieces; without one, two or more kinds (leave unticked for a normal product)"
       }
     },
     "inventory": {
@@ -1738,7 +1738,11 @@
       "title": "Fill your box",
       "count": "{chosen} of {size} chosen",
       "add": "Add one {name}",
-      "remove": "Remove one {name}"
+      "remove": "Remove one {name}",
+      "kindsTitle": "Choose your mix: two kinds or more",
+      "kinds": "{chosen} kinds chosen",
+      "choose": "Add",
+      "chosen": "Added"
     }
   },
   "Status": {

@@ -5,10 +5,10 @@ import { Link } from "@/i18n/navigation";
 import { flyToCart } from "@/lib/store/fly-to-cart";
 import { formatMoney } from "@/lib/store/money";
 import type { VariantView } from "@/server/catalog";
-import { BoxPicker, type BoxChoice } from "./box-picker";
+import { BoxPicker, boxReady, type BoxChoice } from "./box-picker";
 import { useCart } from "./cart-provider";
 
-export function AddToCart({ variants, box, note }: { variants: VariantView[]; box?: { size: number; choices: BoxChoice[] }; note?: React.ReactNode }) {
+export function AddToCart({ variants, box, note }: { variants: VariantView[]; box?: { size: number | null; choices: BoxChoice[] }; note?: React.ReactNode }) {
   const t = useTranslations("Store");
   const locale = useLocale();
   const { add } = useCart();
@@ -65,7 +65,7 @@ export function AddToCart({ variants, box, note }: { variants: VariantView[]; bo
           <output aria-live="polite" className="w-10 text-center font-semibold tabular-nums">{qty}</output>
           <button type="button" onClick={() => setQty(Math.min(max, qty + 1))} disabled={!available || qty >= max} aria-label={t("common.increase")} className="h-11 w-11 rounded-full text-xl transition hover:bg-plum/10 disabled:opacity-30">+</button>
         </div>
-        <button type="button" disabled={!available || (!!box && picks.length !== box.size)}
+        <button type="button" disabled={!available || (!!box && !boxReady(box.size, picks))}
           onClick={(e) => { add(variant.id, qty, max, box ? picks : undefined); setDone(true); if (box) setPicks([]); flyToCart(e.currentTarget); }}
           className="inline-flex h-12 min-w-48 flex-1 items-center justify-center rounded-full bg-plum px-8 font-semibold text-blush transition hover:bg-plum-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none">
           {t("common.addToCart")}

@@ -2,7 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { BoxPicker } from "@/components/store/box-picker";
+import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import type { Point } from "@/components/store/location-picker";
 import { useRouter } from "@/i18n/navigation";
 import { addItem, lineKey, removeItem, setQty, type CartItem } from "@/lib/store/cart-core";
@@ -62,11 +62,11 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
     const options = variants.find((v) => v.id === i.variantId)?.box?.choices ?? [];
     const counts = new Map<string, number>();
     for (const id of i.picks ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
-    return [...counts].map(([id, n]) => `${options.find((o) => o.id === id)?.name ?? ""} ×${n}`).join("، ");
+    return [...counts].map(([id, n]) => `${options.find((o) => o.id === id)?.name ?? ""}${variants.find((v) => v.id === i.variantId)?.box?.size ? ` ×${n}` : ""}`).join("، ");
   };
 
   function add() {
-    if (!pick || (box && picks.length !== box.size)) return;
+    if (!pick || (box && !boxReady(box.size, picks))) return;
     setItems((cur) => addItem(cur, pick, 1, 99, box ? picks : undefined));
     setPick(""); setPicks([]);
     setError(null);
@@ -105,7 +105,7 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
               <option value="">{t("pick")}</option>
               {variants.map((v) => <option key={v.id} value={v.id} disabled={v.stock < 1}>{v.name} ({t("stock", { n: v.stock })})</option>)}
             </select>
-            <button type="button" onClick={add} disabled={!!box && picks.length !== box.size} className="shrink-0 disabled:opacity-40 rounded-full border border-plum px-5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("add")}</button>
+            <button type="button" onClick={add} disabled={!!box && !boxReady(box.size, picks)} className="shrink-0 disabled:opacity-40 rounded-full border border-plum px-5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("add")}</button>
           </div>
           {box && <BoxPicker size={box.size} choices={box.choices} value={picks} onChange={setPicks} />}
           <ul className="divide-y divide-plum/10 text-sm">

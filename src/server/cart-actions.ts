@@ -55,13 +55,15 @@ export async function getCartViewAction(raw: unknown): Promise<CartView> {
     if (box.length > 0) {
       const pieces = (item.picks ?? []).map((id) => pieceById.get(id));
       // A box whose pieces are no longer all on sale has to be filled again.
-      if (pieces.length !== v.products.pieces || pieces.some((p) => !p || p.status !== "ACTIVE" || !p.shape_id || !box.includes(p.shape_id))) { hasIssues = true; continue; }
+      const size = v.products.pieces;
+      const filled = size ? pieces.length === size : pieces.length >= 2 && new Set(item.picks).size === pieces.length;
+      if (!filled || pieces.some((p) => !p || p.status !== "ACTIVE" || !p.shape_id || !box.includes(p.shape_id))) { hasIssues = true; continue; }
       const counts = new Map<string, number>();
       for (const p of pieces) {
         const name = (p!.product_translations.find((t) => t.locale === locale) ?? p!.product_translations[0])?.name ?? "";
         counts.set(name, (counts.get(name) ?? 0) + 1);
       }
-      choices = [...counts].map(([name, n]) => `${name} ×${n}`).join(locale === "ar" ? "، " : ", ");
+      choices = [...counts].map(([name, n]) => (size ? `${name} ×${n}` : name)).join(locale === "ar" ? "، " : ", ");
     }
     const tr = v.products.product_translations.find((t) => t.locale === locale) ?? v.products.product_translations[0];
     const img = [...v.products.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)[0];

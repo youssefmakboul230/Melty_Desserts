@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: Props) {
     { title: t("product.allergens"), body: p.allergens }, { title: t("product.storage"), body: p.storageInstructions },
   ].filter((d) => d.body);
 
-  const box = p.mixShapeIds.length && p.pieces ? {
+  const box = p.mixShapeIds.length ? {
     size: p.pieces,
     choices: all.filter((o) => !o.mixShapeIds.length && o.shapeId && p.mixShapeIds.includes(o.shapeId))
       .sort((a, b) => a.displayOrder - b.displayOrder).map((o) => ({ id: o.id, name: o.name, image: o.images[0]?.url ?? null })),
