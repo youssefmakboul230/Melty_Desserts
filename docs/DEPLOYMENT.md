@@ -34,8 +34,8 @@ Buying a domain costs money; nothing else changes in price.
 5. `npm run smoke -- https://your-domain`
 
 ## Launch checklist
-- [ ] `CRON_SECRET` set in Cloudflare (`npm run smoke` stops showing the note about it)
-- [ ] First backup taken and stored somewhere private
+- [x] `CRON_SECRET` set in Cloudflare (`npm run smoke` stops showing the note about it)
+- [x] First backup taken and stored somewhere private
 - [ ] Test orders, test screenshots and old test accounts removed
 - [ ] Real products, prices, photos and stock entered; demo products archived
 - [ ] InstaPay details, delivery pricing and zones, store contact details reviewed

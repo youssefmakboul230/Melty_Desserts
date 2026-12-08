@@ -12,13 +12,13 @@
 | Storage permissions, payment workflows | Covered in [Milestone 9](MILESTONE-9.md) |
 | Monitoring and errors | `/api/health` also checks the database (503 when degraded); server errors are logged with a reference code; error pages for shop, admin and root |
 | Smoke test | `npm run smoke` |
-| Backup | `npm run backup` added. Tested against a stand-in server only; **never run on the real data** |
+| Backup | `npm run backup`; first backup taken by the owner (53 tables, 11 files, no problems). Restoring has not been rehearsed |
+| Scheduled job | `CRON_SECRET` set; a run observed succeeding. All automatic retention rules are off |
 | Documentation | [Technical](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Admin guide](ADMIN-GUIDE.md) · [Maintenance](MAINTENANCE.md) |
 
 ## Not done
 | Item | Waiting for |
 |---|---|
-| `CRON_SECRET` in Cloudflare (without it: no message retries, no automatic retention, no keep-alive) | Owner |
 | WhatsApp production integration and real notifications | Meta account is locked |
 | Own domain | Owner (optional; steps in the deployment guide) |
 | Removal of test orders, screenshots, test accounts and demo products | Owner's approval |
@@ -34,7 +34,7 @@
 | ERP | Verified |
 | WhatsApp | Signature, duplicates and media covered by automated tests; **not verified with Meta** |
 | Customer analytics | Verified on test data |
-| Storage and database | Verified; automatic retention runs only after `CRON_SECRET` is set |
+| Storage and database | Verified; automatic retention rules are off until the owner enables them |
 | Security | No unresolved Critical or High findings; no third-party penetration test |
 | Deployment | Verified |
 
