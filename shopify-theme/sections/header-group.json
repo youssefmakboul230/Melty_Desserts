@@ -1,0 +1,16 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": {
+        "announcement": "",
+        "use_default_links": true,
+        "collection_links": ["offers", "best-sellers", "new-arrivals"],
+        "menu": "main-menu"
+      }
+    }
+  },
+  "order": ["header"]
+}

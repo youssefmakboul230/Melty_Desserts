@@ -1,0 +1,69 @@
+{%- comment -%}
+  Site header: logo on the far left, links in the middle, language + cart + menu on the right (on both languages).
+  Links: by default the built-in Melty links (translated). Untick "Use the built-in links" to use a Shopify menu
+  from Online Store > Navigation instead.
+{%- endcomment -%}
+{%- liquid
+  assign current = request.path
+-%}
+{%- capture nav_links -%}
+  {%- if section.settings.use_default_links or section.settings.menu == blank -%}
+    {%- assign shop_url = routes.all_products_collection_url -%}
+    <a href="{{ shop_url }}"{% if current == shop_url %} aria-current="page"{% endif %}>{{ 'nav.shop' | t }}</a>
+    {%- for handle in section.settings.collection_links -%}
+      <a href="{{ handle.url }}"{% if current == handle.url %} aria-current="page"{% endif %}>{% render 'collection-name', collection: handle %}</a>
+    {%- endfor -%}
+    <a href="{{ routes.root_url | append: '/pages/about' | replace: '//', '/' }}">{{ 'nav.about' | t }}</a>
+    <a href="{{ routes.root_url | append: '/pages/contact' | replace: '//', '/' }}">{{ 'nav.contact' | t }}</a>
+    <a href="{{ routes.account_url }}">{{ 'nav.track' | t }}</a>
+  {%- else -%}
+    {%- for link in section.settings.menu.links -%}
+      <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if section.settings.announcement != blank -%}
+  <p class="announcement" role="status">{{ section.settings.announcement | escape }}</p>
+{%- endif -%}
+<header class="site-header">
+  <div class="site-header__bar" dir="ltr">
+    <a href="{{ routes.root_url }}" aria-label="{{ 'nav.home' | t }}">{% render 'logo' %}</a>
+    <nav class="site-nav" aria-label="{{ 'nav.menu' | t }}" dir="{% if request.locale.iso_code == 'ar' %}rtl{% else %}ltr{% endif %}">
+      {{ nav_links }}
+    </nav>
+    <div class="header-actions">
+      {% render 'lang-switch', form_id: 'lang-header' %}
+      <a class="icon-btn" href="{{ routes.cart_url }}" aria-label="{{ 'nav.cart' | t }}">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 12H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+      <button type="button" class="icon-btn menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="{{ 'nav.menu' | t }}" data-menu-open>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu on-plum" role="dialog" aria-modal="true" aria-label="{{ 'nav.menu' | t }}" hidden>
+  <div class="mobile-menu__top">
+    {% render 'lang-switch', form_id: 'lang-mobile' %}
+    <button type="button" class="icon-btn" aria-label="{{ 'nav.close' | t }}" data-menu-close>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav aria-label="{{ 'nav.menu' | t }}">{{ nav_links }}</nav>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "settings": [
+    { "type": "text", "id": "announcement", "label": "t:sections.header.settings.announcement.label", "info": "t:sections.header.settings.announcement.info" },
+    { "type": "checkbox", "id": "use_default_links", "default": true, "label": "t:sections.header.settings.use_default_links.label" },
+    { "type": "collection_list", "id": "collection_links", "label": "t:sections.header.settings.collection_links.label", "limit": 6 },
+    { "type": "link_list", "id": "menu", "default": "main-menu", "label": "t:sections.header.settings.menu.label" }
+  ]
+}
+{% endschema %}

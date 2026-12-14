@@ -1,0 +1,17 @@
+{%- liquid
+  assign label = blank
+  assign kind = ''
+  if product.available == false and product.price_max > 0
+    assign label = 'products.sold_out' | t
+    assign kind = ' badge--soldout'
+  elsif product.compare_at_price_min > product.price_min
+    assign label = 'products.offer' | t
+    assign kind = ' badge--sale'
+  elsif product.tags contains 'best-seller'
+    assign label = 'products.best_seller' | t
+  elsif product.tags contains 'new'
+    assign label = 'products.new' | t
+    assign kind = ' badge--sale'
+  endif
+-%}
+{%- if label != blank -%}<span class="badge{{ kind }}{{ extra_class }}">{{ label }}</span>{%- endif -%}

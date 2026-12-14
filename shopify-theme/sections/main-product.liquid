@@ -1,0 +1,168 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign priced = true
+  if product.price_max == 0
+    assign priced = false
+  endif
+  assign collection_for_crumb = collection | default: product.collections.first
+  assign has_options = true
+  assign img_alt = product.featured_media.alt | default: product.title
+  if product.has_only_default_variant
+    assign has_options = false
+  endif
+-%}
+<div class="container">
+  <nav class="breadcrumb" aria-label="{{ 'general.breadcrumb' | t }}">
+    <a href="{{ routes.all_products_collection_url }}">{{ 'nav.shop' | t }}</a>
+    {%- if collection_for_crumb and collection_for_crumb.handle != 'all' -%}
+      <span aria-hidden="true">/</span> <a href="{{ collection_for_crumb.url }}">{% render 'collection-name', collection: collection_for_crumb %}</a>
+    {%- endif -%}
+    <span aria-hidden="true">/</span> <span aria-current="page">{% render 'product-name', product: product %}</span>
+  </nav>
+
+  <div class="product" data-product>
+    <div class="gallery" data-gallery>
+      <div class="gallery__main">
+        {%- if product.featured_media -%}
+          {{ product.featured_media | image_url: width: 1200 | image_tag: widths: '600,900,1200', sizes: '(min-width: 1024px) 50vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: img_alt, class: 'gallery__img' }}
+        {%- else -%}
+          <div class="placeholder-img">{% render 'logo-mark', class: '' %}<span>{{ 'products.no_image' | t }}</span></div>
+        {%- endif -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="gallery__thumbs">
+          {%- for m in product.media -%}
+            {%- if m.media_type == 'image' -%}
+              <button type="button" data-gallery-thumb="{{ m | image_url: width: 1200 }}" aria-label="{{ 'products.show_photo' | t: n: forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
+                {{ m | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product__info">
+      <div class="product__badges">
+        {%- if product.tags contains 'best-seller' -%}<span class="badge badge--static">{{ 'products.best_seller' | t }}</span>{%- endif -%}
+        {%- if product.tags contains 'new' -%}<span class="badge badge--static badge--sale">{{ 'products.new' | t }}</span>{%- endif -%}
+        {%- if priced and product.available == false -%}<span class="badge badge--static badge--soldout">{{ 'products.sold_out' | t }}</span>{%- endif -%}
+      </div>
+      <h1 class="product__title">{% render 'product-name', product: product %}</h1>
+      <div data-product-price>{% render 'price', product: product, variant: current_variant, size: 'lg' %}</div>
+
+      {%- if priced -%}
+        {%- form 'product', product, class: 'product-form', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+          {%- if has_options -%}
+            {%- for option in product.options_with_values -%}
+              <fieldset class="variant-picker">
+                <legend>{% if option.name == 'Size' or option.name == 'Title' %}{{ 'products.size' | t }}{% else %}{{ option.name | escape }}{% endif %}</legend>
+                <div class="variant-picker__options">
+                  {%- for value in option.values -%}
+                    {%- assign oid = section.id | append: '-' | append: forloop.parentloop.index | append: '-' | append: forloop.index -%}
+                    <input type="radio" id="{{ oid }}" name="option{{ forloop.parentloop.index }}" value="{{ value | escape }}" data-option-input="{{ forloop.parentloop.index0 }}"{% if option.selected_value == value %} checked{% endif %}>
+                    <label for="{{ oid }}">{% render 'option-value', value: value %}</label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          {%- endif -%}
+
+          {%- if product.tags contains 'custom-mix' -%}
+            <label class="field">
+              <span>{{ 'products.mix_label' | t }}</span>
+              <textarea name="properties[{{ 'products.mix_property' | t }}]" maxlength="300" placeholder="{{ 'products.mix_placeholder' | t }}"></textarea>
+              <small>{{ 'products.mix_hint' | t }}</small>
+            </label>
+          {%- endif -%}
+
+          <div class="buy-row">
+            <div class="qty" data-qty>
+              <button type="button" data-qty-minus aria-label="{{ 'products.decrease' | t }}">−</button>
+              <label class="sr-only" for="qty-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+              <input id="qty-{{ section.id }}" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric">
+              <button type="button" data-qty-plus aria-label="{{ 'products.increase' | t }}">+</button>
+            </div>
+            <button type="submit" name="add" class="btn" data-add-button{% unless current_variant.available %} disabled{% endunless %}>
+              {%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+            </button>
+          </div>
+          <p class="form-status form-status--error" data-form-error role="alert" hidden></p>
+          <script type="application/json" data-product-json>
+            {
+              "variants": [
+                {%- for v in product.variants -%}
+                  { "id": {{ v.id }}, "options": {{ v.options | json }}, "available": {{ v.available | json }}, "price": {{ v.price | money | json }}, "compare": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %}, "off": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | minus: v.price | times: 100.0 | divided_by: v.compare_at_price | round | json }}{% else %}null{% endif %} }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ],
+              "offLabel": {{ 'products.off' | t: percent: '__P__' | json }}
+            }
+          </script>
+        {%- endform -%}
+      {%- else -%}
+        <p class="notice">{{ 'products.price_soon_note' | t }}</p>
+      {%- endif -%}
+
+      {%- liquid
+        assign has_desc = false
+        if product.description != blank or product.metafields.custom.description_ar != blank
+          assign has_desc = true
+        endif
+      -%}
+      {%- if has_desc -%}
+        <div class="details">
+          <section>
+            <h2>{{ 'products.description' | t }}</h2>
+            <div class="rte">{% render 'product-description', product: product %}</div>
+          </section>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.show_related -%}
+  {%- assign rel = product.collections.first -%}
+  {%- if rel and rel.products_count > 1 -%}
+    <section class="section">
+      <div class="container">
+        <div class="section__head reveal"><h2>{{ 'products.related' | t }}</h2></div>
+        <div class="grid">
+          {%- assign shown = 0 -%}
+          {%- for p in rel.products limit: 8 -%}
+            {%- if p.id != product.id and shown < 4 -%}
+              {%- assign shown = shown | plus: 1 -%}
+              {% render 'product-card', product: p %}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endif -%}
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
+    {%- if product.featured_media -%}"image": {{ product.featured_media | image_url: width: 1200 | prepend: 'https:' | json }},{%- endif -%}
+    "description": {{ product.description | strip_html | json }},
+    "offers": [
+      {%- for v in product.variants -%}
+        { "@type": "Offer", "sku": {{ v.sku | json }}, "price": {{ v.price | divided_by: 100.0 | json }}, "priceCurrency": {{ cart.currency.iso_code | json }}, "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}", "url": {{ request.origin | append: v.url | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.main_product.name",
+  "settings": [
+    { "type": "checkbox", "id": "show_related", "default": true, "label": "t:sections.main_product.settings.show_related.label" }
+  ]
+}
+{% endschema %}

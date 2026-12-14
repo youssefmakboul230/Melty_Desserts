@@ -1,0 +1,9 @@
+<article class="container" style="max-width:48rem">
+  <div class="page-head"><h1>{{ article.title | escape }}</h1><p class="muted">{{ article.published_at | time_tag: format: 'date' }}</p></div>
+  {%- if article.image -%}<div style="border-radius:2rem;overflow:hidden;margin-bottom:2rem">{{ article.image | image_url: width: 1200 | image_tag: alt: article.image.alt }}</div>{%- endif -%}
+  <div class="rte">{{ article.content }}</div>
+</article>
+
+{% schema %}
+{ "name": "t:sections.main_article.name", "settings": [] }
+{% endschema %}

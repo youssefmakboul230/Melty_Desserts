@@ -1,0 +1,142 @@
+{
+  "general": {
+    "page": "Page {{ page }}",
+    "all": "All",
+    "back_to_shop": "Back to the shop",
+    "breadcrumb": "Breadcrumb",
+    "next": "Next",
+    "previous": "Previous",
+    "pagination": "Pages",
+    "not_found": "Page not found",
+    "not_found_hint": "The page you are looking for is not here. Browse the shop instead.",
+    "view_all": "View all",
+    "whatsapp_chat": "Chat with us on WhatsApp"
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to content"
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "categories": "Categories",
+    "about": "About",
+    "contact": "Contact",
+    "cart": "Cart",
+    "menu": "Menu",
+    "close": "Close",
+    "track": "Track order"
+  },
+  "home": {
+    "hero_title": "Where Every Bite Melts into Elegance",
+    "hero_subtitle": "Chocolates, cookie pops, candy and dried fruits, crafted with care and wrapped in style for every occasion.",
+    "hero_cta": "Explore the collection",
+    "featured": "Featured",
+    "offers_title": "Special offers",
+    "offers_cta": "See offers"
+  },
+  "about": {
+    "title": "About Melty Desserts",
+    "body": "Melty Desserts is a premium dessert house. We create chocolates, cookie pops, candy, dried fruits and gift boxes, crafted with care and presented beautifully so every order feels special."
+  },
+  "features": {
+    "title": "Why choose Melty Desserts",
+    "item_1_title": "Made to impress",
+    "item_1_text": "Elegant presentation that makes every box a gift.",
+    "item_2_title": "Variety for every taste",
+    "item_2_text": "Chocolates, cookie pops, candy and dried fruits.",
+    "item_3_title": "Easy ordering",
+    "item_3_text": "Order on the website or on WhatsApp, and follow your order every step.",
+    "item_4_title": "Pay your way",
+    "item_4_text": "Cash on delivery or InstaPay."
+  },
+  "slider": {
+    "label": "Featured products",
+    "prev": "Previous product",
+    "next": "Next product",
+    "go_to": "Show product {{ n }}"
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "added": "Added to your cart",
+    "view_cart": "View cart",
+    "add_error": "We could not add this to your cart. Please try again.",
+    "sold_out": "Sold out",
+    "from": "From",
+    "off": "{{ percent }}% off",
+    "offer": "Offer",
+    "new": "New",
+    "best_seller": "Best seller",
+    "no_image": "Photo coming soon",
+    "price_soon": "Price coming soon",
+    "price_soon_note": "This product is coming soon. Message us on WhatsApp to order it.",
+    "quantity": "Quantity",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "description": "Description",
+    "related": "You may also like",
+    "size": "Size",
+    "show_photo": "Show photo {{ n }}",
+    "mix_label": "Your mix",
+    "mix_property": "Mix",
+    "mix_placeholder": "Which kinds would you like? e.g. 2 caramel, 2 hazelnut",
+    "mix_hint": "Tell us the kinds you want and we will prepare it your way."
+  },
+  "option_values": {
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "small-4-pops": "Small · 4 pops",
+    "medium-8-pops": "Medium · 8 pops",
+    "large-16-pops": "Large · 16 pops"
+  },
+  "collections": {
+    "sort_by": "Sort by",
+    "apply": "Apply",
+    "empty": "No products here yet"
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty",
+    "empty_hint": "Browse the shop and add something sweet.",
+    "continue": "Continue shopping",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "update": "Update cart",
+    "remove": "Remove",
+    "delivery_note": "Delivery fee and any discounts are calculated at checkout.",
+    "note_label": "Notes for your order (optional)"
+  },
+  "footer": {
+    "about": "Fine desserts, handcrafted.",
+    "explore": "Explore",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp",
+    "phone": "Phone",
+    "rights": "© {{ year }} Melty Desserts. All rights reserved."
+  },
+  "contact": {
+    "title": "Contact us",
+    "intro": "Questions, custom orders or gift boxes: send us a message and we will reply soon.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send",
+    "success": "Thank you! We received your message."
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search for a dessert",
+    "submit": "Search",
+    "no_results": "No results for “{{ terms }}”"
+  },
+  "password": {
+    "title": "Opening soon",
+    "label": "Password",
+    "enter": "Enter"
+  },
+  "gift_card": {
+    "title": "Gift card",
+    "disabled": "This gift card can no longer be used."
+  }
+}

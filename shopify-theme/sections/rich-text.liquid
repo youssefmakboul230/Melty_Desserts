@@ -1,0 +1,19 @@
+{%- comment -%} Brand text block. Empty boxes use the built-in "about the brand" text in both languages. {%- endcomment -%}
+<section class="section{% if section.settings.plum %} section--plum on-plum{% endif %}">
+  <div class="container richtext reveal">
+    <h2>{% if section.settings.title != blank %}{{ section.settings.title | escape }}{% else %}{{ 'about.title' | t }}{% endif %}</h2>
+    <div class="rte">{% if section.settings.text != blank %}{{ section.settings.text }}{% else %}<p>{{ 'about.body' | t }}</p>{% endif %}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.rich_text.name",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.rich_text.settings.title.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "richtext", "id": "text", "label": "t:sections.rich_text.settings.text.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "checkbox", "id": "plum", "default": false, "label": "t:sections.common.plum_background" }
+  ],
+  "presets": [{ "name": "t:sections.rich_text.name" }]
+}
+{% endschema %}

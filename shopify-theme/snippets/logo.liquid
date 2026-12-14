@@ -1,0 +1,12 @@
+{%- comment -%}
+  Horizontal lockup: mark + "melty / DESSERTS", always left-to-right.
+  If a logo image is uploaded in Theme settings > Logo, that image is used instead.
+{%- endcomment -%}
+<span class="logo">
+  {%- if settings.logo != blank -%}
+    {{ settings.logo | image_url: width: 300 | image_tag: class: 'logo__img', alt: shop.name, loading: 'eager' }}
+  {%- else -%}
+    {% render 'logo-mark' %}
+    <span class="logo__word"><b>melty</b><small>Desserts</small></span>
+  {%- endif -%}
+</span>

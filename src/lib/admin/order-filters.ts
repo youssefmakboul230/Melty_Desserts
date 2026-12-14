@@ -1,7 +1,7 @@
 import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/order-status";
 
 export const PAY_STATUSES = ["UNPAID", "AWAITING_VERIFICATION", "PAID", "REJECTED", "REFUND_REVIEW", "REFUNDED"] as const;
-export const SOURCES = ["WEBSITE", "WHATSAPP", "ADMIN"] as const;
+export const SOURCES = ["WEBSITE", "WHATSAPP", "ADMIN", "SHOPIFY"] as const;
 export const PAGE_SIZE = 25;
 
 export type OrderFilters = { q: string; status: string; method: string; pay: string; source: string; from: string; to: string; page: number };

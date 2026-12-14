@@ -1,0 +1,97 @@
+{%- comment -%}
+  Home hero: headline, subtitle, button, and the product slider in the arch frame.
+  Leave a text box empty to use the built-in English/Arabic text from the language files.
+{%- endcomment -%}
+{%- liquid
+  assign slider_collection = section.settings.collection
+  if slider_collection == blank
+    assign slider_collection = collections['all']
+  endif
+  assign max = section.settings.count
+  assign slides = 0
+  for p in slider_collection.products limit: max
+    if p.featured_media and p.price_max > 0
+      assign slides = slides | plus: 1
+    endif
+  endfor
+-%}
+<section class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      {%- if section.settings.eyebrow != blank -%}<p class="hero__eyebrow rise">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h1 class="rise rise--1">{% if section.settings.title != blank %}{{ section.settings.title | escape }}{% else %}{{ 'home.hero_title' | t }}{% endif %}</h1>
+      <p class="hero__sub rise rise--2">{% if section.settings.subtitle != blank %}{{ section.settings.subtitle | escape }}{% else %}{{ 'home.hero_subtitle' | t }}{% endif %}</p>
+      <div class="rise rise--3">
+        <a class="btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+          {% if section.settings.button_label != blank %}{{ section.settings.button_label | escape }}{% else %}{{ 'home.hero_cta' | t }}{% endif %}
+          {% render 'icon-arrow' %}
+        </a>
+      </div>
+    </div>
+
+    {%- if slides > 0 -%}
+      <div class="slider" data-slider data-interval="{{ section.settings.interval | times: 1000 }}" role="region" aria-roledescription="carousel" aria-label="{{ 'slider.label' | t }}">
+        <div class="slider__glow" aria-hidden="true"></div>
+        <div class="slider__stage">
+          <div class="slider__spacer" aria-hidden="true"></div>
+          <div class="slider__spacer" aria-hidden="true"></div>
+          {%- assign i = 0 -%}
+          {%- for p in slider_collection.products limit: max -%}
+            {%- if p.featured_media and p.price_max > 0 -%}
+              {%- assign i = i | plus: 1 -%}
+              {%- assign img_alt = p.featured_media.alt | default: p.title -%}
+              <a class="slide{% if i == 1 %} is-active{% endif %}" href="{{ p.url }}" data-slide role="group" aria-roledescription="slide" aria-label="{{ i }} / {{ slides }}"{% if i != 1 %} tabindex="-1" aria-hidden="true"{% endif %}>
+                <span class="slide__frame">
+                  {%- if i == 1 -%}
+                    {{ p.featured_media | image_url: width: 900 | image_tag: widths: '450,700,900', sizes: '(min-width: 768px) 32rem, 90vw', loading: 'eager', fetchpriority: 'high', alt: img_alt }}
+                  {%- else -%}
+                    {{ p.featured_media | image_url: width: 900 | image_tag: widths: '450,700,900', sizes: '(min-width: 768px) 32rem, 90vw', loading: 'lazy', alt: img_alt }}
+                  {%- endif -%}
+                  {% render 'product-badge', product: p, extra_class: ' slide__badge' %}
+                </span>
+                <span class="slide__text">
+                  <span class="slide__name">{% render 'product-name', product: p %}</span>
+                  <span class="slide__price">{% if p.price_varies %}{{ 'products.from' | t }} {% endif %}{{ p.price_min | money }}</span>
+                </span>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {%- if slides > 1 -%}
+          <div class="slider__controls">
+            <button type="button" class="slider__arrow" data-slider-prev aria-label="{{ 'slider.prev' | t }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+            <div class="slider__dots">
+              {%- for n in (1..slides) -%}
+                <button type="button" class="slider__dot" data-slider-dot="{{ forloop.index0 }}" aria-label="{{ 'slider.go_to' | t: n: n }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+              {%- endfor -%}
+            </div>
+            <button type="button" class="slider__arrow" data-slider-next aria-label="{{ 'slider.next' | t }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <div class="slider" aria-hidden="true">
+        <div class="slider__glow"></div>
+        <div class="slide is-active" style="position:relative"><span class="slide__frame"><span class="placeholder">{% render 'logo-mark', class: '' %}</span></span></div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:sections.hero.settings.eyebrow.label" },
+    { "type": "text", "id": "title", "label": "t:sections.hero.settings.title.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "textarea", "id": "subtitle", "label": "t:sections.hero.settings.subtitle.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "text", "id": "button_label", "label": "t:sections.hero.settings.button_label.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "url", "id": "button_link", "label": "t:sections.hero.settings.button_link.label" },
+    { "type": "collection", "id": "collection", "label": "t:sections.hero.settings.collection.label" },
+    { "type": "range", "id": "count", "min": 2, "max": 10, "step": 1, "default": 6, "label": "t:sections.hero.settings.count.label" },
+    { "type": "range", "id": "interval", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5, "label": "t:sections.hero.settings.interval.label" }
+  ],
+  "presets": [{ "name": "t:sections.hero.name" }]
+}
+{% endschema %}

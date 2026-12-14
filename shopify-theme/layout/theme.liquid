@@ -1,0 +1,82 @@
+<!doctype html>
+{%- liquid
+  assign is_rtl = false
+  if request.locale.iso_code == 'ar'
+    assign is_rtl = true
+  endif
+-%}
+<html class="no-js" lang="{{ request.locale.iso_code }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_plum }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- else -%}
+      <link rel="icon" type="image/png" href="{{ 'logo-square.png' | asset_url }}">
+    {%- endif -%}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+    {% render 'meta-tags' %}
+
+    <style>
+      :root {
+        --c-blush: {{ settings.color_blush }};
+        --c-blush-100: {{ settings.color_blush | color_mix: '#ffffff', 50 }};
+        --c-cream: {{ settings.color_cream }};
+        --c-gold: {{ settings.color_gold }};
+        --c-plum: {{ settings.color_plum }};
+        --c-plum-700: {{ settings.color_plum | color_darken: 6 }};
+        --c-plum-500: {{ settings.color_plum | color_lighten: 12 }};
+        --c-plum-300: {{ settings.color_plum | color_lighten: 25 }};
+        --f-sans: "Inter", "Cairo", system-ui, sans-serif;
+        --f-display: "Playfair Display", "Cairo", Georgia, serif;
+      }
+    </style>
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    <script>document.documentElement.classList.remove('no-js');</script>
+    <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ template.name | handle }}">
+    <a class="skip-link" href="#main">{{ 'accessibility.skip_to_content' | t }}</a>
+    {% sections 'header-group' %}
+
+    <main id="main" role="main" tabindex="-1" style="min-height:60vh">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+    {% render 'whatsapp-button' %}
+
+    <div class="toast" id="cart-toast" role="status" aria-live="polite">
+      <span data-toast-text>{{ 'products.added' | t }}</span>
+      <a href="{{ routes.cart_url }}">{{ 'products.view_cart' | t }}</a>
+    </div>
+
+    <script>
+      window.meltyStrings = {
+        added: {{ 'products.added' | t | json }},
+        error: {{ 'products.add_error' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        addToCart: {{ 'products.add_to_cart' | t | json }}
+      };
+      window.meltyRoutes = { cartAdd: {{ routes.cart_add_url | append: '.js' | json }}, cart: {{ routes.cart_url | json }} };
+    </script>
+  </body>
+</html>
