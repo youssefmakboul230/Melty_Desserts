@@ -1,4 +1,4 @@
 {
-  "sections": { "main": { "type": "main-collection", "settings": { "per_page": 24, "chips": ["chocolates", "cookie-pops", "candy", "dried-fruits"] } } },
+  "sections": { "main": { "type": "main-collection", "settings": { "per_page": 48, "chips": ["chocolates", "cookie-pops", "candy", "dried-fruits"] } } },
   "order": ["main"]
 }
