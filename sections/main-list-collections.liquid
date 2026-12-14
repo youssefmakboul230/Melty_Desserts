@@ -1,0 +1,18 @@
+<div class="container">
+  <div class="page-head"><h1>{{ 'nav.categories' | t }}</h1></div>
+  <div class="grid">
+    {%- for c in collections -%}
+      {%- unless c.handle == 'frontpage' or c.products_count == 0 -%}
+        <a class="coll-card" href="{{ c.url }}">
+          {%- assign img = c.featured_image | default: c.products.first.featured_media -%}
+          {%- if img -%}{{ img | image_url: width: 600 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+          <span>{% if c.handle == 'all' %}{{ 'general.all' | t }}{% else %}{% render 'collection-name', collection: c %}{% endif %}</span>
+        </a>
+      {%- endunless -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{ "name": "t:sections.main_list_collections.name", "settings": [] }
+{% endschema %}

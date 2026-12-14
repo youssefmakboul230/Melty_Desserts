@@ -1,0 +1,38 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Melty Desserts",
+    "theme_version": "1.0.0",
+    "theme_author": "Melty Desserts",
+    "theme_documentation_url": "https://github.com/youssefmakboul230/melty_desserts/tree/main/shopify-theme",
+    "theme_support_url": "https://github.com/youssefmakboul230/melty_desserts"
+  },
+  {
+    "name": "t:settings_schema.brand.name",
+    "settings": [
+      { "type": "image_picker", "id": "logo", "label": "t:settings_schema.brand.settings.logo.label", "info": "t:settings_schema.brand.settings.logo.info" },
+      { "type": "image_picker", "id": "favicon", "label": "t:settings_schema.brand.settings.favicon.label" },
+      { "type": "image_picker", "id": "share_image", "label": "t:settings_schema.brand.settings.share_image.label" }
+    ]
+  },
+  {
+    "name": "t:settings_schema.colors.name",
+    "settings": [
+      { "type": "color", "id": "color_plum", "default": "#4B1D3F", "label": "t:settings_schema.colors.settings.plum.label" },
+      { "type": "color", "id": "color_blush", "default": "#F7D9E3", "label": "t:settings_schema.colors.settings.blush.label" },
+      { "type": "color", "id": "color_cream", "default": "#FFF9F6", "label": "t:settings_schema.colors.settings.cream.label" },
+      { "type": "color", "id": "color_gold", "default": "#B98A52", "label": "t:settings_schema.colors.settings.gold.label" }
+    ]
+  },
+  {
+    "name": "t:settings_schema.contact.name",
+    "settings": [
+      { "type": "text", "id": "whatsapp_number", "default": "+201132803424", "label": "t:settings_schema.contact.settings.whatsapp.label" },
+      { "type": "checkbox", "id": "show_whatsapp_button", "default": true, "label": "t:settings_schema.contact.settings.show_whatsapp_button.label" },
+      { "type": "text", "id": "phone", "default": "+201132803424", "label": "t:settings_schema.contact.settings.phone.label" },
+      { "type": "text", "id": "email", "default": "melty.desserts.eg@gmail.com", "label": "t:settings_schema.contact.settings.email.label" },
+      { "type": "text", "id": "social_instagram", "default": "https://www.instagram.com/melty_desserts2026", "label": "Instagram" },
+      { "type": "text", "id": "social_facebook", "default": "https://www.facebook.com/share/1GC3Z7HNoD/", "label": "Facebook" }
+    ]
+  }
+]

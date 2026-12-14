@@ -1,0 +1,41 @@
+{%- liquid
+  assign c = section.settings.collection
+  if c == blank
+    assign c = collections['all']
+  endif
+-%}
+{%- if c.products_count > 0 -%}
+<section class="section{% if section.settings.plum %} section--plum on-plum{% endif %}" id="s-{{ section.id }}" aria-labelledby="t-{{ section.id }}">
+  <div class="container">
+    <div class="section__head reveal">
+      <h2 id="t-{{ section.id }}">
+        {%- if section.settings.title != blank -%}{{ section.settings.title | escape }}{%- elsif section.settings.collection != blank -%}{% render 'collection-name', collection: c %}{%- else -%}{{ 'home.featured' | t }}{%- endif -%}
+      </h2>
+      {%- if section.settings.show_view_all -%}<a href="{{ c.url }}">{{ 'general.view_all' | t }} {% render 'icon-arrow' %}</a>{%- endif -%}
+    </div>
+    <div class="grid">
+      {%- for product in c.products limit: section.settings.count -%}
+        {%- if forloop.index <= 4 and section.index == 1 -%}
+          {% render 'product-card', product: product, loading: 'eager' %}
+        {%- else -%}
+          {% render 'product-card', product: product %}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.featured_collection.name",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.featured_collection.settings.title.label", "info": "t:sections.featured_collection.settings.title.info" },
+    { "type": "collection", "id": "collection", "label": "t:sections.featured_collection.settings.collection.label" },
+    { "type": "range", "id": "count", "min": 2, "max": 16, "step": 1, "default": 8, "label": "t:sections.featured_collection.settings.count.label" },
+    { "type": "checkbox", "id": "show_view_all", "default": true, "label": "t:sections.featured_collection.settings.show_view_all.label" },
+    { "type": "checkbox", "id": "plum", "default": false, "label": "t:sections.common.plum_background" }
+  ],
+  "presets": [{ "name": "t:sections.featured_collection.name" }]
+}
+{% endschema %}

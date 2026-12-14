@@ -1,0 +1,4 @@
+{
+  "sections": { "main": { "type": "main-about", "settings": {} }, "why": { "type": "features", "settings": { "title": "", "plum": true } } },
+  "order": ["main", "why"]
+}

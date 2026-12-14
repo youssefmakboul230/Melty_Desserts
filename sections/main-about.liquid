@@ -1,0 +1,11 @@
+{%- comment -%} About page. If the page in Shopify has no text, the built-in English/Arabic brand text is shown. {%- endcomment -%}
+<div class="container">
+  <div class="page-head"><h1>{% if page.content != blank %}{{ page.title | escape }}{% else %}{{ 'about.title' | t }}{% endif %}</h1></div>
+  <div class="rte" style="max-width:48rem;font-size:1.1rem">
+    {%- if page.content != blank -%}{{ page.content }}{%- else -%}<p>{{ 'about.body' | t }}</p>{%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{ "name": "t:sections.main_about.name", "settings": [] }
+{% endschema %}

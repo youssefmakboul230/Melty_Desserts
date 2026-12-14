@@ -1,0 +1,14 @@
+{%- comment -%}
+  Translates a variant option value (e.g. "Small", "Large · 16 pops") using locales/*.json "option_values".
+  Unknown values are shown as they are.
+{%- endcomment -%}
+{%- liquid
+  assign h = value | handleize
+  assign key = 'option_values.' | append: h
+  assign tr = key | t
+  if tr contains 'translation missing' or tr contains 'option_values.'
+    echo value | escape
+  else
+    echo tr
+  endif
+-%}

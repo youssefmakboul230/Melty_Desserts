@@ -1,0 +1,33 @@
+{%- comment -%}
+  Price line. Products with price 0 show "Price coming soon".
+  Usage: {% render 'price', product: product %} or {% render 'price', product: product, variant: v, size: 'lg' %}
+{%- endcomment -%}
+{%- liquid
+  assign show_from = false
+  if variant == blank and product.price_varies
+    assign show_from = true
+  endif
+  if variant != blank
+    assign now = variant.price
+    assign was = variant.compare_at_price
+  else
+    assign now = product.price_min
+    assign was = product.compare_at_price_min
+  endif
+-%}
+{%- if product.price_max == 0 -%}
+  <p class="price__soon">{{ 'products.price_soon' | t }}</p>
+{%- else -%}
+  <p class="price{% if size == 'lg' %} price--lg{% endif %}" data-price>
+    {%- if show_from -%}<span class="price__from">{{ 'products.from' | t }}</span>{%- endif -%}
+    <span class="price__now" data-price-now>{{ now | money }}</span>
+    {%- if was > now -%}
+      {%- assign off = was | minus: now | times: 100.0 | divided_by: was | round -%}
+      <s class="price__was" data-price-was>{{ was | money }}</s>
+      <span class="price__off" data-price-off>{{ 'products.off' | t: percent: off }}</span>
+    {%- else -%}
+      <s class="price__was" data-price-was hidden></s>
+      <span class="price__off" data-price-off hidden></span>
+    {%- endif -%}
+  </p>
+{%- endif -%}

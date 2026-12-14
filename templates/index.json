@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": { "eyebrow": "", "title": "", "subtitle": "", "button_label": "", "button_link": "shopify://collections/all", "count": 8, "interval": 5 }
+    },
+    "categories": {
+      "type": "category-strip",
+      "settings": { "collections": ["chocolates", "cookie-pops", "candy", "dried-fruits"] }
+    },
+    "offers": {
+      "type": "featured-collection",
+      "settings": { "title": "", "collection": "offers", "count": 4, "show_view_all": true, "plum": false }
+    },
+    "best-sellers": {
+      "type": "featured-collection",
+      "settings": { "title": "", "collection": "best-sellers", "count": 4, "show_view_all": true, "plum": false }
+    },
+    "new-arrivals": {
+      "type": "featured-collection",
+      "settings": { "title": "", "collection": "new-arrivals", "count": 4, "show_view_all": true, "plum": false }
+    }
+  },
+  "order": ["hero", "categories", "offers", "best-sellers", "new-arrivals"]
+}

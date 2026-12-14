@@ -1,0 +1,57 @@
+{%- liquid
+  assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
+-%}
+<footer class="site-footer on-plum">
+  <div class="container site-footer__grid">
+    <div>
+      {% render 'logo' %}
+      <p class="site-footer__about">
+        {%- if section.settings.about != blank -%}{{ section.settings.about | escape }}{%- else -%}{{ 'footer.about' | t }}{%- endif -%}
+      </p>
+      {% render 'social-icons' %}
+      {% render 'lang-switch', form_id: 'lang-footer' %}
+    </div>
+    <nav aria-label="{{ 'footer.explore' | t }}">
+      <h2>{{ 'footer.explore' | t }}</h2>
+      <ul>
+        {%- if section.settings.menu != blank and section.settings.menu.links.size > 0 -%}
+          {%- for link in section.settings.menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        {%- else -%}
+          <li><a href="{{ routes.all_products_collection_url }}">{{ 'nav.shop' | t }}</a></li>
+          <li><a href="{{ routes.collections_url }}">{{ 'nav.categories' | t }}</a></li>
+          <li><a href="{{ routes.root_url | append: '/pages/about' | replace: '//', '/' }}">{{ 'nav.about' | t }}</a></li>
+          <li><a href="{{ routes.root_url | append: '/pages/contact' | replace: '//', '/' }}">{{ 'nav.contact' | t }}</a></li>
+          <li><a href="{{ routes.cart_url }}">{{ 'nav.cart' | t }}</a></li>
+          <li><a href="{{ routes.account_url }}">{{ 'nav.track' | t }}</a></li>
+        {%- endif -%}
+        {%- for policy in shop.policies -%}
+          <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+    <div>
+      <h2>{{ 'footer.contact' | t }}</h2>
+      <ul>
+        {%- if wa != blank -%}<li><a href="https://wa.me/{{ wa }}" dir="ltr">{{ 'footer.whatsapp' | t }}: +{{ wa }}</a></li>{%- endif -%}
+        {%- if settings.phone != blank -%}<li><a href="tel:{{ settings.phone | remove: ' ' }}" dir="ltr">{{ 'footer.phone' | t }}: {{ settings.phone | escape }}</a></li>{%- endif -%}
+        {%- if settings.email != blank -%}<li><a href="mailto:{{ settings.email }}">{{ settings.email | escape }}</a></li>{%- endif -%}
+        {%- if settings.social_instagram != blank -%}<li><a href="{{ settings.social_instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a></li>{%- endif -%}
+        {%- if settings.social_facebook != blank -%}<li><a href="{{ settings.social_facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a></li>{%- endif -%}
+      </ul>
+    </div>
+  </div>
+  {%- assign year = 'now' | date: '%Y' -%}
+  <div class="site-footer__bottom">{{ 'footer.rights' | t: year: year }}</div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "settings": [
+    { "type": "textarea", "id": "about", "label": "t:sections.footer.settings.about.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "link_list", "id": "menu", "label": "t:sections.footer.settings.menu.label", "info": "t:sections.footer.settings.menu.info" }
+  ]
+}
+{% endschema %}

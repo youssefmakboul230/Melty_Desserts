@@ -1,0 +1,12 @@
+{%- comment -%}
+  Product name in the shopper's language. On Arabic pages the metafield custom.name_ar wins
+  (filled by the product CSV import); otherwise Shopify's own title (or its Translate & Adapt translation).
+  Usage: {% render 'product-name', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign n = product.title
+  if request.locale.iso_code == 'ar' and product.metafields.custom.name_ar != blank
+    assign n = product.metafields.custom.name_ar.value
+  endif
+  echo n | escape
+-%}

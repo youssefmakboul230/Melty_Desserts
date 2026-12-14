@@ -1,0 +1,9 @@
+<div class="container empty">
+  <h2>{{ 'general.not_found' | t }}</h2>
+  <p>{{ 'general.not_found_hint' | t }}</p>
+  <a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'general.back_to_shop' | t }}</a>
+</div>
+
+{% schema %}
+{ "name": "t:sections.main_404.name", "settings": [] }
+{% endschema %}
