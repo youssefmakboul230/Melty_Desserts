@@ -2,32 +2,24 @@
   "sections": {
     "hero": {
       "type": "hero",
-      "settings": { "eyebrow": "", "title": "", "subtitle": "", "button_label": "", "button_link": "shopify://collections/all", "count": 6, "interval": 5 }
+      "settings": { "eyebrow": "", "title": "", "subtitle": "", "button_label": "", "button_link": "shopify://collections/all", "count": 8, "interval": 5 }
     },
     "categories": {
       "type": "category-strip",
       "settings": { "collections": ["chocolates", "cookie-pops", "candy", "dried-fruits"] }
     },
-    "candy": {
+    "offers": {
       "type": "featured-collection",
-      "settings": { "title": "", "collection": "candy", "count": 8, "show_view_all": true, "plum": false }
+      "settings": { "title": "", "collection": "offers", "count": 4, "show_view_all": true, "plum": false }
     },
-    "chocolates": {
+    "best-sellers": {
       "type": "featured-collection",
-      "settings": { "title": "", "collection": "chocolates", "count": 8, "show_view_all": true, "plum": false }
+      "settings": { "title": "", "collection": "best-sellers", "count": 4, "show_view_all": true, "plum": false }
     },
-    "why": {
-      "type": "features",
-      "settings": { "title": "", "plum": true }
-    },
-    "more": {
+    "new-arrivals": {
       "type": "featured-collection",
-      "settings": { "title": "", "collection": "cookie-pops", "count": 4, "show_view_all": true, "plum": false }
-    },
-    "dried": {
-      "type": "featured-collection",
-      "settings": { "title": "", "collection": "dried-fruits", "count": 4, "show_view_all": true, "plum": false }
+      "settings": { "title": "", "collection": "new-arrivals", "count": 4, "show_view_all": true, "plum": false }
     }
   },
-  "order": ["hero", "categories", "candy", "chocolates", "why", "more", "dried"]
+  "order": ["hero", "categories", "offers", "best-sellers", "new-arrivals"]
 }

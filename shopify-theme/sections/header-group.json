@@ -7,7 +7,7 @@
       "settings": {
         "announcement": "",
         "use_default_links": true,
-        "collection_links": ["chocolates", "cookie-pops", "candy", "dried-fruits"],
+        "collection_links": ["offers", "best-sellers", "new-arrivals"],
         "menu": "main-menu"
       }
     }
