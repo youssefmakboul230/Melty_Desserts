@@ -1,0 +1,48 @@
+name: Shopify theme branch
+# Shopify's GitHub connection needs the theme files at the ROOT of a branch. This keeps the branch `shopify-theme`
+# equal to the folder shopify-theme/ on main. Shopify then picks up every change automatically.
+# Settings that are changed in Shopify's theme editor are saved by Shopify as commits on `shopify-theme`
+# (config/settings_data.json and the templates/sections *.json files). Those files are kept when they already
+# exist on the branch, so a push from main never wipes what was customised in the editor.
+on:
+  push:
+    branches: [main]
+    paths: ["shopify-theme/**", ".github/workflows/shopify-theme.yml"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: shopify-theme-branch, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: src }
+      - name: Check out the theme branch (or start it)
+        run: |
+          git clone --no-checkout "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" theme
+          cd theme
+          if git ls-remote --exit-code --heads origin shopify-theme >/dev/null; then
+            git checkout shopify-theme
+          else
+            git checkout --orphan shopify-theme
+            git rm -rf --quiet . || true
+          fi
+      - name: Copy the theme, keeping settings made in the Shopify editor
+        run: |
+          cd theme
+          KEEP=$(mktemp -d)
+          for f in config/settings_data.json templates/*.json sections/*-group.json; do
+            [ -f "$f" ] && mkdir -p "$KEEP/$(dirname "$f")" && cp "$f" "$KEEP/$f"
+          done
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R ../src/shopify-theme/. .
+          cp -R "$KEEP/." . 2>/dev/null || true
+      - name: Commit and push
+        run: |
+          cd theme
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Theme branch already up to date"; exit 0; fi
+          git commit -m "Sync theme from main (${GITHUB_SHA::7})"
+          git push origin shopify-theme

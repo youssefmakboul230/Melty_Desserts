@@ -2357,6 +2357,7 @@ export type Database = {
         Returns: Json
       }
       has_permission: { Args: { p: string }; Returns: boolean }
+      import_shopify_order: { Args: { p: Json }; Returns: Json }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trusted_context: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -2434,7 +2435,7 @@ export type Database = {
       }
     }
     Enums: {
-      order_source: "WEBSITE" | "WHATSAPP" | "ADMIN"
+      order_source: "WEBSITE" | "WHATSAPP" | "ADMIN" | "SHOPIFY"
       order_status:
         | "AWAITING_PAYMENT"
         | "AWAITING_PAYMENT_VERIFICATION"
@@ -2580,7 +2581,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      order_source: ["WEBSITE", "WHATSAPP", "ADMIN"],
+      order_source: ["WEBSITE", "WHATSAPP", "ADMIN", "SHOPIFY"],
       order_status: [
         "AWAITING_PAYMENT",
         "AWAITING_PAYMENT_VERIFICATION",

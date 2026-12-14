@@ -1,0 +1,26 @@
+{%- comment -%} Product card, same as the website's: square photo, badge, name, price. {%- endcomment -%}
+{%- liquid
+  assign img = product.featured_media
+  assign sold_out = false
+  assign img_alt = img.alt | default: product.title
+  assign img_loading = loading | default: 'lazy'
+  if product.available == false and product.price_max > 0
+    assign sold_out = true
+  endif
+-%}
+<article class="card{% if sold_out %} card--soldout{% endif %}">
+  <div class="card__media">
+    {%- if img -%}
+      {{ img | image_url: width: 600 | image_tag: widths: '300,450,600', sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw', loading: img_loading, alt: img_alt }}
+    {%- else -%}
+      <div class="placeholder-img">{% render 'logo-mark', class: '' %}<span>{{ 'products.no_image' | t }}</span></div>
+    {%- endif -%}
+    {% render 'product-badge', product: product %}
+  </div>
+  <div class="card__body">
+    <h3 class="card__title">
+      <a href="{{ product.url }}">{% render 'product-name', product: product %}</a>
+    </h3>
+    <div class="card__price">{% render 'price', product: product %}</div>
+  </div>
+</article>

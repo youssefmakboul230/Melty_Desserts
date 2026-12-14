@@ -1,0 +1,16 @@
+{%- comment -%}
+  Switches between English and Arabic (needs Arabic added in Settings > Languages and published).
+  Renders a small form per other language; Shopify keeps the shopper on the same page.
+{%- endcomment -%}
+{%- if localization.available_languages.size > 1 -%}
+  {%- form 'localization', class: 'lang-switch', id: form_id -%}
+    {%- for language in localization.available_languages -%}
+      {%- unless language.iso_code == request.locale.iso_code -%}
+        <button type="submit" name="language_code" value="{{ language.iso_code }}" class="btn btn--ghost" lang="{{ language.iso_code }}" hreflang="{{ language.iso_code }}">
+          {%- if language.iso_code == 'ar' -%}العربية{%- elsif language.iso_code == 'en' -%}English{%- else -%}{{ language.endonym_name | capitalize }}{%- endif -%}
+        </button>
+      {%- endunless -%}
+    {%- endfor -%}
+    <input type="hidden" name="return_to" value="{{ request.path }}">
+  {%- endform -%}
+{%- endif -%}

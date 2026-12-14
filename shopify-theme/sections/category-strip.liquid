@@ -1,0 +1,23 @@
+<section class="cat-strip" aria-label="{{ 'nav.categories' | t }}">
+  <ul class="container">
+    {%- for c in section.settings.collections -%}
+      <li><a href="{{ c.url }}">{% render 'collection-name', collection: c %}</a></li>
+    {%- else -%}
+      {%- for c in collections limit: 8 -%}
+        {%- unless c.handle == 'all' or c.handle == 'frontpage' -%}
+          <li><a href="{{ c.url }}">{% render 'collection-name', collection: c %}</a></li>
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.category_strip.name",
+  "settings": [
+    { "type": "collection_list", "id": "collections", "label": "t:sections.category_strip.settings.collections.label", "limit": 10 }
+  ],
+  "presets": [{ "name": "t:sections.category_strip.name" }]
+}
+{% endschema %}

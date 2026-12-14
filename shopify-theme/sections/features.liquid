@@ -1,0 +1,37 @@
+{%- comment -%} "Why choose Melty Desserts": four short points. Built-in text in both languages when no blocks are added. {%- endcomment -%}
+<section class="section{% if section.settings.plum %} section--plum on-plum{% endif %}">
+  <div class="container">
+    <div class="richtext reveal"><h2>{% if section.settings.title != blank %}{{ section.settings.title | escape }}{% else %}{{ 'features.title' | t }}{% endif %}</h2></div>
+    <div class="features">
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in section.blocks -%}
+          <div class="feature reveal" {{ block.shopify_attributes }}><h3>{{ block.settings.title | escape }}</h3><p>{{ block.settings.text | escape }}</p></div>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for n in (1..4) -%}
+          {%- assign tk = 'features.item_' | append: n | append: '_title' -%}
+          {%- assign bk = 'features.item_' | append: n | append: '_text' -%}
+          <div class="feature reveal"><h3>{{ tk | t }}</h3><p>{{ bk | t }}</p></div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.features.name",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:sections.features.settings.title.label", "info": "t:sections.common.blank_uses_default" },
+    { "type": "checkbox", "id": "plum", "default": true, "label": "t:sections.common.plum_background" }
+  ],
+  "blocks": [
+    { "type": "feature", "name": "t:sections.features.blocks.feature.name", "settings": [
+      { "type": "text", "id": "title", "label": "t:sections.features.blocks.feature.settings.title.label" },
+      { "type": "text", "id": "text", "label": "t:sections.features.blocks.feature.settings.text.label" }
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "t:sections.features.name" }]
+}
+{% endschema %}

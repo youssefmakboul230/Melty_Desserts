@@ -1,0 +1,242 @@
+{
+  "settings_schema": {
+    "brand": {
+      "name": "Brand",
+      "settings": {
+        "logo": {
+          "label": "Logo image",
+          "info": "Optional. Leave empty to use the built-in Melty Desserts logo."
+        },
+        "favicon": {
+          "label": "Browser tab icon"
+        },
+        "share_image": {
+          "label": "Image shown when the site is shared"
+        }
+      }
+    },
+    "colors": {
+      "name": "Colours",
+      "settings": {
+        "plum": {
+          "label": "Plum (main)"
+        },
+        "blush": {
+          "label": "Blush (pink)"
+        },
+        "cream": {
+          "label": "Cream (background)"
+        },
+        "gold": {
+          "label": "Gold (offers)"
+        }
+      }
+    },
+    "contact": {
+      "name": "Contact and social",
+      "settings": {
+        "whatsapp": {
+          "label": "WhatsApp number (with country code)"
+        },
+        "show_whatsapp_button": {
+          "label": "Show the floating WhatsApp button"
+        },
+        "phone": {
+          "label": "Phone"
+        },
+        "email": {
+          "label": "Email"
+        }
+      }
+    }
+  },
+  "sections": {
+    "common": {
+      "blank_uses_default": "Leave empty to use the built-in English and Arabic text.",
+      "plum_background": "Plum background"
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "announcement": {
+          "label": "Announcement bar",
+          "info": "Optional line above the header, for example when you are closed for the day."
+        },
+        "use_default_links": {
+          "label": "Use the built-in links (Shop, categories, About, Contact, Track order)"
+        },
+        "collection_links": {
+          "label": "Categories shown in the header"
+        },
+        "menu": {
+          "label": "Menu (used when the built-in links are off)"
+        }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "about": {
+          "label": "Short brand line"
+        },
+        "menu": {
+          "label": "Footer menu",
+          "info": "Optional. Leave empty for the built-in links."
+        }
+      }
+    },
+    "hero": {
+      "name": "Hero with product slider",
+      "settings": {
+        "eyebrow": {
+          "label": "Small line above the headline"
+        },
+        "title": {
+          "label": "Headline"
+        },
+        "subtitle": {
+          "label": "Subtitle"
+        },
+        "button_label": {
+          "label": "Button text"
+        },
+        "button_link": {
+          "label": "Button link"
+        },
+        "collection": {
+          "label": "Products in the slider (empty = all products)"
+        },
+        "count": {
+          "label": "Number of products in the slider"
+        },
+        "interval": {
+          "label": "Time per product"
+        }
+      }
+    },
+    "category_strip": {
+      "name": "Category strip",
+      "settings": {
+        "collections": {
+          "label": "Categories"
+        }
+      }
+    },
+    "promo": {
+      "name": "Offer banner",
+      "settings": {
+        "title": {
+          "label": "Title"
+        },
+        "body": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button text"
+        },
+        "link": {
+          "label": "Button link"
+        }
+      }
+    },
+    "featured_collection": {
+      "name": "Product row",
+      "settings": {
+        "title": {
+          "label": "Title",
+          "info": "Leave empty to use the category name."
+        },
+        "collection": {
+          "label": "Category"
+        },
+        "count": {
+          "label": "Number of products"
+        },
+        "show_view_all": {
+          "label": "Show “View all”"
+        }
+      }
+    },
+    "rich_text": {
+      "name": "Brand text",
+      "settings": {
+        "title": {
+          "label": "Title"
+        },
+        "text": {
+          "label": "Text"
+        }
+      }
+    },
+    "features": {
+      "name": "Why choose us",
+      "settings": {
+        "title": {
+          "label": "Title"
+        }
+      },
+      "blocks": {
+        "feature": {
+          "name": "Point",
+          "settings": {
+            "title": {
+              "label": "Title"
+            },
+            "text": {
+              "label": "Text"
+            }
+          }
+        }
+      }
+    },
+    "contact_form": {
+      "name": "Contact form"
+    },
+    "main_product": {
+      "name": "Product",
+      "settings": {
+        "show_related": {
+          "label": "Show “You may also like”"
+        }
+      }
+    },
+    "main_collection": {
+      "name": "Category page",
+      "settings": {
+        "per_page": {
+          "label": "Products per page"
+        },
+        "chips": {
+          "label": "Category buttons above the products"
+        }
+      }
+    },
+    "main_list_collections": {
+      "name": "All categories"
+    },
+    "main_cart": {
+      "name": "Cart"
+    },
+    "main_page": {
+      "name": "Page"
+    },
+    "main_about": {
+      "name": "About page"
+    },
+    "main_search": {
+      "name": "Search"
+    },
+    "main_404": {
+      "name": "Page not found"
+    },
+    "main_blog": {
+      "name": "Blog"
+    },
+    "main_article": {
+      "name": "Article"
+    },
+    "main_password": {
+      "name": "Password page"
+    }
+  }
+}

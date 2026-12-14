@@ -1,0 +1,28 @@
+{%- liquid
+  assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
+-%}
+<div class="container">
+  <div class="page-head">
+    <h1>{{ 'contact.title' | t }}</h1>
+    <p>{{ 'contact.intro' | t }}</p>
+  </div>
+  {%- if wa != blank -%}
+    <p style="margin-bottom:1.5rem"><a class="btn" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener noreferrer">{% render 'icon-whatsapp' %} {{ 'general.whatsapp_chat' | t }}</a></p>
+  {%- endif -%}
+  {%- form 'contact', class: 'form-card' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="notice" role="status">{{ 'contact.success' | t }}</p>
+    {%- elsif form.errors -%}
+      <div class="notice notice--error" role="alert">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+    <label class="field"><span>{{ 'contact.name' | t }}</span><input type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}"></label>
+    <label class="field"><span>{{ 'contact.phone' | t }}</span><input type="tel" name="contact[phone]" autocomplete="tel" dir="ltr" value="{{ form.phone }}"></label>
+    <label class="field"><span>{{ 'contact.email' | t }}</span><input type="email" name="contact[email]" autocomplete="email" required dir="ltr" value="{{ form.email }}"></label>
+    <label class="field"><span>{{ 'contact.message' | t }}</span><textarea name="contact[body]" required>{{ form.body }}</textarea></label>
+    <button type="submit" class="btn">{{ 'contact.send' | t }}</button>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{ "name": "t:sections.contact_form.name", "settings": [], "presets": [{ "name": "t:sections.contact_form.name" }] }
+{% endschema %}

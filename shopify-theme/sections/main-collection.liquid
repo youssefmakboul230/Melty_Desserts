@@ -1,0 +1,62 @@
+{%- liquid
+  assign per_page = section.settings.per_page
+-%}
+<div class="container">
+  <div class="page-head">
+    <h1>{% if collection.handle == 'all' %}{{ 'nav.shop' | t }}{% else %}{% render 'collection-name', collection: collection %}{% endif %}</h1>
+    {%- if collection.description != blank and request.locale.iso_code != 'ar' -%}<div class="rte muted" style="margin-top:.75rem">{{ collection.description }}</div>{%- endif -%}
+  </div>
+
+  {%- paginate collection.products by per_page -%}
+    <div class="toolbar">
+      <nav class="chips" aria-label="{{ 'nav.categories' | t }}">
+        <a class="chip" href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>{{ 'general.all' | t }}</a>
+        {%- for c in section.settings.chips -%}
+          <a class="chip" href="{{ c.url }}"{% if c.handle == collection.handle %} aria-current="page"{% endif %}>{% render 'collection-name', collection: c %}</a>
+        {%- endfor -%}
+      </nav>
+      {%- if collection.sort_options.size > 0 -%}
+        <form method="get">
+          <label class="sr-only" for="sort-{{ section.id }}">{{ 'collections.sort_by' | t }}</label>
+          <select class="select" id="sort-{{ section.id }}" name="sort_by" onchange="this.form.submit()">
+            {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+            {%- endfor -%}
+          </select>
+          <noscript><button class="btn btn--ghost" type="submit">{{ 'collections.apply' | t }}</button></noscript>
+        </form>
+      {%- endif -%}
+    </div>
+
+    {%- if collection.products.size > 0 -%}
+      <div class="grid">
+        {%- for product in collection.products -%}
+          {%- if forloop.index <= 4 -%}{% render 'product-card', product: product, loading: 'eager' %}{%- else -%}{% render 'product-card', product: product %}{%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="empty"><h2>{{ 'collections.empty' | t }}</h2><a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'general.back_to_shop' | t }}</a></div>
+    {%- endif -%}
+
+    {%- if paginate.pages > 1 -%}
+      <nav class="pagination" aria-label="{{ 'general.pagination' | t }}">
+        {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" aria-label="{{ 'general.previous' | t }}"><span class="flip-rtl">←</span></a>{%- endif -%}
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>{%- elsif part.title == paginate.current_page -%}<span class="current" aria-current="page">{{ part.title }}</span>{%- else -%}<span>{{ part.title }}</span>{%- endif -%}
+        {%- endfor -%}
+        {%- if paginate.next -%}<a href="{{ paginate.next.url }}" aria-label="{{ 'general.next' | t }}"><span class="flip-rtl">→</span></a>{%- endif -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_collection.name",
+  "settings": [
+    { "type": "range", "id": "per_page", "min": 8, "max": 48, "step": 4, "default": 24, "label": "t:sections.main_collection.settings.per_page.label" },
+    { "type": "collection_list", "id": "chips", "label": "t:sections.main_collection.settings.chips.label", "limit": 8 }
+  ]
+}
+{% endschema %}

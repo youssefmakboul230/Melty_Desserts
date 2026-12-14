@@ -1,0 +1,6 @@
+{%- liquid
+  assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-'
+-%}
+{%- if settings.show_whatsapp_button and wa != blank -%}
+  <a class="wa-float" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener noreferrer" aria-label="{{ 'general.whatsapp_chat' | t }}">{% render 'icon-whatsapp' %}</a>
+{%- endif -%}

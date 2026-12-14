@@ -96,7 +96,8 @@
       "sources": {
         "WEBSITE": "Website",
         "WHATSAPP": "WhatsApp",
-        "ADMIN": "Admin"
+        "ADMIN": "Admin",
+        "SHOPIFY": "Shopify"
       }
     },
     "order": {

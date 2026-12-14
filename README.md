@@ -6,6 +6,7 @@ E-commerce site, ERP and admin dashboard for Melty Desserts.
 - [Admin guide (Arabic)](docs/ADMIN-GUIDE.md)
 - [Maintenance guide](docs/MAINTENANCE.md)
 - [WhatsApp setup](docs/WHATSAPP-SETUP.md)
+- [Shopify storefront setup (Arabic)](docs/SHOPIFY-SETUP.md): theme in `shopify-theme/`, products in `shopify/products-import.csv`, orders webhook `/api/shopify/webhook`
 - [Launch status](docs/MILESTONE-10.md)
 - [Project review](docs/FINAL-REVIEW.md)
 

@@ -1,0 +1,8 @@
+{%- comment -%} Collection name in the shopper's language (metafield custom.name_ar on Arabic pages). {%- endcomment -%}
+{%- liquid
+  assign n = collection.title
+  if request.locale.iso_code == 'ar' and collection.metafields.custom.name_ar != blank
+    assign n = collection.metafields.custom.name_ar.value
+  endif
+  echo n | escape
+-%}

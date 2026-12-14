@@ -1,0 +1,21 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="{% if request.locale.iso_code == 'ar' %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ 'gift_card.title' | t }} – {{ shop.name }}</title>
+    <style>:root{--c-blush:{{ settings.color_blush }};--c-cream:{{ settings.color_cream }};--c-plum:{{ settings.color_plum }};--c-plum-700:{{ settings.color_plum | color_darken: 6 }};--c-plum-500:{{ settings.color_plum | color_lighten: 12 }};--c-blush-100:#fbeaf0;--c-gold:{{ settings.color_gold }};--f-sans:system-ui,sans-serif;--f-display:Georgia,serif}</style>
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <main class="container empty">
+      <p style="display:flex;justify-content:center;margin-bottom:1.5rem">{% render 'logo' %}</p>
+      <h2>{{ 'gift_card.title' | t }}</h2>
+      <p style="font-size:2rem;font-weight:700;margin-top:1rem">{{ gift_card.balance | money }}</p>
+      {%- if gift_card.enabled == false or gift_card.expired -%}<p class="notice notice--error">{{ 'gift_card.disabled' | t }}</p>{%- endif -%}
+      <p style="margin-top:1rem" dir="ltr"><code style="font-size:1.25rem;letter-spacing:.1em">{{ gift_card.code | format_code }}</code></p>
+      <p style="margin-top:1.5rem"><a class="btn" href="{{ shop.url }}">{{ 'general.back_to_shop' | t }}</a></p>
+    </main>
+  </body>
+</html>

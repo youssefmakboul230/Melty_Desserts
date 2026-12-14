@@ -1,0 +1,17 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_plum": "#4B1D3F",
+      "color_blush": "#F7D9E3",
+      "color_cream": "#FFF9F6",
+      "color_gold": "#B98A52",
+      "whatsapp_number": "+201132803424",
+      "show_whatsapp_button": true,
+      "phone": "+201132803424",
+      "email": "melty.desserts.eg@gmail.com",
+      "social_instagram": "https://www.instagram.com/melty_desserts2026",
+      "social_facebook": "https://www.facebook.com/share/1GC3Z7HNoD/"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{%- comment -%} Product description in the shopper's language (metafield custom.description_ar on Arabic pages). {%- endcomment -%}
+{%- liquid
+  if request.locale.iso_code == 'ar' and product.metafields.custom.description_ar != blank
+    echo product.metafields.custom.description_ar.value | escape | newline_to_br
+  else
+    echo product.description
+  endif
+-%}
