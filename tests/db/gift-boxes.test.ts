@@ -17,7 +17,8 @@ beforeEach(async () => {
   zone = (await s.q<{ id: string }>("select id from public.delivery_zones limit 1")).rows[0].id;
   await db.exec("insert into public.products (slug) values ('milk-hearts'), ('dark-roses')");     // the empty placeholders the seed replaces
   await db.exec("insert into public.product_variants (product_id, sku, price) select id, 'OLD-' || slug, 0 from public.products where slug in ('milk-hearts', 'dark-roses')");
-  await db.exec("update public.inventory set quantity = 100 where variant_id in (select id from public.product_variants where sku like 'OLD-%')");     // leaves stock history, like production  await db.exec(seed);
+  await db.exec("update public.inventory set quantity = 100 where variant_id in (select id from public.product_variants where sku like 'OLD-%')");     // leaves stock history, like production
+  await db.exec(seed);
 });
 afterEach(async () => { await s.rollback(); });
 
