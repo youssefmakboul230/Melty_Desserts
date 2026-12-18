@@ -1,7 +1,10 @@
 "use client";
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { recoverFromStaleAssets } from "@/lib/chunk-recovery";
 
-export default function SiteError({ retry }: { error: unknown; retry: () => void }) {
+export default function SiteError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => { recoverFromStaleAssets(error); }, [error]);
   const t = useTranslations("Store.error");
   return (
     <div role="alert" className="mx-auto max-w-md space-y-4 px-4 py-24 text-center">

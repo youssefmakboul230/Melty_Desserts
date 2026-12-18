@@ -1,7 +1,10 @@
 "use client";
+import { useEffect } from "react";
+import { recoverFromStaleAssets } from "@/lib/chunk-recovery";
 
 /** Last resort when even the page frame fails. No translations or styles can be assumed here. */
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => { recoverFromStaleAssets(error); }, [error]);
   return (
     <html lang="en">
       <body style={{ fontFamily: "system-ui, sans-serif", background: "#FFF9F5", color: "#4B1D3F", textAlign: "center", padding: "15vh 1rem" }}>

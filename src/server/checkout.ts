@@ -59,7 +59,7 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) return { ok: false, error: "unavailable" };
   // The database also limits 5 orders per phone; this stops one sender inventing many phone numbers.
-  if (!(await allowAttempt("order", 15, 3600))) return { ok: false, error: "rate_limit" };
+  if (!(await allowAttempt("order", 40, 3600))) return { ok: false, error: "rate_limit" };
   try {
     const redeem = d.redeemPoints ?? 0;
     const loyal = redeem > 0 && d.loyaltyRef ? await verifiedLoyaltyCustomer([d.loyaltyRef], d.phone) : null;

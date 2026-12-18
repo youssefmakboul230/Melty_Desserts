@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "Melty Desserts", template: "%s | Melty Desserts" },
   description: "Premium chocolate and desserts.",
   applicationName: "Melty Desserts",
+  // Google Search Console "HTML tag" verification code (optional, set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION).
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: { siteName: "Melty Desserts", type: "website", images: [{ url: "/brand/og-2.png", width: 2400, height: 1260, alt: "Melty Desserts" }] },
   twitter: { card: "summary_large_image", images: ["/brand/og-2.png"] },
 };
