@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
+import { siteTrack } from "@/lib/tracking/analytics";
 import { getConsent, metaTrack } from "@/lib/tracking/meta";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
 import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions";
@@ -114,6 +115,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
     if (res.ok) {
       // AddPaymentInfo only after the order with the chosen method was really accepted.
       metaTrack("AddPaymentInfo", { content_ids: items.map((i) => i.variantId), content_type: "product", value: total, currency: "EGP" });
+      siteTrack("order_placed", { order: res.orderNumber });
       clear();
       router.push(`/order/${res.orderNumber}?t=${res.token}`);
       return;

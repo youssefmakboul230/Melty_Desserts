@@ -55,3 +55,10 @@ export function isoToCairoLocal(iso: string | null): string {
   const ts = Date.parse(iso);
   return Number.isNaN(ts) ? "" : new Date(ts + cairoOffsetMinutes(ts) * 60000).toISOString().slice(0, 16);
 }
+
+/** Start of a Cairo calendar day as a UTC instant. Cairo is UTC+2 or UTC+3 (daylight saving): the offset is the Cairo clock hour at UTC midnight. */
+export function cairoInstant(day: string, addDays = 0): string {
+  const utcMidnight = Date.parse(`${day}T00:00:00Z`) + addDays * 86_400_000;
+  const offset = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", hourCycle: "h23" }).format(new Date(utcMidnight))) % 24;
+  return new Date(utcMidnight - offset * 3_600_000).toISOString();
+}

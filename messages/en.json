@@ -332,7 +332,8 @@
       "whatsapp": "WhatsApp",
       "loyalty": "Loyalty",
       "analytics": "Customer analytics",
-      "storage": "Storage & data"
+      "storage": "Storage & data",
+      "traffic": "Site traffic"
     },
     "tiles": {
       "erp": {
@@ -418,6 +419,10 @@
       "storage": {
         "title": "Storage & data",
         "desc": "Usage, files, cleanup"
+      },
+      "traffic": {
+        "title": "Site traffic",
+        "desc": "Visitors, sources, products, funnel, live"
       }
     },
     "erp": {
@@ -1413,6 +1418,71 @@
         "NUT": "Nuts",
         "SHAPE": "Shapes"
       }
+    },
+    "traffic": {
+      "title": "Site traffic",
+      "lead": "Our own anonymous visit statistics. Only visitors who accepted the banner are counted, so real traffic is higher.",
+      "setup": "Statistics are not available yet: the analytics tables have not been created in the database.",
+      "empty": "No visits recorded in this period yet.",
+      "live": "Online now",
+      "liveHint": "active in the last 5 minutes",
+      "livePages": "What they are looking at",
+      "recent": "Latest activity",
+      "visitors": "Visitors",
+      "sessions": "Visits",
+      "pageviews": "Page views",
+      "perVisit": "Pages per visit",
+      "bounce": "Left after one step",
+      "newV": "New visitors",
+      "retV": "Returning visitors",
+      "orders": "Orders from the site",
+      "revenue": "Order value",
+      "conv": "Visits that ordered",
+      "daily": "Visitors per day",
+      "sources": "Where visits come from",
+      "source": "Source",
+      "medium": "Medium",
+      "carts": "Added to cart",
+      "checkouts": "Started checkout",
+      "firstTouch": "First source of each visitor",
+      "lastTouch": "Source of each visit",
+      "campaigns": "Campaigns",
+      "campaign": "Campaign",
+      "referrers": "Referring websites",
+      "pages": "Top pages",
+      "path": "Page",
+      "views": "Views",
+      "products": "Products",
+      "product": "Product",
+      "removed": "Removed",
+      "searches": "What people search for",
+      "funnel": "Shopping funnel",
+      "fSessions": "Visits",
+      "fView": "Looked at a product",
+      "fCart": "Added to cart",
+      "fCheckout": "Started checkout",
+      "fOrder": "Placed an order",
+      "devices": "Devices",
+      "countries": "Countries",
+      "languages": "Languages",
+      "retention": "How often people come back",
+      "once": "Visited once",
+      "twice": "Visited twice",
+      "threePlus": "Visited 3+ times",
+      "none": "—",
+      "mobile": "Phone",
+      "tablet": "Tablet",
+      "desktop": "Computer",
+      "direct": "Direct",
+      "events": {
+        "page_view": "Viewed a page",
+        "product_view": "Viewed a product",
+        "search": "Searched",
+        "add_to_cart": "Added to cart",
+        "remove_from_cart": "Removed from cart",
+        "begin_checkout": "Started checkout",
+        "order_placed": "Placed an order"
+      }
     }
   },
   "Store": {
@@ -1758,7 +1828,7 @@
     },
     "consent": {
       "title": "Your privacy",
-      "body": "We use cookies and a Meta (Facebook) pixel to understand how the store is used and to measure our ads. Nothing is sent until you accept.",
+      "body": "We count visits with anonymous statistics and, if enabled, a Meta (Facebook) pixel, to understand how the store is used and to measure our ads. Nothing is recorded until you accept.",
       "more": "Learn more",
       "accept": "Accept",
       "decline": "Decline",

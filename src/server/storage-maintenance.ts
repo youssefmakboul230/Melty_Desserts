@@ -64,5 +64,6 @@ export async function dailyMaintenance(db: Db): Promise<{ ran: boolean } & Parti
   if (seen.error) throw new Error(seen.error.message);
   if (seen.data) return { ran: false };
   await takeSnapshot(db);                    // first, so a failing cleanup is not repeated every two minutes
+  try { await (db.rpc as unknown as (f: string, a: Record<string, unknown>) => PromiseLike<unknown>)("site_analytics_purge", { p_days: 180 }); } catch { /* analytics tables may not exist yet */ }
   return { ran: true, ...(await runRetention(db, null)) };
 }

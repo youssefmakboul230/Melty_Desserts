@@ -4,6 +4,7 @@ import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
 import { ConsentBanner } from "@/components/tracking/consent-banner";
 import { MetaPixel } from "@/components/tracking/meta-pixel";
+import { SiteAnalytics } from "@/components/tracking/site-analytics";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
 import { getContent, getPublicSettings, policySections, whatsappDigits } from "@/server/content";
 
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children, params }: { children: React
       <Footer locale={locale} contact={contact} about={content["site.footer"]?.about as string | undefined} hasPolicies={policySections(policies, locale).length > 0} />
       {waDigits && <WhatsAppButton digits={waDigits} />}
       <MetaPixel />
+      <SiteAnalytics />
       <ConsentBanner />
     </CartProvider>
   );

@@ -2,13 +2,13 @@
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
-import { getConsent, pixelEnabled, setConsent, subscribeConsent } from "@/lib/tracking/meta";
+import { getConsent, setConsent, subscribeConsent } from "@/lib/tracking/meta";
 
-/** Shown only when something needs consent (today: the Meta Pixel). Declining is as easy as accepting. */
+/** Asks once for permission to measure visits (own statistics, Meta Pixel). Declining is as easy as accepting. */
 export function ConsentBanner() {
   const t = useTranslations("Store.consent");
   const consent = useSyncExternalStore(subscribeConsent, getConsent, () => "granted" as const);   // server render: hidden, no flash
-  if (!pixelEnabled || consent) return null;
+  if (consent) return null;
   return (
     <section aria-label={t("title")} className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-3xl bg-plum p-4 text-sm text-blush shadow-2xl sm:p-5">
       <p className="font-semibold">{t("title")}</p>
@@ -24,6 +24,5 @@ export function ConsentBanner() {
 /** Footer control to change the choice later. */
 export function ConsentReset() {
   const t = useTranslations("Store.consent");
-  if (!pixelEnabled) return null;
   return <button type="button" onClick={() => setConsent(null)} className="underline-offset-4 hover:underline">{t("manage")}</button>;
 }

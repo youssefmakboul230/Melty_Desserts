@@ -1,3 +1,5 @@
+import { FROM_META, siteTrack } from "@/lib/tracking/analytics";
+
 /**
  * Browser side of Meta tracking. Nothing here runs on the server, and nothing is sent before the visitor accepts.
  * The Pixel ID is public by design (it is visible on every site that uses a Pixel) but still comes from the environment.
@@ -54,7 +56,13 @@ const STANDARD = new Set(["PageView", "ViewContent", "Search", "AddToCart", "Ini
  * Does nothing without consent or without a Pixel ID, so callers never need to check.
  */
 export function metaTrack(name: string, params: Record<string, unknown> = {}, eventId: string = newEventId()): string {
-  if (getConsent() !== "granted" || !loadPixel()) return eventId;
+  if (getConsent() !== "granted") return eventId;
+  const mine = FROM_META[name];                    // first-party statistics see the same events, independent of the Pixel
+  if (mine) {
+    const ids = Array.isArray(params.content_ids) ? (params.content_ids as unknown[]) : [];
+    siteTrack(mine, { product: String(params.content_name ?? params.search_string ?? "") || undefined, item: ids[0] ? String(ids[0]) : undefined });
+  }
+  if (!loadPixel()) return eventId;
   window.fbq!(STANDARD.has(name) ? "track" : "trackCustom", name, params, { eventID: eventId });
   return eventId;
 }
