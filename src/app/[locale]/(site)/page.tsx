@@ -5,7 +5,7 @@ import { HeroSlider, type Slide } from "@/components/store/hero-slider";
 import { ProductGrid } from "@/components/store/product-grid";
 import { Section } from "@/components/store/section";
 import { Link } from "@/i18n/navigation";
-import { absoluteUrl, pageAlternates } from "@/lib/seo";
+import { absoluteUrl, brandLd, jsonLdString, pageAlternates } from "@/lib/seo";
 import { formatMoney } from "@/lib/store/money";
 import { intervalMs, pickSlides, type HeroSliderConfig } from "@/lib/store/hero-slides";
 import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
@@ -15,11 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Brand" });
   return {
-    title: { absolute: `${t("name")} | ${t("tagline")}` },
-    description: t("tagline"),
+    title: { absolute: t("seoTitle") },
+    description: t("seoDescription"),
     alternates: pageAlternates(locale),
-    openGraph: { title: t("name"), description: t("tagline"), url: absoluteUrl(`/${locale}`), siteName: t("name"), locale: locale === "ar" ? "ar_EG" : "en_US", type: "website", images: [{ url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260, alt: t("name") }] },
-    twitter: { card: "summary_large_image", title: t("name"), description: t("tagline"), images: [absoluteUrl("/brand/og-2.png")] },
+    openGraph: { title: t("seoTitle"), description: t("seoDescription"), url: absoluteUrl(`/${locale}`), siteName: t("name"), locale: locale === "ar" ? "ar_EG" : "en_US", type: "website", images: [{ url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260, alt: t("name") }] },
+    twitter: { card: "summary_large_image", title: t("seoTitle"), description: t("seoDescription"), images: [absoluteUrl("/brand/og-2.png")] },
   };
 }
 
@@ -98,7 +98,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Section>
       )}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Melty Desserts", url: absoluteUrl(`/${locale}`), logo: absoluteUrl("/brand/logo-square.png") }).replace(/</g, "\\u003c") }} />
+      {brandLd(locale, tb("name"), tb("seoDescription")).map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(d) }} />)}
     </>
   );
 }

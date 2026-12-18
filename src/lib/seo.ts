@@ -15,3 +15,17 @@ export function pageAlternates(locale: string, path = "") {
   languages["x-default"] = absoluteUrl(localePath(routing.defaultLocale, path));
   return { canonical: absoluteUrl(localePath(locale, path)), languages };
 }
+
+/** JSON-LD as a safe string for <script type="application/ld+json"> ("<" is escaped so content can never close the tag). */
+export const jsonLdString = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
+export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(it.path) })),
+});
+
+/** Brand-level structured data: who the business is and where it sells. Only facts the site itself states. */
+export const brandLd = (locale: string, name: string, description: string) => [
+  { "@context": "https://schema.org", "@type": "Organization", "@id": absoluteUrl("/#organization"), name: "Melty Desserts", alternateName: "ميلتي ديزرتس", url: absoluteUrl(`/${locale}`), logo: absoluteUrl("/brand/logo-square.png"), description, areaServed: { "@type": "Country", name: "Egypt" } },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": absoluteUrl("/#website"), name, url: absoluteUrl(`/${locale}`), inLanguage: locale, publisher: { "@id": absoluteUrl("/#organization") } },
+];

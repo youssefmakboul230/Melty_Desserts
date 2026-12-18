@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { filterAndSort, paginate, parseSort, SORT_KEYS } from "@/lib/store/search";
 import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
+import { TrackEvent } from "@/components/tracking/track-event";
 import { ProductGrid } from "./product-grid";
 
 export const PAGE_SIZE = 12;
@@ -45,6 +46,7 @@ export async function ProductListing({ locale, basePath, params, fixedCategorySl
 
   return (
     <div className="space-y-8">
+      {params.q?.trim() && <TrackEvent name="Search" once={params.q.trim()} params={{ search_string: params.q.trim().slice(0, 80), content_type: "product" }} />}
       <form method="get" action={`/${locale}${basePath}`} role="search" aria-label={t("shop.searchLabel")} className="flex flex-wrap items-end gap-3 rounded-3xl bg-white p-4 shadow-sm shadow-plum/5 ring-1 ring-plum/5">
         <label className="min-w-56 flex-1 text-sm font-medium">
           <span className="mb-1 block">{t("shop.searchLabel")}</span>

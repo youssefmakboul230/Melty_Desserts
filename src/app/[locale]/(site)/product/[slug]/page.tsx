@@ -5,8 +5,9 @@ import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductGrid } from "@/components/store/product-grid";
 import { Section } from "@/components/store/section";
+import { TrackEvent } from "@/components/tracking/track-event";
 import { Link } from "@/i18n/navigation";
-import { absoluteUrl, pageAlternates } from "@/lib/seo";
+import { absoluteUrl, breadcrumbLd, jsonLdString, pageAlternates } from "@/lib/seo";
 import { getActiveProducts, getCategories, getProductBySlug, withStock } from "@/server/catalog";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -15,10 +16,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await getProductBySlug(slug, locale);
   if (!p) return { title: (await getTranslations({ locale, namespace: "Store.product" }))("notFoundTitle"), robots: { index: false } };
-  const desc = p.description?.slice(0, 160);
+  const desc = (p.description?.trim() || (await getTranslations({ locale, namespace: "Store.product" }))("seoFallback", { name: p.name })).slice(0, 160);
   return {
     title: p.name, description: desc, alternates: pageAlternates(locale, `/product/${slug}`),
-    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260 }] },
+    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", siteName: "Melty Desserts", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260 }] },
     twitter: { card: "summary_large_image", title: p.name, description: desc },
   };
 }
@@ -34,10 +35,12 @@ export default async function ProductPage({ params }: Props) {
   const category = categories.find((c) => p.categoryIds.includes(c.id));
 
   const available = p.variants.filter((v) => v.stock?.inStock);
+  const priced = p.variants.filter((v) => v.priced);
+  const url = absoluteUrl(`/${locale}/product/${slug}`);
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description ?? undefined,
+    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description ?? undefined, url,
     image: p.images.map((i) => i.url), sku: p.variants[0]?.sku, brand: { "@type": "Brand", name: "Melty Desserts" },
-    offers: p.variants.filter((v) => v.priced).map((v) => ({
+    offers: priced.length === 0 ? undefined : priced.map((v) => ({
       "@type": "Offer", sku: v.sku, price: v.unit.toFixed(2), priceCurrency: "EGP", url: absoluteUrl(`/${locale}/product/${slug}`),
       availability: v.stock?.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     })),
@@ -86,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
               </dl>
             )}
             {p.pieces && <p className="rounded-2xl bg-plum px-4 py-3 text-base font-semibold text-blush">{p.packGrams ? t("common.packWeight", { n: p.pieces, grams: p.packGrams }) : t("common.pack", { n: p.pieces })}</p>}
-            <AddToCart variants={p.variants} box={box} note={mix && (
+            <AddToCart variants={p.variants} name={p.name} box={box} note={mix && (
               <Link href={`/product/${mix.slug}`} className="block rounded-2xl border-2 border-dashed border-plum/40 px-4 py-3 text-sm font-semibold transition hover:bg-blush-50">{t("product.mixHint")} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span></Link>
             )} />
             {weightNotes.length > 0 && <p className="text-sm text-plum-500">{weightNotes.join(" · ")}</p>}
@@ -100,8 +103,10 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
+      {priced.length > 0 && <TrackEvent name="ViewContent" once={p.id} params={{ content_ids: priced.map((v) => v.id), content_name: p.name, content_type: "product", value: Math.min(...priced.map((v) => v.unit)), currency: "EGP" }} />}
       {related.length > 0 && <Section title={t("product.related")} id="related"><ProductGrid products={related} locale={locale} /></Section>}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbLd([{ name: t("nav.home"), path: `/${locale}` }, { name: t("nav.shop"), path: `/${locale}/shop` }, ...(category ? [{ name: category.name, path: `/${locale}/category/${category.slug}` }] : []), { name: p.name, path: `/${locale}/product/${slug}` }])) }} />
     </>
   );
 }

@@ -1,7 +1,9 @@
 {
   "Brand": {
     "name": "Melty Desserts",
-    "tagline": "Fine desserts, handcrafted."
+    "tagline": "Fine desserts, handcrafted.",
+    "seoTitle": "Melty Desserts | Premium Chocolates & Desserts in Egypt",
+    "seoDescription": "Melty Desserts offers premium handcrafted chocolates and desserts in Egypt. Browse the collection, build a mix box and order online."
   },
   "Language": {
     "switch": "العربية",
@@ -1519,7 +1521,8 @@
         "NUT": "Nuts",
         "SHAPE": "Shape"
       },
-      "mixHint": "Want a variety? Build your own mix box"
+      "mixHint": "Want a variety? Build your own mix box",
+      "seoFallback": "{name} by Melty Desserts: premium handcrafted chocolate in Egypt. See the details and order online."
     },
     "cart": {
       "title": "Your cart",
@@ -1752,6 +1755,14 @@
       "kinds": "{chosen} kinds chosen",
       "choose": "Add",
       "chosen": "Added"
+    },
+    "consent": {
+      "title": "Your privacy",
+      "body": "We use cookies and a Meta (Facebook) pixel to understand how the store is used and to measure our ads. Nothing is sent until you accept.",
+      "more": "Learn more",
+      "accept": "Accept",
+      "decline": "Decline",
+      "manage": "Cookie settings"
     }
   },
   "Status": {

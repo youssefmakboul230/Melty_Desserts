@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
+import { metaTrack } from "@/lib/tracking/meta";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
 import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions";
 import type { DeliveryConfig } from "@/server/delivery";
@@ -51,6 +52,14 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
     }, 200);
     return () => clearTimeout(timer);
   }, [sig, ready, items, zoneId, code, locale, pin]);
+
+  // InitiateCheckout: once per visit to this page, using the database-priced quote (never a browser number).
+  const initiated = useRef(false);
+  useEffect(() => {
+    if (!quote || initiated.current || quote.lines.length === 0) return;
+    initiated.current = true;
+    metaTrack("InitiateCheckout", { content_ids: quote.lines.map((l) => l.variantId), content_type: "product", num_items: quote.lines.reduce((n, l) => n + l.qty, 0), value: quote.total, currency: "EGP" });
+  }, [quote]);
 
   // Loyalty points are offered only when this device holds an earlier order of the same phone number.
   const base = quote ? quote.subtotal - quote.discount : 0;
@@ -102,6 +111,8 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
       redeemPoints: redeem?.points, loyaltyRef: redeem?.ref,
     });
     if (res.ok) {
+      // AddPaymentInfo only after the order with the chosen method was really accepted.
+      metaTrack("AddPaymentInfo", { content_ids: items.map((i) => i.variantId), content_type: "product", value: total, currency: "EGP" });
       clear();
       router.push(`/order/${res.orderNumber}?t=${res.token}`);
       return;

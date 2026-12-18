@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { lineKey } from "@/lib/store/cart-core";
 import { formatMoney } from "@/lib/store/money";
+import { metaTrack } from "@/lib/tracking/meta";
 import { getCartViewAction, type CartView } from "@/server/cart-actions";
 import { useCart } from "./cart-provider";
 import { ProductImage } from "./product-image";
@@ -91,7 +92,7 @@ export function CartPage() {
                     {l.label && <p className="text-sm text-plum-300">{l.label}</p>}
                     {l.choices && <p className="text-sm text-plum-500">{l.choices}</p>}
                   </div>
-                  <button type="button" onClick={() => remove(l.key)} className="shrink-0 text-sm underline underline-offset-4 hover:text-plum-500" aria-label={`${t("common.remove")}: ${l.name}`}>{t("common.remove")}</button>
+                  <button type="button" onClick={() => { metaTrack("RemoveFromCart", { content_ids: [l.variantId], content_name: l.name, content_type: "product", currency: "EGP" }); remove(l.key); }} className="shrink-0 text-sm underline underline-offset-4 hover:text-plum-500" aria-label={`${t("common.remove")}: ${l.name}`}>{t("common.remove")}</button>
                 </div>
                 {!l.available ? (
                   <p className="text-sm font-medium text-plum-300">{t("cart.unavailable")}</p>

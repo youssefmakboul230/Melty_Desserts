@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CartProvider } from "@/components/store/cart-provider";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
+import { ConsentBanner } from "@/components/tracking/consent-banner";
+import { MetaPixel } from "@/components/tracking/meta-pixel";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
 import { getContent, getPublicSettings, policySections, whatsappDigits } from "@/server/content";
 
@@ -22,6 +24,8 @@ export default async function SiteLayout({ children, params }: { children: React
       <main id="main" className="min-h-[60vh]">{children}</main>
       <Footer locale={locale} contact={contact} about={content["site.footer"]?.about as string | undefined} hasPolicies={policySections(policies, locale).length > 0} />
       {waDigits && <WhatsAppButton digits={waDigits} />}
+      <MetaPixel />
+      <ConsentBanner />
     </CartProvider>
   );
 }
