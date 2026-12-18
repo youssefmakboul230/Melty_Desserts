@@ -59,9 +59,13 @@ async function findCustomer(db: Db, e164: string): Promise<string | null> {
   const { data } = await db.from("customers").select("id").or(`phone.eq.${e164},whatsapp_number.eq.${e164}`).order("created_at", { ascending: false }).limit(1);
   return data?.[0]?.id ?? null;
 }
-async function upsertConversation(db: Db, m: InboundMessage, at: string): Promise<Conversation> {
-  const cols = "id, wa_id, customer_id, display_name, bot_paused, needs_human, last_inbound_at";
+/** After this much silence (either side) a returning customer is treated as starting a new chat and gets the menu again. */
+const NEW_CHAT_MS = 30 * 60 * 1000;
+
+async function upsertConversation(db: Db, m: InboundMessage, at: string): Promise<{ conv: Conversation; prevAt: string | null }> {
+  const cols = "id, wa_id, customer_id, display_name, bot_paused, needs_human, last_inbound_at, last_message_at";
   let { data: c } = await db.from("whatsapp_conversations").select(cols).eq("wa_id", m.from).maybeSingle();
+  const prevAt: string | null = (c as { last_message_at?: string | null } | null)?.last_message_at ?? null;     // null = first contact ever
   if (!c) {
     const ins = await db.from("whatsapp_conversations").insert({ wa_id: m.from, display_name: m.name, customer_id: await findCustomer(db, toE164(m.from)), last_inbound_at: at, last_message_at: at }).select(cols).single();
     if (ins.error && ins.error.code !== "23505") throw new Error(ins.error.message);
@@ -71,7 +75,7 @@ async function upsertConversation(db: Db, m: InboundMessage, at: string): Promis
   if (m.name && m.name !== c!.display_name) patch.display_name = m.name;
   if (!c!.customer_id) { const cid = await findCustomer(db, toE164(m.from)); if (cid) patch.customer_id = cid; }
   const up = await db.from("whatsapp_conversations").update(patch).eq("id", c!.id).select(cols).single();
-  return up.data as Conversation;
+  return { conv: up.data as Conversation, prevAt };
 }
 const hasArabic = (s: string) => /[\u0600-\u06FF]/.test(s);
 const pickLocale = (text: string, orderLocale?: string | null) => (hasArabic(text) ? "ar" : /[a-z]/i.test(text) ? "en" : orderLocale === "en" ? "en" : "ar");
@@ -86,17 +90,19 @@ async function ordersFor(db: Db, e164: string, customerId: string | null): Promi
 
 async function processMessage(db: Db, m: InboundMessage, d: Deps) {
   const ts = m.timestamp > 0 && m.timestamp * 1000 <= (d.now?.() ?? Date.now()) + 60_000 ? new Date(m.timestamp * 1000).toISOString() : new Date(d.now?.() ?? Date.now()).toISOString();
-  const conv = await upsertConversation(db, m, ts);
+  const { conv, prevAt } = await upsertConversation(db, m, ts);
+  const nowMs = d.now?.() ?? Date.now();
+  const newChat = prevAt !== null && nowMs - Date.parse(prevAt) >= NEW_CHAT_MS;      // a first contact is answered directly, as before
   const ins = await db.from("whatsapp_messages").insert({
     conversation_id: conv.id, wa_message_id: m.id, direction: "IN", msg_type: m.type, body: m.text ?? m.caption, media_id: m.mediaId, media_mime: m.mime, status: "RECEIVED",
   }).select("id").single();
   if (ins.error) { if (ins.error.code === "23505") return; throw new Error(ins.error.message); }       // the message itself is a duplicate
   const messageRowId = ins.data.id as string;
-  try { await automate(db, d, m, conv, messageRowId); }
+  try { await automate(db, d, m, conv, messageRowId, newChat); }
   catch (e) { await db.from("whatsapp_messages").delete().eq("id", messageRowId); throw e; }       // undo, so Meta's retry processes the message again from scratch
 }
 
-async function automate(db: Db, d: Deps, m: InboundMessage, conv: Conversation, messageRowId: string) {
+async function automate(db: Db, d: Deps, m: InboundMessage, conv: Conversation, messageRowId: string, newChat = false) {
   if (m.type === "reaction") return;
 
   const flag = (extra: Record<string, unknown> = {}) => db.from("whatsapp_conversations").update({ needs_human: true, ...extra }).eq("id", conv.id);
@@ -118,6 +124,9 @@ async function automate(db: Db, d: Deps, m: InboundMessage, conv: Conversation, 
 
   const intent = classify(m.text);
   if (intent.kind === "human") { await flag({ bot_paused: true }); await botReply(db, d, conv, "bot_handoff", locale, { name }); return; }
+  // A chat that went quiet and comes back starts with the menu, unless the customer already named an order,
+  // answered the menu with "1", or asked for a person.
+  if (newChat && intent.kind === "status" && !intent.orderNumber && m.text.trim() !== "1") { await botReply(db, d, conv, "bot_menu", locale, { name }); return; }
   if (intent.kind === "status") {
     const wanted = intent.orderNumber ? orders.find((o) => o.order_number === intent.orderNumber) : orders[0];     // only the customer's own orders are ever revealed
     if (!wanted) { await botReply(db, d, conv, "bot_no_order", locale, { name }); return; }

@@ -78,6 +78,27 @@ describe("inbound: customer messages and the assistant", () => {
     const out = db.rows("whatsapp_messages").find((m) => m.direction === "OUT")!;
     expect(out).toMatchObject({ automated: true, template_key: "bot_status", status: "SENT", order_id: "o-1" });
   });
+  it("a chat that was quiet for 30+ minutes starts over with the menu; a recent one does not", async () => {
+    await feed(text("where is my order"));                      // first contact: answered directly
+    sent.length = 0; db.rows("whatsapp_messages").length = 0;    // (the assistant never repeats the same kind of reply within 10 minutes)
+    conv().last_message_at = new Date(Date.now() - 5 * 60_000).toISOString();
+    await feed(text("where is my order"));
+    expect(bodies()).toEqual(["Order MD-10001: being prepared."]);          // 5 minutes later: still the same chat
+    sent.length = 0; db.rows("whatsapp_messages").length = 0;
+    conv().last_message_at = new Date(Date.now() - 45 * 60_000).toISOString();
+    await feed(text("where is my order"));
+    expect(bodies()).toEqual(["Hi Sara, reply 1 or 2."]);                   // 45 minutes later: new chat, menu first
+  });
+  it("after a long silence, naming an order, answering '1' or asking for a person still works directly", async () => {
+    await feed(text("hello"));
+    const quiet = () => { conv().last_message_at = new Date(Date.now() - 60 * 60_000).toISOString(); sent.length = 0; db.rows("whatsapp_messages").length = 0; };
+    quiet(); await feed(text("MD-10001"));
+    expect(bodies()).toEqual(["Order MD-10001: being prepared."]);
+    quiet(); await feed(text("1"));
+    expect(bodies()).toEqual(["طلب MD-10001: بنجهّزه."]);                  // no letters in "1": answered in the order's language
+    quiet(); await feed(text("agent"));
+    expect(bodies()).toEqual(["A person will reply."]);
+  });
   it("answers in English when the customer writes English", async () => {
     await feed(text("where is my order"));
     expect(bodies()).toEqual(["Order MD-10001: being prepared."]);
