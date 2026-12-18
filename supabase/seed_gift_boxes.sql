@@ -16,6 +16,7 @@ begin
   if exists (select 1 from public.order_items oi join public.products p on p.id = oi.product_id where p.slug = any (old_slugs)) then
     raise exception 'The placeholder hearts/roses/squares products appear in orders; archive them instead of deleting.';
   end if;
+  delete from public.product_variants where product_id in (select id from public.products where slug = any (old_slugs));     -- variants do not cascade
   delete from public.products where slug = any (old_slugs);
 
   insert into public.product_options (kind, name_en, name_ar, display_order) values
