@@ -1728,13 +1728,7 @@
       "delivery": "Delivery details",
       "totals": "Totals",
       "track": "Track another order",
-      "receipt": "Print receipt",
-      "confirmWa": {
-        "title": "Get your confirmation on WhatsApp",
-        "body": "Tap the button and send the message that opens. We will reply with your order status right away.",
-        "button": "Confirm on WhatsApp",
-        "message": "Hello, I would like to confirm my order {number}"
-      }
+      "receipt": "Print receipt"
     },
     "track": {
       "title": "Track your order",

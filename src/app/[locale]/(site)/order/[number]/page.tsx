@@ -55,14 +55,6 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </a>
       )}
       {awaitingProof && instapay?.link && <p className="-mt-3 px-2 text-sm text-plum-500">{t("pay.proceedHint")}</p>}
-      {wa && order.status !== "CANCELLED" && (
-        <div className="space-y-2 rounded-3xl bg-white p-5 shadow-sm shadow-plum/5">
-          <h2 className="font-display text-lg font-bold">{t("confirmWa.title")}</h2>
-          <p className="text-sm text-plum-500">{t("confirmWa.body")}</p>
-          <a href={`https://wa.me/${waDigits(wa)}?text=${encodeURIComponent(t("confirmWa.message", { number: order.number }))}`} target="_blank" rel="noopener noreferrer"
-            className="flex w-full items-center justify-center rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition hover:brightness-95">{t("confirmWa.button")}</a>
-        </div>
-      )}
       <p className="rounded-2xl bg-blush/50 px-4 py-3 text-sm">{t("saveLink")}</p>
       <PaymentPanel number={order.number} token={token} total={order.total} customerName={order.name} instapay={instapay} whatsapp={wa ? waDigits(wa) : null} awaitingProof={awaitingProof} rejection={rejection} />
       <OrderSummary order={order} locale={locale} />
