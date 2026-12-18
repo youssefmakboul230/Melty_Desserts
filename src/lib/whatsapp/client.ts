@@ -8,7 +8,7 @@ const root = (cfg: WaConfig) => cfg.base ?? GRAPH;
 export function readConfig(env: Record<string, string | undefined>): WaConfig | null {
   const token = env.WHATSAPP_ACCESS_TOKEN?.trim(); const phoneNumberId = env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   if (!token || !phoneNumberId || !/^\d+$/.test(phoneNumberId)) return null;
-  const version = /^v\d+\.\d+$/.test(env.WHATSAPP_API_VERSION?.trim() ?? "") ? env.WHATSAPP_API_VERSION!.trim() : "v21.0";
+  const version = /^v\d+\.\d+$/.test(env.WHATSAPP_API_VERSION?.trim() ?? "") ? env.WHATSAPP_API_VERSION!.trim() : "v26.0";
   const b = env.WHATSAPP_API_BASE?.trim().replace(/\/+$/, "");       // only for tests against a fake Meta server
   return { token, phoneNumberId, version, ...(b && /^https?:\/\//.test(b) ? { base: b } : {}) };
 }

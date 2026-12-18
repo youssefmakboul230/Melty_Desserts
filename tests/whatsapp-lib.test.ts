@@ -95,7 +95,7 @@ describe("Cloud API client (fake network)", () => {
   const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   it("reads config only when complete", () => {
     expect(readConfig({})).toBeNull(); expect(readConfig({ WHATSAPP_ACCESS_TOKEN: "t" })).toBeNull(); expect(readConfig({ WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "abc" })).toBeNull();
-    expect(readConfig({ WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "123" })).toEqual({ token: "t", phoneNumberId: "123", version: "v21.0" });
+    expect(readConfig({ WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "123" })).toEqual({ token: "t", phoneNumberId: "123", version: "v26.0" });
     expect(readConfig({ WHATSAPP_ACCESS_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_API_VERSION: "v22.0" })?.version).toBe("v22.0");
   });
   it("sends text with the bearer token and returns the message id", async () => {

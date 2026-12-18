@@ -52,7 +52,7 @@ reachable only through short-lived signed links.
 | `SUPABASE_SECRET_KEY` | Cloudflare secret; `.env.local` for development | Yes |
 | `CRON_SECRET` | Cloudflare secret | Yes |
 | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Cloudflare secrets | Yes |
-| `WHATSAPP_API_VERSION` | optional, default `v21.0` | No |
+| `WHATSAPP_API_VERSION` | optional, default `v26.0` | No |
 
 ## Decisions and limits
 1. `src/middleware.ts` is kept instead of Next 16 `proxy.ts`, which OpenNext treats as experimental on Cloudflare.
