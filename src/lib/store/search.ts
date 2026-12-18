@@ -47,6 +47,26 @@ export function filterAndSort<T extends Listable>(items: T[], query: ListQuery):
   return out;
 }
 
+/**
+ * "A little of everything" for the first screen of the shop: products are grouped by category and shape (bars, mini bars, hearts, roses,
+ * squares, cookie pops, candy, dried fruit...) and then dealt out one from each group in turn. Each group keeps its own featured order,
+ * so the result is stable (no random reshuffle on refresh) and the same on every device.
+ */
+export function mixVariety<T extends Listable & { shapeId?: string | null }>(items: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const p of [...items].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))) {
+    const key = `${p.categoryIds[0] ?? ""}|${p.shapeId ?? ""}`;
+    const g = groups.get(key);
+    if (g) g.push(p); else groups.set(key, [p]);
+  }
+  const lists = [...groups.values()];
+  const out: T[] = [];
+  for (let round = 0; out.length < items.length; round++) {
+    for (const g of lists) if (round < g.length) out.push(g[round]);
+  }
+  return out;
+}
+
 export function paginate<T>(items: T[], page: number, pageSize: number) {
   const pages = Math.max(1, Math.ceil(items.length / pageSize));
   const current = Math.min(Math.max(Math.trunc(page) || 1, 1), pages);

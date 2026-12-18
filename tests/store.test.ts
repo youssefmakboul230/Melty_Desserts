@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addItem, clampQty, countItems, lineKey, MAX_LINES, MAX_QTY, parseStoredCart, removeItem, setQty } from "../src/lib/store/cart-core";
 import { formatMoney, toCents } from "../src/lib/store/money";
 import { discountPercent, isOnSale, lineTotal, subtotal, unitPrice } from "../src/lib/store/pricing";
-import { filterAndSort, normalizeText, paginate, parseSort, type Listable } from "../src/lib/store/search";
+import { filterAndSort, mixVariety, normalizeText, paginate, parseSort, type Listable } from "../src/lib/store/search";
 
 const A = "00000000-0000-4000-8000-000000000001";
 const B = "00000000-0000-4000-8000-000000000002";
@@ -157,5 +157,18 @@ describe("hero slider selection", () => {
     expect(intervalMs({ interval_seconds: 99 })).toBe(10000);
     expect(intervalMs({ interval_seconds: 5 })).toBe(5000);
     expect(intervalMs({ interval_seconds: Number.NaN })).toBe(4000);
+  });
+});
+
+describe("mixVariety (first page of the shop)", () => {
+  const mk = (name: string, cat: string, shape: string | null, order: number) => ({ name, displayOrder: order, createdAt: "2026-01-01", fromPrice: 10, onSale: false, categoryIds: [cat], searchText: name, shapeId: shape });
+  const items = [mk("bar1", "choc", "bar", 1), mk("bar2", "choc", "bar", 2), mk("bar3", "choc", "bar", 3), mk("heart1", "choc", "heart", 4), mk("heart2", "choc", "heart", 5), mk("pop1", "pops", null, 6), mk("candy1", "candy", null, 7)];
+  it("deals one from each kind in turn, keeping every product exactly once", () => {
+    const out = mixVariety(items).map((p) => p.name);
+    expect(out.slice(0, 4)).toEqual(["bar1", "heart1", "pop1", "candy1"]);
+    expect([...out].sort()).toEqual(items.map((p) => p.name).sort());
+  });
+  it("is stable: the same input always gives the same order", () => {
+    expect(mixVariety(items).map((p) => p.name)).toEqual(mixVariety([...items].reverse()).map((p) => p.name));
   });
 });

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { filterAndSort, paginate, parseSort, SORT_KEYS } from "@/lib/store/search";
+import { filterAndSort, mixVariety, paginate, parseSort, SORT_KEYS } from "@/lib/store/search";
 import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
 import { TrackEvent } from "@/components/tracking/track-event";
 import { ProductGrid } from "./product-grid";
@@ -30,7 +30,10 @@ export async function ProductListing({ locale, basePath, params, fixedCategorySl
     if (name && p.shapeId && p.categoryIds.includes(category.id)) shapes.set(p.shapeId, name);
   }
   const type = params.type && shapes.has(params.type) ? params.type : undefined;
-  const rows = filterAndSort(type ? all.filter((p) => p.shapeId === type) : all, { q: params.q, categoryId: category?.id, sort, onSale });
+  const sorted = filterAndSort(type ? all.filter((p) => p.shapeId === type) : all, { q: params.q, categoryId: category?.id, sort, onSale });
+  // The all-products shop page (no search, no category, default order) opens with a mix of every kind instead of one long run of bars.
+  const mixed = !scope && !category && !params.q?.trim() && !params.sort && !onSale && !type;
+  const rows = mixed ? mixVariety(sorted) : sorted;
   const pg = paginate(rows, Number(params.page), PAGE_SIZE);
   const visible = await withStock(pg.items);
 
