@@ -13,6 +13,12 @@ const handlers = {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 308);
     }
+    // The old workers.dev address sends visitors (and Google) to the real domain. /api/ is left alone so webhooks registered
+    // with the old address keep working until they are updated.
+    if (env.NEXT_PUBLIC_SITE_URL && url.hostname.endsWith(".workers.dev") && !url.pathname.startsWith("/api/")) {
+      const site = new URL(env.NEXT_PUBLIC_SITE_URL);
+      if (site.hostname !== url.hostname) return Response.redirect(`${site.origin}${url.pathname}${url.search}`, 308);
+    }
     return worker.fetch(request, env, ctx);
   },
   async scheduled(_event, env, ctx) {
