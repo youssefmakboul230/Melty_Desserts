@@ -203,6 +203,8 @@
         "logLine": "التوصيل {oldFee} ← {newFee}، الخصم {oldDisc} ← {newDisc}، الإجمالي {oldTotal} ← {newTotal}"
       },
       "openMap": "افتح موقع التوصيل على الخريطة",
+      "copyMapLink": "انسخ رابط الموقع",
+      "mapLinkCopied": "تم نسخ الرابط ✓",
       "distanceKm": "{km} كم من المحل",
       "receipt": "الإيصال",
       "pointsDiscount": "خصم النقاط ({points} نقطة)"

@@ -203,6 +203,8 @@
         "logLine": "Delivery {oldFee} → {newFee}, discount {oldDisc} → {newDisc}, total {oldTotal} → {newTotal}"
       },
       "openMap": "Open delivery location on the map",
+      "copyMapLink": "Copy location link",
+      "mapLinkCopied": "Link copied ✓",
       "distanceKm": "{km} km from the shop",
       "receipt": "Receipt",
       "pointsDiscount": "Points discount ({points} points)"

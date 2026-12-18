@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CopyLink } from "@/components/admin/copy-link";
 import { CustomerMessage } from "@/components/admin/customer-message";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -150,7 +151,10 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             {o.whatsapp_number && o.whatsapp_number !== o.phone ? <p dir="ltr" className="text-start text-sm text-plum-500">WhatsApp: {o.whatsapp_number}</p> : null}
             <p className="text-sm">{o.delivery_zone_name}: {o.address_line}{o.address_details ? `، ${o.address_details}` : ""}</p>
             {o.delivery_lat != null && o.delivery_lng != null && (
-              <p className="text-sm"><a href={`https://www.google.com/maps?q=${Number(o.delivery_lat)},${Number(o.delivery_lng)}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{t("openMap")} ↗</a>{o.delivery_distance_km != null ? <span className="text-plum-500"> · {t("distanceKm", { km: Number(o.delivery_distance_km) })}</span> : null}</p>
+              <div className="space-y-2">
+                <p className="text-sm"><a href={`https://www.google.com/maps?q=${Number(o.delivery_lat)},${Number(o.delivery_lng)}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{t("openMap")} ↗</a>{o.delivery_distance_km != null ? <span className="text-plum-500"> · {t("distanceKm", { km: Number(o.delivery_distance_km) })}</span> : null}</p>
+                <CopyLink url={`https://www.google.com/maps?q=${Number(o.delivery_lat)},${Number(o.delivery_lng)}`} label={t("copyMapLink")} done={t("mapLinkCopied")} />
+              </div>
             )}
             {o.customer_notes ? <p className="rounded-xl bg-blush/30 p-3 text-sm"><span className="font-semibold">{t("customerNotes")}: </span>{o.customer_notes}</p> : null}
             <p className="text-xs text-plum-500">{t("customerLocale")}: {o.customer_locale}</p>
