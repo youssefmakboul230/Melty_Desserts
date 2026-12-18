@@ -1826,7 +1826,32 @@
       "kindsTitle": "اختار الميكس بتاعك: نوعين أو أكتر",
       "kinds": "اخترت {chosen} من الأنواع",
       "choose": "ضيفه",
-      "chosen": "اتضاف"
+      "chosen": "اتضاف",
+      "mix": {
+        "pickShape": "اختر الشكل",
+        "pickChocolate": "اختر نوع الشوكولاتة",
+        "allShapes": "كل الأشكال",
+        "backToChocolate": "رجوع للأنواع",
+        "yourBox": "بوكسك حتى الآن",
+        "shape": {
+          "hearts": "قلوب",
+          "roses": "ورود",
+          "squares": "مربعات"
+        },
+        "chocolate": {
+          "milk": "ميلك",
+          "dark": "دارك",
+          "white": "وايت"
+        },
+        "filling": {
+          "almond": "لوز",
+          "hazelnut": "بندق",
+          "plain": "سادة",
+          "caramel": "كراميل",
+          "almond-cream": "كريمة لوز مع اللوز",
+          "condensed-milk": "حليب مكثف"
+        }
+      }
     },
     "consent": {
       "title": "خصوصيتك",

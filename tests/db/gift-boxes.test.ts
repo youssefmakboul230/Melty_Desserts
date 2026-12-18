@@ -77,3 +77,37 @@ describe("gift boxes", () => {
     expect((await quote([{ variant_id: box, qty: 1, picks: ok.slice(0, 11) }])).issues.map((i) => i.code)).toContain("BOX_INCOMPLETE");
   });
 });
+
+describe("mix box", () => {
+  const mixSeed = readFileSync("supabase/seed_mix_box.sql", "utf8");
+  const pick = async (shape: string, choc: string, k: string) => (await s.q<{ id: string }>("select id from public.products where slug = $1", [`mix-${shape}-${choc}-${k}`])).rows[0]?.id;
+
+  beforeEach(async () => { await db.exec(mixSeed); });
+
+  it("one box of 12 with 48 hidden choices (white has no caramel or condensed milk); running it twice changes nothing", async () => {
+    const n = async () => (await s.q<{ n: number }>("select count(*)::int n from public.products where slug like 'mix-%'")).rows[0].n;
+    expect(await n()).toBe(49);
+    await db.exec(mixSeed);
+    expect(await n()).toBe(49);
+    expect(await pick("hearts", "white", "caramel")).toBeUndefined();
+    expect(await pick("roses", "milk", "condensed-milk")).toBeDefined();
+  });
+
+  it("accepts any mix of shapes, chocolates and fillings, and names them in the order line", async () => {
+    const box = await variantOf("mix-box");
+    const picks = [await pick("roses", "milk", "almond"), await pick("roses", "milk", "almond"), await pick("hearts", "dark", "caramel"), await pick("squares", "white", "hazelnut"),
+      ...Array(8).fill(await pick("hearts", "white", "plain"))];
+    const q = await quote([{ variant_id: box, qty: 1, picks }]);
+    expect(q.issues).toEqual([]);
+    expect(q.lines[0].choices_en).toContain("Milk Roses – Almond ×2");
+    expect(q.lines[0].choices_en).toContain("Dark Hearts – Caramel ×1");
+  });
+
+  it("must be exactly 12, and the other boxes do not accept mix choices", async () => {
+    const box = await variantOf("mix-box");
+    const one = await pick("roses", "milk", "almond");
+    expect((await quote([{ variant_id: box, qty: 1, picks: Array(11).fill(one) }])).issues.map((i) => i.code)).toContain("BOX_INCOMPLETE");
+    const milkBox = await variantOf("milk-hearts-box");
+    expect((await quote([{ variant_id: milkBox, qty: 1, picks: Array(12).fill(one) }])).issues.map((i) => i.code)).toContain("BOX_INCOMPLETE");
+  });
+});

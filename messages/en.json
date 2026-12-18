@@ -1826,7 +1826,32 @@
       "kindsTitle": "Choose your mix: two kinds or more",
       "kinds": "{chosen} kinds chosen",
       "choose": "Add",
-      "chosen": "Added"
+      "chosen": "Added",
+      "mix": {
+        "pickShape": "Choose a shape",
+        "pickChocolate": "Choose the chocolate",
+        "allShapes": "All shapes",
+        "backToChocolate": "Back to chocolates",
+        "yourBox": "Your box so far",
+        "shape": {
+          "hearts": "Hearts",
+          "roses": "Roses",
+          "squares": "Squares"
+        },
+        "chocolate": {
+          "milk": "Milk",
+          "dark": "Dark",
+          "white": "White"
+        },
+        "filling": {
+          "almond": "Almond",
+          "hazelnut": "Hazelnut",
+          "plain": "Plain",
+          "caramel": "Caramel",
+          "almond-cream": "Almond cream with almond",
+          "condensed-milk": "Condensed milk"
+        }
+      }
     },
     "consent": {
       "title": "Your privacy",

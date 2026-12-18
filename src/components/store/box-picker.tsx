@@ -1,8 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
+import type { MixChoice } from "@/lib/store/mix-choice";
+import { MixPicker } from "./mix-picker";
 import { ProductImage } from "./product-image";
 
-export type BoxChoice = { id: string; name: string; image?: string | null };
+export type BoxChoice = { id: string; name: string; image?: string | null; order?: number; mix?: MixChoice };
 
 /** Is the box filled? `size` = number of pieces; null = any two or more kinds. */
 export const boxReady = (size: number | null, value: string[]) => (size ? value.length === size : value.length >= 2);
@@ -10,6 +12,8 @@ export const boxReady = (size: number | null, value: string[]) => (size ? value.
 /** Fill a mix box: `value` holds one product id per piece, so choosing two of a kind lists it twice. */
 export function BoxPicker({ size, choices, value, onChange }: { size: number | null; choices: BoxChoice[]; value: string[]; onChange: (next: string[]) => void }) {
   const t = useTranslations("Store.box");
+  // The mix box (any shape, chocolate and filling) is picked step by step instead of from one long grid.
+  if (size && choices.length > 0 && choices.every((c) => c.mix)) return <MixPicker size={size} choices={choices} value={value} onChange={onChange} />;
   const full = !!size && value.length >= size;
   const ready = boxReady(size, value);
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
