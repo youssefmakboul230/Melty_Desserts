@@ -7,7 +7,7 @@
 | ViewContent / Search / AddToCart / RemoveFromCart / InitiateCheckout / AddPaymentInfo | browser | as the visitor acts. Values come from database-priced data |
 | **Purchase** | browser **and** server, same `event_id` | see the policy below |
 
-There is no cookie banner: tracking is on by default and a visitor can switch it off from "Turn off visit tracking" in the footer. Browsers sending Do Not Track / Global Privacy Control are never tracked. Admin pages are never tracked.
+There is no cookie banner: tracking is on by default (no visitor-facing switch). Browsers sending Do Not Track / Global Privacy Control are never tracked. Admin pages are never tracked.
 
 ## Purchase policy (how to read Meta Ads reports)
 - **Cash on Delivery:** Purchase when the website order is created. It is skipped if the order is cancelled before it was sent.

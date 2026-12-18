@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { ContactSettings } from "@/server/content";
 import { whatsappDigits } from "@/server/content";
-import { ConsentReset } from "@/components/tracking/consent-banner";
 import { Logo } from "./logo";
 
 export async function Footer({ locale, contact, about, hasPolicies }: { locale: string; contact: ContactSettings; about?: string; hasPolicies?: boolean }) {
@@ -50,7 +49,6 @@ export async function Footer({ locale, contact, about, hasPolicies }: { locale: 
             <li><Link href="/cart" className="hover:underline">{t("nav.cart")}</Link></li>
             <li><Link href="/track" className="hover:underline">{t("nav.track")}</Link></li>
             {hasPolicies && <li><Link href="/policies" className="hover:underline">{t("policies.title")}</Link></li>}
-            <li><ConsentReset /></li>
           </ul>
         </nav>
         <div className="space-y-3 text-sm">
