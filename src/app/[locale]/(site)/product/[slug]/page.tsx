@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: Props) {
   const p = await getProductBySlug(slug, locale);
   if (!p) notFound();
   const t = await getTranslations({ locale, namespace: "Store" });
-  const [all, categories] = await Promise.all([getActiveProducts(locale), getCategories(locale)]);
+  const [all, categories] = await Promise.all([getActiveProducts(locale, true), getCategories(locale)]);
   const related = await withStock(all.filter((o) => o.id !== p.id && o.categoryIds.some((c) => p.categoryIds.includes(c))).slice(0, 4));
   const category = categories.find((c) => p.categoryIds.includes(c.id));
 
@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
   const box = p.mixShapeIds.length ? {
     size: p.pieces,
     choices: (await withStock(all.filter((o) => !o.mixShapeIds.length && o.shapeId && p.mixShapeIds.includes(o.shapeId))))
-      .filter((o) => !o.soldOut).sort((a, b) => a.displayOrder - b.displayOrder).map((o) => ({ id: o.id, name: o.name, image: o.images[0]?.url ?? null })),
+      .filter((o) => !o.soldOut).sort((a, b) => a.displayOrder - b.displayOrder).map((o) => (o.isComponent ? { id: o.id, name: o.name } : { id: o.id, name: o.name, image: o.images[0]?.url ?? null })),
   } : undefined;
   // A single-kind pack points to the mix box that can hold it.
   const mix = !box && p.shapeId ? all.find((o) => o.mixShapeIds.includes(p.shapeId!)) : undefined;

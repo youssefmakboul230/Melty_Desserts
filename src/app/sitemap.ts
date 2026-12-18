@@ -15,7 +15,7 @@ const entry = (path: string, lastModified?: string, priority = 0.7): MetadataRou
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = createAnonClient();
   const [products, categories] = await Promise.all([
-    db.from("products").select("slug, updated_at").eq("status", "ACTIVE").limit(5000),
+    db.from("products").select("slug, updated_at").eq("status", "ACTIVE").eq("is_component", false).limit(5000),
     db.from("categories").select("slug, updated_at").eq("is_active", true).limit(500),
   ]);
   return [

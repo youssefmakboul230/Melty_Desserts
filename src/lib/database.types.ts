@@ -1722,6 +1722,7 @@ export type Database = {
           is_featured: boolean
           chocolate_id: string | null
           filling_id: string | null
+          is_component: boolean
           is_new: boolean
           mix_shape_ids: string[]
           pieces: number | null
@@ -1740,6 +1741,7 @@ export type Database = {
           is_featured?: boolean
           chocolate_id?: string | null
           filling_id?: string | null
+          is_component?: boolean
           is_new?: boolean
           mix_shape_ids?: string[]
           pieces?: number | null
@@ -1757,6 +1759,7 @@ export type Database = {
           is_featured?: boolean
           chocolate_id?: string | null
           filling_id?: string | null
+          is_component?: boolean
           is_new?: boolean
           mix_shape_ids?: string[]
           pieces?: number | null
