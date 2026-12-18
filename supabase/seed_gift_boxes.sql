@@ -1,5 +1,5 @@
 -- Nine gift boxes (hearts / roses / squares x milk / white / dark). Each box holds 12 pieces and the customer chooses the filling of every piece.
--- Replaces the nine empty placeholder products (milk-hearts, dark-roses ... : no photo, no price, never ordered). Refuses to run if any of them was ordered.
+-- Retires the nine empty placeholder products (milk-hearts, dark-roses ... : no photo, no price) by archiving them.
 --
 -- Run once after 20261221100000_gift_boxes.sql (running it again changes nothing).
 --
@@ -13,11 +13,8 @@ declare
   ch record; sh record; f record; pid uuid; n int := 0;
 begin
   if exists (select 1 from public.products where slug = 'milk-hearts-box') then return; end if;     -- already seeded: running it again changes nothing
-  if exists (select 1 from public.order_items oi join public.products p on p.id = oi.product_id where p.slug = any (old_slugs)) then
-    raise exception 'The placeholder hearts/roses/squares products appear in orders; archive them instead of deleting.';
-  end if;
-  delete from public.product_variants where product_id in (select id from public.products where slug = any (old_slugs));     -- variants do not cascade
-  delete from public.products where slug = any (old_slugs);
+  -- Archived, not deleted: their stock history (inventory_movements) must stay. Archived products are invisible in the shop.
+  update public.products set status = 'ARCHIVED' where slug = any (old_slugs);
 
   insert into public.product_options (kind, name_en, name_ar, display_order) values
     ('SHAPE', 'Hearts', 'قلوب', 2), ('SHAPE', 'Roses', 'ورد', 3), ('SHAPE', 'Squares', 'مربعات', 4),

@@ -16,7 +16,8 @@ beforeEach(async () => {
   await s.su();
   zone = (await s.q<{ id: string }>("select id from public.delivery_zones limit 1")).rows[0].id;
   await db.exec("insert into public.products (slug) values ('milk-hearts'), ('dark-roses')");     // the empty placeholders the seed replaces
-  await db.exec("insert into public.product_variants (product_id, sku, price) select id, 'OLD-' || slug, 0 from public.products where slug in ('milk-hearts', 'dark-roses')");  await db.exec(seed);
+  await db.exec("insert into public.product_variants (product_id, sku, price) select id, 'OLD-' || slug, 0 from public.products where slug in ('milk-hearts', 'dark-roses')");
+  await db.exec("update public.inventory set quantity = 100 where variant_id in (select id from public.product_variants where sku like 'OLD-%')");     // leaves stock history, like production  await db.exec(seed);
 });
 afterEach(async () => { await s.rollback(); });
 
@@ -43,9 +44,9 @@ describe("gift boxes", () => {
     expect((await s.q<{ n: number }>("select count(*)::int n from public.products")).rows[0].n).toBe(before.rows[0].n);
   });
 
-  it("the old empty hearts/roses/squares placeholders are gone", async () => {
-    const r = await s.q("select 1 from public.products where slug in ('milk-hearts','dark-roses','white-squares')");
-    expect(r.rows).toHaveLength(0);
+  it("the old empty hearts/roses/squares placeholders are archived, not shown", async () => {
+    const r = await s.q<{ status: string }>("select status from public.products where slug in ('milk-hearts','dark-roses')");
+    expect(r.rows.map((x) => x.status)).toEqual(["ARCHIVED", "ARCHIVED"]);
   });
 
   it("filling choices are hidden components and cannot be bought on their own", async () => {
