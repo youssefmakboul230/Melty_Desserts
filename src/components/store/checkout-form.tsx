@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
-import { metaTrack } from "@/lib/tracking/meta";
+import { getConsent, metaTrack } from "@/lib/tracking/meta";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
 import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions";
 import type { DeliveryConfig } from "@/server/delivery";
@@ -109,6 +109,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
       addressDetails: details || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
       items, locale, idempotencyKey: key, website: fd.get("website") ?? "",
       redeemPoints: redeem?.points, loyaltyRef: redeem?.ref,
+      tracking: { consent: getConsent() === "granted", sourceUrl: window.location.href },
     });
     if (res.ok) {
       // AddPaymentInfo only after the order with the chosen method was really accepted.

@@ -17,7 +17,7 @@ const handlers = {
   },
   async scheduled(_event, env, ctx) {
     if (!env.CRON_SECRET || !env.NEXT_PUBLIC_SITE_URL) return;
-    for (const path of ["/api/whatsapp/process", "/api/maintenance"]) {
+    for (const path of ["/api/whatsapp/process", "/api/meta/process", "/api/maintenance"]) {
       const request = new Request(new URL(path, env.NEXT_PUBLIC_SITE_URL), { method: "POST", headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
       ctx.waitUntil(worker.fetch(request, env, ctx).then(async (r) => { if (!r.ok) console.error("scheduled job failed", path, r.status); }));
     }

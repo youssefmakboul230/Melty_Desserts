@@ -5,6 +5,8 @@ import { lineKey } from "@/lib/store/cart-core";
 import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { verifiedLoyaltyCustomer } from "@/server/loyalty";
 import { allowAttempt } from "@/server/rate-limit";
+import { cookies, headers } from "next/headers";
+import { kickMetaEvents, saveOrderTracking } from "@/server/meta/capi";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
@@ -87,6 +89,13 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
     const token = await makeOrderToken(r.order_number, secret);
     // Stored hash lets staff revoke a link later; the link itself is rebuilt from the secret and never stored.
     await createAdminClient().from("order_access_tokens").upsert({ order_id: r.order_id, token_hash: await hashToken(token) }, { onConflict: "order_id" });
+    if (d.tracking) {
+      const h = await headers(); const c = await cookies();
+      let url: string | undefined;
+      try { const u = new URL(d.tracking.sourceUrl ?? ""); url = `${u.origin}${u.pathname}`; } catch { /* no usable URL */ }
+      await saveOrderTracking(r.order_id, { consent: d.tracking.consent, fbp: c.get("_fbp")?.value, fbc: c.get("_fbc")?.value, ip: h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim(), ua: h.get("user-agent") ?? undefined, url });
+    }
+    kickMetaEvents();                                     // COD Purchase goes to Meta now; failures are retried by the scheduled run
     kickNotifications();                                  // sends the "order confirmed" message right away (the scheduled run is the safety net)
     return { ok: true, orderNumber: r.order_number, token, payment: r.payment_method };
   } catch (e) {

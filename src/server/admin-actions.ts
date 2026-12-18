@@ -11,6 +11,7 @@ import { staffDb } from "@/server/admin-data";
 import { createAdminClient } from "@/server/supabase-admin";
 import { assignImageToOrder } from "@/server/whatsapp/assign";
 import { noteUploadFailure } from "@/server/upload-failures";
+import { kickMetaEvents } from "@/server/meta/capi";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
 const locale = z.enum(["en", "ar"]);
@@ -103,6 +104,7 @@ export async function verifyPaymentAction(f: FormData) {
     const k = dbError(error); if (k) done(path, loc, "err", k);
   });
   kickNotifications();
+  kickMetaEvents();                                        // InstaPay Purchase is sent when the payment is confirmed
   done(path, loc, "ok", action.data === "CONFIRMED" ? "verified" : action.data === "REJECTED" ? "rejected" : "requested");
 }
 

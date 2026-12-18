@@ -6,10 +6,10 @@ import { allowAttempt } from "@/server/rate-limit";
 import { createAdminClient } from "@/server/supabase-admin";
 
 export type OrderView = {
-  id: string; number: string; status: string; paymentMethod: "COD" | "INSTAPAY"; paymentStatus: string; createdAt: string;
+  id: string; number: string; status: string; paymentMethod: "COD" | "INSTAPAY"; paymentStatus: string; createdAt: string; ageMinutes: number;
   name: string; phone: string; zone: string; address: string; details: string | null; notes: string | null;
   subtotal: number; deliveryFee: number; discount: number; loyaltyDiscount: number; total: number; cancelReason: string | null;
-  items: { name: string; label: string | null; unit: number; qty: number; total: number }[];
+  items: { variantId: string; name: string; label: string | null; unit: number; qty: number; total: number }[];
   timeline: { status: string; at: string }[];
   proof: { status: string; rejectionReason: string | null; submittedAt: string } | null;
 };
@@ -28,11 +28,11 @@ async function loadOrder(where: { number: string }, locale: string): Promise<Ord
   }
   const p = proofs?.[0];
   return {
-    id: o.id, number: o.order_number, status: o.status, paymentMethod: o.payment_method, paymentStatus: o.payment_status, createdAt: o.created_at,
+    id: o.id, number: o.order_number, status: o.status, paymentMethod: o.payment_method, paymentStatus: o.payment_status, createdAt: o.created_at, ageMinutes: Math.max(0, (Date.now() - Date.parse(o.created_at)) / 60_000),
     name: o.customer_name, phone: o.phone, zone: o.delivery_zone_name, address: o.address_line, details: o.address_details, notes: o.customer_notes,
     subtotal: Number(o.subtotal), deliveryFee: Number(o.delivery_fee), discount: Number(o.discount), loyaltyDiscount: Number(o.loyalty_discount), total: Number(o.total), cancelReason,
-    items: (o.order_items as { product_name_en: string; product_name_ar: string | null; variant_label: string | null; unit_price: number; quantity: number; line_total: number }[]).map((i) => ({
-      name: (ar ? i.product_name_ar : i.product_name_en) ?? i.product_name_en, label: i.variant_label, unit: Number(i.unit_price), qty: i.quantity, total: Number(i.line_total),
+    items: (o.order_items as { variant_id: string; product_name_en: string; product_name_ar: string | null; variant_label: string | null; unit_price: number; quantity: number; line_total: number }[]).map((i) => ({
+      variantId: i.variant_id, name: (ar ? i.product_name_ar : i.product_name_en) ?? i.product_name_en, label: i.variant_label, unit: Number(i.unit_price), qty: i.quantity, total: Number(i.line_total),
     })),
     timeline: (o.order_status_history as { to_status: string; created_at: string }[]).map((h) => ({ status: h.to_status, at: h.created_at })).sort((a, b) => a.at.localeCompare(b.at)),
     proof: p ? { status: p.status, rejectionReason: p.rejection_reason, submittedAt: p.submitted_at } : null,

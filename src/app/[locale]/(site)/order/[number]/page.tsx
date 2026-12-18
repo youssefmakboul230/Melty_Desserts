@@ -5,6 +5,7 @@ import { OrderSummary } from "@/components/store/order-summary";
 import { PageHeading } from "@/components/store/page-heading";
 import { PaymentPanel } from "@/components/store/payment-panel";
 import { RememberOrder } from "@/components/store/remember-order";
+import { TrackEvent } from "@/components/tracking/track-event";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
 import { waDigits } from "@/lib/checkout/phone";
@@ -35,6 +36,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className="mx-auto max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
       <PageHeading title={t("title", { number: order.number })} lead={headline} />
       <RememberOrder number={order.number} token={token} />
+      {/* Browser copy of the server Purchase (same event_id). COD only: InstaPay is reported when the payment is confirmed. Only for a fresh order, so reopening an old link never counts again. */}
+      {order.paymentMethod === "COD" && order.status !== "CANCELLED" && order.ageMinutes < 30 && (
+        <TrackEvent name="Purchase" once={order.number} eventId={`purchase_${order.number}`} remember
+          params={{ value: order.total, currency: "EGP", order_id: order.number, content_type: "product", content_ids: order.items.map((i) => i.variantId), num_items: order.items.reduce((n, i) => n + i.qty, 0) }} />
+      )}
       {awaitingProof && instapay?.link && (
         <a href={instapay.link} target="_blank" rel="noopener noreferrer"
           className="group flex items-center gap-4 rounded-3xl bg-gradient-to-br from-plum to-plum-700 p-5 text-blush shadow-xl shadow-plum/25 transition hover:-translate-y-0.5 hover:shadow-2xl">

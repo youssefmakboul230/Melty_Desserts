@@ -32,6 +32,7 @@ export const checkoutSchema = z.object({
   idempotencyKey: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
   redeemPoints: z.number().int().min(0).max(10_000_000).optional(),        // loyalty: needs loyaltyRef
   loyaltyRef: z.object({ number: z.string().max(20), token: z.string().max(128) }).optional(),
+  tracking: z.object({ consent: z.boolean(), sourceUrl: z.string().max(300).optional() }).optional(),   // consent claim only: no price or total is ever taken from here
   website: z.string().max(0).optional(),     // honeypot: real people leave it empty
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
