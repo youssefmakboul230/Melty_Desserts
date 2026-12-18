@@ -172,3 +172,16 @@ describe("mixVariety (first page of the shop)", () => {
     expect(mixVariety(items).map((p) => p.name)).toEqual(mixVariety([...items].reverse()).map((p) => p.name));
   });
 });
+
+describe("pickSlides fallback variety", () => {
+  it("mixes categories instead of taking only the newest kind", () => {
+    const mk = (id: string, cat: string, createdAt: string) => ({ id, isFeatured: false, isBestSeller: false, displayOrder: 0, createdAt, categoryIds: [cat], images: [1] });
+    const all = [mk("b1", "box", "2026-12-18"), mk("b2", "box", "2026-12-17"), mk("b3", "box", "2026-12-16"), mk("j1", "jar", "2026-12-01"), mk("c1", "choc", "2026-11-01")];
+    expect(pickSlides(all).map((p) => p.id).slice(0, 3).sort()).toEqual(["b1", "c1", "j1"]);
+  });
+  it("skips products without a photo when others have one", () => {
+    const a = { id: "a", isFeatured: false, isBestSeller: false, displayOrder: 0, createdAt: "2026-02-01", images: [] as unknown[] };
+    const b = { id: "b", isFeatured: false, isBestSeller: false, displayOrder: 0, createdAt: "2026-01-01", images: [1] };
+    expect(pickSlides([a, b]).map((p) => p.id)).toEqual(["b"]);
+  });
+});
