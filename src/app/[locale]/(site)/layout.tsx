@@ -2,7 +2,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CartProvider } from "@/components/store/cart-provider";
 import { Footer } from "@/components/store/footer";
 import { Header } from "@/components/store/header";
-import { ConsentBanner } from "@/components/tracking/consent-banner";
 import { MetaPixel } from "@/components/tracking/meta-pixel";
 import { SiteAnalytics } from "@/components/tracking/site-analytics";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
@@ -27,7 +26,6 @@ export default async function SiteLayout({ children, params }: { children: React
       {waDigits && <WhatsAppButton digits={waDigits} />}
       <MetaPixel />
       <SiteAnalytics />
-      <ConsentBanner />
     </CartProvider>
   );
 }

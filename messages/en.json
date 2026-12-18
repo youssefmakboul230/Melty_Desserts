@@ -1834,7 +1834,9 @@
       "more": "Learn more",
       "accept": "Accept",
       "decline": "Decline",
-      "manage": "Cookie settings"
+      "manage": "Cookie settings",
+      "turnOff": "Turn off visit tracking",
+      "turnOn": "Turn on visit tracking"
     }
   },
   "Status": {

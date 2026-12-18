@@ -14,11 +14,18 @@ export const CONSENT_KEY = "melty.consent.v1";
 export type Consent = "granted" | "denied";
 const CONSENT_EVENT = "melty:consent";
 
+/**
+ * There is no banner: tracking is ON unless the visitor switched it off ("Cookie settings" in the footer) or their browser sends
+ * Do Not Track / Global Privacy Control. A stored choice always wins.
+ */
 export function getConsent(): Consent | null {
+  if (typeof window === "undefined") return null;
   try {
     const v = localStorage.getItem(CONSENT_KEY);
-    return v === "granted" || v === "denied" ? v : null;
-  } catch { return null; }
+    if (v === "granted" || v === "denied") return v;
+  } catch { /* storage blocked: fall through to the default */ }
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return nav.globalPrivacyControl || navigator.doNotTrack === "1" ? "denied" : "granted";
 }
 export function setConsent(v: Consent | null) {
   try { if (v) localStorage.setItem(CONSENT_KEY, v); else localStorage.removeItem(CONSENT_KEY); } catch { /* storage blocked: the choice just lasts until reload */ }
