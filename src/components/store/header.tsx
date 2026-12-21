@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
 import { CartButton } from "./cart-button";
 import { LanguageSwitcher } from "./language-switcher";
+import { HomeLink } from "./home-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
@@ -21,7 +22,7 @@ export async function Header({ locale }: { locale: string }) {
     <header className="print:hidden sticky top-0 z-40 border-b border-plum/10 bg-cream/85 backdrop-blur-md">
       {/* dir="ltr": the logo always sits at the far left, the actions at the far right, on both languages */}
       <div dir="ltr" className="flex h-[4.5rem] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-        <Link href="/" aria-label={t("nav.home")} className="shrink-0 text-plum"><Logo /></Link>
+        <HomeLink label={t("nav.home")}><Logo /></HomeLink>
         <nav dir={isRtl(locale) ? "rtl" : "ltr"} aria-label={t("nav.menu")} className="hidden items-center gap-4 md:flex lg:gap-6 xl:gap-8">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="relative py-1 text-[0.8rem] lg:text-sm xl:text-[0.95rem] font-medium text-plum/80 transition hover:text-plum after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-plum after:transition after:duration-300 hover:after:scale-x-100">{l.label}</Link>
