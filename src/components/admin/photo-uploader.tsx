@@ -1,11 +1,24 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { thumbPath } from "@/lib/store/thumb";
 import { createClient } from "@/lib/supabase/client";
 import { addImageAction, reportUploadFailureAction } from "@/server/erp-actions";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 const MAX = 25 * 1024 * 1024;
+
+/** Makes the 640 px WebP copy in the browser and stores it next to the original (the original is never touched). */
+async function uploadThumb(supabase: ReturnType<typeof createClient>, file: File, path: string) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const w = Math.min(640, bmp.width), h = Math.round((bmp.height * w) / bmp.width);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/webp", 0.85));
+    if (blob) await supabase.storage.from("product-images").upload(thumbPath(path), blob, { contentType: "image/webp", upsert: false, cacheControl: "31536000" });
+  } catch { /* the full photo is used instead */ }
+}
 
 /** Uploads originals straight to the product-images bucket with the signed-in staff session (storage policy: catalog.manage). */
 export function PhotoUploader({ productId, labels }: { productId: string; labels: { choose: string; uploading: string; tooBig: string; badType: string; failed: string; done: string } }) {
@@ -26,8 +39,9 @@ export function PhotoUploader({ productId, labels }: { productId: string; labels
       const path = `${productId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });
       if (up.error) { problem = labels.failed; await reportUploadFailureAction({ message: up.error.message, size: file.size }); continue; }
+      await uploadThumb(supabase, file, path);   // best effort: the site falls back to the full photo when the small copy is missing
       const r = await addImageAction({ productId, path });
-      if (!r.ok) { await supabase.storage.from("product-images").remove([path]); problem = labels.failed; continue; }
+      if (!r.ok) { await supabase.storage.from("product-images").remove([path, thumbPath(path)]); problem = labels.failed; continue; }
       ok++;
     }
     if (input.current) input.current.value = "";

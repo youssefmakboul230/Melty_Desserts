@@ -1,10 +1,12 @@
+"use client";
+import { thumbUrl, fallbackToFull } from "@/lib/store/thumb";
 import { LogoMark } from "./logo";
 
 /**
- * Renders a product photo exactly as uploaded (no resizing/recompression). Without a photo, shows an on-brand placeholder.
+ * Renders a product photo (the small copy by default, falling back to the full one). Without a photo, shows an on-brand placeholder.
  * Explicit aspect ratio prevents layout shift while large originals load.
  */
-export function ProductImage({ url, alt, className = "", priority = false, placeholderLabel }: { url?: string | null; alt: string; className?: string; priority?: boolean; placeholderLabel: string }) {
+export function ProductImage({ url, alt, className = "", priority = false, thumb = true, placeholderLabel }: { url?: string | null; alt: string; className?: string; priority?: boolean; thumb?: boolean; placeholderLabel: string }) {
   if (!url) {
     return (
       <div role="img" aria-label={placeholderLabel} className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-blush to-blush-100 ${className}`}>
@@ -15,6 +17,6 @@ export function ProductImage({ url, alt, className = "", priority = false, place
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`bg-blush-100 object-cover ${className}`} />
+    <img src={thumb ? thumbUrl(url) : url} onError={thumb ? fallbackToFull(url) : undefined} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`bg-blush-100 object-cover ${className}`} />
   );
 }

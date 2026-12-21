@@ -185,3 +185,12 @@ describe("pickSlides fallback variety", () => {
     expect(pickSlides([a, b]).map((p) => p.id)).toEqual(["b"]);
   });
 });
+
+import { thumbPath } from "../src/lib/store/thumb";
+describe("thumbPath", () => {
+  it("maps any photo to its small copy next to it", () => {
+    expect(thumbPath("abc/def.webp")).toBe("abc/def-s.webp");
+    expect(thumbPath("abc/def.PNG")).toBe("abc/def-s.webp");
+    expect(thumbPath("https://x.co/storage/v1/object/public/product-images/a/b.jpg")).toBe("https://x.co/storage/v1/object/public/product-images/a/b-s.webp");
+  });
+});

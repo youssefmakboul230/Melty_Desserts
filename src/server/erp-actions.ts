@@ -5,6 +5,7 @@ import { z } from "zod";
 import { normalizePhone } from "@/lib/checkout/phone";
 import { errKey, field, finish, guard, num, randomCode, readLocale, slugify, textOf, uuidSchema } from "@/server/admin-guard";
 import { staffDb } from "@/server/admin-data";
+import { thumbPath } from "@/lib/store/thumb";
 
 const money = z.number().min(0).max(1_000_000);
 const checked = (f: FormData, k: string) => f.get(k) === "on" || f.get(k) === "1";
@@ -84,7 +85,7 @@ export async function deleteProductAction(f: FormData) {
     const p = await db.from("products").delete().eq("id", id.data).select("id");
     const k = errKey(p.error); if (k) finish(path, loc, "err", k === "inuse" ? "hasorders" : k);
     if (!p.data?.length) finish(path, loc, "err", "forbidden");
-    if (imgs?.length) await db.storage.from("product-images").remove(imgs.map((i) => i.storage_path));
+    if (imgs?.length) await db.storage.from("product-images").remove(imgs.flatMap((i) => [i.storage_path, thumbPath(i.storage_path)]));
   });
   finish("catalog", loc, "ok", "deleted");
 }
@@ -180,7 +181,7 @@ export async function removeImageAction(f: FormData) {
     if (!img) finish(path, loc, "err", "invalid");
     const del = await db.from("product_images").delete().eq("id", iid.data).select("id");
     const k = errKey(del.error); if (k) finish(path, loc, "err", k);
-    await db.storage.from("product-images").remove([img!.storage_path]);
+    await db.storage.from("product-images").remove([img!.storage_path, thumbPath(img!.storage_path)]);
     if (img!.is_primary) {
       const { data: next } = await db.from("product_images").select("id").eq("product_id", pid.data).order("display_order").limit(1);
       if (next?.[0]) await db.from("product_images").update({ is_primary: true }).eq("id", next[0].id);

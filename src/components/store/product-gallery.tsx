@@ -1,6 +1,7 @@
 "use client";
 import { LogoMark } from "./logo";
 import { useState } from "react";
+import { thumbUrl, fallbackToFull } from "@/lib/store/thumb";
 
 type Img = { id: string; url: string; alt: string };
 
@@ -29,7 +30,7 @@ export function ProductGallery({ images, name, placeholderLabel, labelThumb }: {
               <button type="button" onClick={() => setActive(i)} aria-current={i === active} aria-label={`${labelThumb} ${i + 1}`}
                 className={`aspect-square w-full overflow-hidden rounded-xl border-2 transition ${i === active ? "border-plum" : "border-transparent opacity-70 hover:opacity-100"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={thumbUrl(img.url)} onError={fallbackToFull(img.url)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>
             </li>
           ))}
