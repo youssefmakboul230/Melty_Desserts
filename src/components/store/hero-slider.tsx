@@ -11,12 +11,15 @@ const subscribeReduced = (cb: () => void) => { const m = window.matchMedia("(pre
 /** Hero product slider: one product at a time, auto-advancing with a soft crossfade. Pauses on hover/focus, when the tab is hidden, and for reduced-motion users. */
 export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs: number }) {
   const t = useTranslations("Store.slider");
-  const [index, setIndex] = useState(0);
+  const [pos, setPos] = useState<{ index: number; seen: ReadonlySet<number> }>({ index: 0, seen: new Set([0]) });
+  const index = pos.index, seen = pos.seen;
+  const setIndex = useCallback((f: (i: number) => number) => setPos((p) => { const n = f(p.index); return n === p.index ? p : { index: n, seen: p.seen.has(n) ? p.seen : new Set(p.seen).add(n) }; }), []);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
   const count = slides.length;
-  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
+  // Photos load on demand: the first, the next one (so the crossfade is instant) and any already seen — not all 8 on the first paint.
+  const go = useCallback((i: number) => setIndex(() => ((i % count) + count) % count), [count, setIndex]);
 
   useEffect(() => {
     const onVis = () => setHidden(document.hidden);
@@ -27,7 +30,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
     if (count < 2 || paused || hidden || reduced) return;
     const id = window.setTimeout(() => setIndex((i) => (i + 1) % count), intervalMs);
     return () => window.clearTimeout(id);
-  }, [index, count, paused, hidden, reduced, intervalMs]);
+  }, [index, count, paused, hidden, reduced, intervalMs, setIndex]);
 
   return (
     <div
@@ -50,7 +53,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
               className={`absolute inset-0 flex flex-col items-center transition-all duration-[900ms] ease-[cubic-bezier(0.22,0.7,0.2,1)] ${active ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[0.96] opacity-0"}`}
             >
               <span className="relative block aspect-square w-[94%] shrink-0 overflow-hidden rounded-[50%_50%_1.5rem_1.5rem/24%_24%_1.5rem_1.5rem] bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
-                {s.image ? (
+                {s.image && (seen.has(i) || i === (index + 1) % count || i === (index - 1 + count) % count) ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={s.image} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
                 ) : (

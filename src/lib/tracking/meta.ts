@@ -45,9 +45,21 @@ export function loadPixel(): boolean {
     const n = function (...args: unknown[]) { if (n.callMethod) n.callMethod(...args); else n.queue.push(args); } as Fbq;
     n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
     window.fbq = n; window._fbq = n;
-    const s = document.createElement("script");
-    s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
-    document.head.appendChild(s);
+    // The stub above queues every call, so the 280 KB script itself can wait until the page is done loading (or the visitor first interacts) — it no longer competes with the photos and the page's own JS.
+    let injected = false;
+    const inject = () => {
+      if (injected) return; injected = true;
+      const s = document.createElement("script");
+      s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(s);
+    };
+    const later = () => {
+      const run = () => { window.setTimeout(inject, 1500); };
+      if (document.readyState === "complete") run(); else window.addEventListener("load", run, { once: true });
+      for (const ev of ["pointerdown", "keydown", "scroll", "touchstart"]) window.addEventListener(ev, inject, { once: true, passive: true });
+      window.setTimeout(inject, 6000);
+    };
+    later();
   }
   window.fbq!("init", PIXEL_ID);
   window.__meltyPixelReady = true;
