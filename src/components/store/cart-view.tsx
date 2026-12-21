@@ -82,13 +82,13 @@ export function CartPage() {
         <ul className="space-y-4">
           {lines.map((l) => (
             <li key={l.key} className="flex gap-4 rounded-3xl bg-blush-50 p-3 sm:p-4">
-              <Link href={`/product/${l.productSlug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-28 sm:w-28">
+              <Link prefetch={false} href={`/product/${l.productSlug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-28 sm:w-28">
                 <ProductImage url={l.image} alt={l.name} placeholderLabel={t("common.noImage")} className="h-full w-full" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={`/product/${l.productSlug}`} className="font-display text-base font-semibold leading-snug hover:underline sm:text-lg">{l.name}</Link>
+                    <Link prefetch={false} href={`/product/${l.productSlug}`} className="font-display text-base font-semibold leading-snug hover:underline sm:text-lg">{l.name}</Link>
                     {l.label && <p className="text-sm text-plum-300">{l.label}</p>}
                     {l.choices && <p className="text-sm text-plum-500">{l.choices}</p>}
                   </div>

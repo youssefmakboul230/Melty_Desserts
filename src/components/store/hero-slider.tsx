@@ -48,7 +48,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
           const active = i === index;
           return (
             <Link
-              key={s.id} href={`/product/${s.slug}`} tabIndex={active ? 0 : -1} aria-hidden={!active}
+              prefetch={false} key={s.id} href={`/product/${s.slug}`} tabIndex={active ? 0 : -1} aria-hidden={!active}
               role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${count}: ${s.name}`}
               className={`absolute inset-0 flex flex-col items-center transition-all duration-[900ms] ease-[cubic-bezier(0.22,0.7,0.2,1)] ${active ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[0.96] opacity-0"}`}
             >

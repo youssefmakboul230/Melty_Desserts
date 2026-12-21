@@ -24,7 +24,7 @@ export async function ProductCard({ product, locale, priority = false }: { produ
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="font-display text-lg font-semibold leading-snug">
-          <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0" aria-label={t("viewProduct", { name: product.name })}>
+          <Link prefetch={false} href={`/product/${product.slug}`} className="after:absolute after:inset-0" aria-label={t("viewProduct", { name: product.name })}>
             {product.name}
           </Link>
         </h3>
