@@ -76,7 +76,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
               <tbody>
                 {rows.slice(0, SHOWN).map((c) => (
                   <tr key={c.id} className="border-b border-plum/10">
-                    <td className="px-2 py-2">{canOpen ? <Link href={`/admin/customers/${c.id}`} className="font-semibold underline underline-offset-4">{c.name}</Link> : <span className="font-semibold">{c.name}</span>}<span className="block text-xs text-plum-500" dir="ltr">{c.phone}</span></td>
+                    <td className="px-2 py-2">{canOpen ? <Link prefetch={false} href={`/admin/customers/${c.id}`} className="font-semibold underline underline-offset-4">{c.name}</Link> : <span className="font-semibold">{c.name}</span>}<span className="block text-xs text-plum-500" dir="ltr">{c.phone}</span></td>
                     <td className="px-2 py-2 tabular-nums">{count(c.orders)}</td>
                     <td className="px-2 py-2 tabular-nums">{money(c.spent)}</td>
                     <td className="px-2 py-2 tabular-nums">{money(c.average)}</td>

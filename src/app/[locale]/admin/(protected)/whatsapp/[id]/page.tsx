@@ -73,8 +73,8 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
           {orders.length > 0 && (
             <section className="space-y-2 rounded-3xl bg-white p-6" aria-labelledby="h-orders">
               <h2 id="h-orders" className="text-lg font-bold">{t("orders")}</h2>
-              <ul className="space-y-1 text-sm">{orders.map((o) => <li key={o.id}><Link href={`/admin/orders/${o.id}`} className="font-semibold underline underline-offset-4" dir="ltr">{o.order_number}</Link> <span className="text-plum-500">{o.status}</span></li>)}</ul>
-              {conv.customer_id && permissions.includes("customers.view") && <Link href={`/admin/customers/${conv.customer_id as string}`} className="inline-block text-sm font-semibold underline underline-offset-4">{t("customer")}</Link>}
+              <ul className="space-y-1 text-sm">{orders.map((o) => <li key={o.id}><Link prefetch={false} href={`/admin/orders/${o.id}`} className="font-semibold underline underline-offset-4" dir="ltr">{o.order_number}</Link> <span className="text-plum-500">{o.status}</span></li>)}</ul>
+              {conv.customer_id && permissions.includes("customers.view") && <Link prefetch={false} href={`/admin/customers/${conv.customer_id as string}`} className="inline-block text-sm font-semibold underline underline-offset-4">{t("customer")}</Link>}
             </section>
           )}
         </aside>

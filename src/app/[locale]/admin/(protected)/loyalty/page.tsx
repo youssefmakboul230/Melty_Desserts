@@ -62,7 +62,7 @@ export default async function LoyaltyPage({ params, searchParams }: { params: Pr
             <ul className="divide-y divide-plum/10 text-sm">
               {d.members.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <div><Link href={`/admin/customers/${m.id}`} className="font-semibold underline underline-offset-4">{m.name}</Link><p className="text-xs text-plum-500" dir="ltr">{m.phone}</p></div>
+                  <div><Link prefetch={false} href={`/admin/customers/${m.id}`} className="font-semibold underline underline-offset-4">{m.name}</Link><p className="text-xs text-plum-500" dir="ltr">{m.phone}</p></div>
                   <span className="font-bold tabular-nums">{count(m.balance)}</span>
                 </li>
               ))}
@@ -75,7 +75,7 @@ export default async function LoyaltyPage({ params, searchParams }: { params: Pr
             <ul className="divide-y divide-plum/10 text-sm">
               {d.recent.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <div><Link href={`/admin/customers/${x.customerId}`} className="font-semibold underline underline-offset-4">{x.customer}</Link><p className="text-xs text-plum-500">{t(`types.${x.type}`)}{x.note ? ` · ${x.note}` : ""} · {when(x.createdAt)}</p></div>
+                  <div><Link prefetch={false} href={`/admin/customers/${x.customerId}`} className="font-semibold underline underline-offset-4">{x.customer}</Link><p className="text-xs text-plum-500">{t(`types.${x.type}`)}{x.note ? ` · ${x.note}` : ""} · {when(x.createdAt)}</p></div>
                   <span dir="ltr" className={`font-bold tabular-nums ${x.points < 0 ? "text-red-700" : "text-green-800"}`}>{x.points > 0 ? "+" : ""}{count(x.points)}</span>
                 </li>
               ))}

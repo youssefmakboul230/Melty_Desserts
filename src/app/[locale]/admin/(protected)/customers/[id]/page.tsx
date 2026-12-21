@@ -76,7 +76,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           <ul className="divide-y divide-plum/10">
             {d.orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <div className="flex flex-wrap items-center gap-2"><Link href={`/admin/orders/${o.id}`} className="font-bold underline underline-offset-4" dir="ltr">{o.order_number}</Link><StatusBadge value={o.status} kind="order" locale={locale} /><StatusBadge value={o.payment_status} kind="pay" locale={locale} /></div>
+                <div className="flex flex-wrap items-center gap-2"><Link prefetch={false} href={`/admin/orders/${o.id}`} className="font-bold underline underline-offset-4" dir="ltr">{o.order_number}</Link><StatusBadge value={o.status} kind="order" locale={locale} /><StatusBadge value={o.payment_status} kind="pay" locale={locale} /></div>
                 <div className="text-end"><p className="font-semibold tabular-nums">{money(Number(o.total))}</p><p className="text-xs text-plum-500">{when(o.created_at)}</p></div>
               </li>
             ))}

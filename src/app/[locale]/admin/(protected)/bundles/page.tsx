@@ -47,7 +47,7 @@ export default async function BundlesPage({ params, searchParams }: { params: Pr
               {shown.map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div><p className="font-semibold">{b.name}</p><p className="text-xs text-plum-500">{t("items", { n: b.parts })} · {t(`statuses.${b.status}`)}</p></div>
-                  <div className="flex items-center gap-3"><span className="font-bold tabular-nums">{money(b.price)}</span><Link href={`/admin/catalog/${b.id}`} className="rounded-full border border-plum px-4 py-1.5 text-xs font-semibold">{t("edit")}</Link></div>
+                  <div className="flex items-center gap-3"><span className="font-bold tabular-nums">{money(b.price)}</span><Link prefetch={false} href={`/admin/catalog/${b.id}`} className="rounded-full border border-plum px-4 py-1.5 text-xs font-semibold">{t("edit")}</Link></div>
                 </li>
               ))}
             </ul>

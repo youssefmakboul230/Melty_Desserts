@@ -52,7 +52,7 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
             <tbody className="divide-y divide-plum/5">
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-blush/20">
-                  <td className="px-4 py-3 font-semibold"><Link href={`/admin/orders/${r.id}`} className="underline underline-offset-4" dir="ltr">{r.order_number}</Link></td>
+                  <td className="px-4 py-3 font-semibold"><Link prefetch={false} href={`/admin/orders/${r.id}`} className="underline underline-offset-4" dir="ltr">{r.order_number}</Link></td>
                   <td className="px-4 py-3">{r.customer_name}</td><td className="px-4 py-3" dir="ltr">{r.phone}</td><td className="whitespace-nowrap px-4 py-3">{date(r.created_at)}</td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusBadge value={r.status} kind="order" locale={locale} /><StatusBadge value={r.payment_status} kind="pay" locale={locale} /></div></td>
                   <td className="px-4 py-3 tabular-nums">{formatMoney(r.total, locale)}</td><td className="px-4 py-3"><StatusBadge value={r.payment_method} kind="method" locale={locale} /></td><td className="px-4 py-3">{t(`sources.${r.source}`)}</td>

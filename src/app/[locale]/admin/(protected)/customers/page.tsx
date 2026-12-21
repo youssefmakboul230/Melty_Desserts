@@ -30,7 +30,7 @@ export default async function CustomersPage({ params, searchParams }: { params: 
         <ul className="space-y-3">
           {rows.map((c) => (
             <li key={c.id}>
-              <Link href={`/admin/customers/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 transition hover:shadow-md">
+              <Link prefetch={false} href={`/admin/customers/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 transition hover:shadow-md">
                 <div className="min-w-0"><p className="font-bold">{c.name}</p><p className="text-sm text-plum-500" dir="ltr">{c.phone}{c.email ? ` · ${c.email}` : ""}</p></div>
                 <div className="text-end text-sm"><p className="font-semibold tabular-nums">{formatMoney(c.spent, locale as "en" | "ar")}</p><p className="text-xs text-plum-500">{t("ordersCount", { n: c.orders })}{c.last ? ` · ${t("lastOrder")} ${when(c.last)}` : ""}</p></div>
               </Link>

@@ -53,7 +53,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
 
   const card = (p: ProductRow) => (
     <li key={p.id}>
-      <Link href={`/admin/catalog/${p.id}`} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-3 pe-5 transition hover:shadow-md">
+      <Link prefetch={false} href={`/admin/catalog/${p.id}`} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-3 pe-5 transition hover:shadow-md">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.image ? <img src={p.image} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-xl bg-blush/50 text-xs text-plum-500">{t("noPhoto")}</span>}
         <div className="min-w-0 flex-1">
@@ -78,7 +78,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
   );
 
   const chip = (label: string, n: number, over: string | undefined, on: boolean) => (
-    <Link key={label} href={href({ category: over })} aria-current={on} className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${on ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>
+    <Link prefetch={false} key={label} href={href({ category: over })} aria-current={on} className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${on ? "border-plum bg-plum text-blush" : "border-plum/20 bg-white hover:border-plum"}`}>
       {label} <span className={on ? "text-blush/80" : "text-plum-500"}>{n}</span>
     </Link>
   );

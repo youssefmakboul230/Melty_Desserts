@@ -63,7 +63,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold" dir="ltr">{o.order_number}</h1>
         <StatusBadge value={status} kind="order" locale={locale} /><StatusBadge value={o.payment_status} kind="pay" locale={locale} /><StatusBadge value={o.payment_method} kind="method" locale={locale} />
-        <Link href={`/admin/orders/${o.id}/receipt`} className="rounded-full border border-plum/30 px-4 py-1.5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("receipt")}</Link>
+        <Link prefetch={false} href={`/admin/orders/${o.id}/receipt`} className="rounded-full border border-plum/30 px-4 py-1.5 text-sm font-semibold transition hover:bg-plum hover:text-blush">{t("receipt")}</Link>
       </div>
       <p className="text-sm text-plum-500">{t("placed", { date: date(o.created_at) })}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />

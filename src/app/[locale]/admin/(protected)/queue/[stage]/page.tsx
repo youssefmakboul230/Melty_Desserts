@@ -43,7 +43,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
       <p className="text-plum-500">{t("lead")}</p>
       <nav className="flex flex-wrap gap-2" aria-label={t("title")}>
         {counts.map(([k, n]) => (
-          <Link key={k} href={`/admin/queue/${k}`} aria-current={k === cur ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${k === cur ? "bg-plum text-blush" : "bg-white hover:bg-blush/60"}`}>
+          <Link prefetch={false} key={k} href={`/admin/queue/${k}`} aria-current={k === cur ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${k === cur ? "bg-plum text-blush" : "bg-white hover:bg-blush/60"}`}>
             {t(`stages.${k}`)} <span className={`ms-1 rounded-full px-2 py-0.5 text-xs ${k === cur ? "bg-blush/20" : "bg-plum/10"}`}>{n}</span>
           </Link>
         ))}
@@ -56,7 +56,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-4">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/admin/orders/${r.id}`} className="font-bold underline underline-offset-4" dir="ltr">{r.order_number}</Link>
+                  <Link prefetch={false} href={`/admin/orders/${r.id}`} className="font-bold underline underline-offset-4" dir="ltr">{r.order_number}</Link>
                   <StatusBadge value={r.payment_method} kind="method" locale={locale} /><StatusBadge value={r.payment_status} kind="pay" locale={locale} />
                 </div>
                 <p className="text-sm">{r.customer_name} · <span dir="ltr">{r.phone}</span></p>
@@ -65,7 +65,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-lg font-bold tabular-nums">{formatMoney(Number(r.total), locale)}</span>
-                <Link href={`/admin/orders/${r.id}`} className="rounded-full border border-plum/30 px-4 py-2 text-sm">{t("open")}</Link>
+                <Link prefetch={false} href={`/admin/orders/${r.id}`} className="rounded-full border border-plum/30 px-4 py-2 text-sm">{t("open")}</Link>
                 {canMove && (
                   <form action={changeStatusAction}>
                     <input type="hidden" name="id" value={r.id} /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="to" value={STAGES[cur].next} /><input type="hidden" name="back" value={cur} />

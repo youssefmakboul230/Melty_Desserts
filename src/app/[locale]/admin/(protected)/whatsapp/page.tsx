@@ -70,7 +70,7 @@ export default async function WhatsappInbox({ params, searchParams }: { params: 
           <ul className="divide-y divide-plum/10">
             {rows.map((c) => (
               <li key={c.id}>
-                <Link href={`/admin/whatsapp/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 transition hover:bg-blush/30">
+                <Link prefetch={false} href={`/admin/whatsapp/${c.id}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 transition hover:bg-blush/30">
                   <div className="min-w-0 space-y-1">
                     <p className="font-bold">{c.name ?? <span dir="ltr">+{c.waId}</span>} {c.name && <span className="text-sm font-normal text-plum-500" dir="ltr">+{c.waId}</span>}</p>
                     <p className="max-w-xl truncate text-sm text-plum-500">{c.previewDir === "OUT" ? `${t("you")}: ` : ""}{c.preview ?? "—"}</p>

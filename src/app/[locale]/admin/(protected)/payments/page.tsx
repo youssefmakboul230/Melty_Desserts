@@ -26,11 +26,11 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
   const row = (r: OrderRow, proof: boolean) => (
     <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-plum/10 p-4">
       <div className="space-y-1">
-        <Link href={`/admin/orders/${r.id}`} className="font-bold underline underline-offset-4" dir="ltr">{r.order_number}</Link>
+        <Link prefetch={false} href={`/admin/orders/${r.id}`} className="font-bold underline underline-offset-4" dir="ltr">{r.order_number}</Link>
         <p className="text-sm text-plum-500">{r.customer_name} · <span dir="ltr">{r.phone}</span></p>
         <p className="text-xs text-plum-500">{proof ? t("waiting", { since: since(r.created_at) }) : t("noProof")}</p>
       </div>
-      <div className="flex items-center gap-3"><span className="text-lg font-bold tabular-nums">{formatMoney(r.total, locale)}</span><StatusBadge value={r.status} kind="order" locale={locale} />{proof && <Link href={`/admin/orders/${r.id}`} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-blush">{t("open")}</Link>}</div>
+      <div className="flex items-center gap-3"><span className="text-lg font-bold tabular-nums">{formatMoney(r.total, locale)}</span><StatusBadge value={r.status} kind="order" locale={locale} />{proof && <Link prefetch={false} href={`/admin/orders/${r.id}`} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-blush">{t("open")}</Link>}</div>
     </li>
   );
   return (

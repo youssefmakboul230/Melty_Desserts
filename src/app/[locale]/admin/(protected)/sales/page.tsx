@@ -48,7 +48,7 @@ export default async function SalesPage({ params, searchParams }: { params: Prom
             <ul className="divide-y divide-plum/10 text-sm">
               {recent.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <div className="flex flex-wrap items-center gap-2">{permissions.includes("orders.view") ? <Link href={`/admin/orders/${o.id}`} className="font-bold underline underline-offset-4" dir="ltr">{o.order_number}</Link> : <span className="font-bold" dir="ltr">{o.order_number}</span>}<StatusBadge value={o.status} kind="order" locale={locale} /></div>
+                  <div className="flex flex-wrap items-center gap-2">{permissions.includes("orders.view") ? <Link prefetch={false} href={`/admin/orders/${o.id}`} className="font-bold underline underline-offset-4" dir="ltr">{o.order_number}</Link> : <span className="font-bold" dir="ltr">{o.order_number}</span>}<StatusBadge value={o.status} kind="order" locale={locale} /></div>
                   <div className="text-end"><p className="font-semibold tabular-nums">{money(Number(o.total))}</p><p className="text-xs text-plum-500">{when(o.created_at)}</p></div>
                 </li>
               ))}
