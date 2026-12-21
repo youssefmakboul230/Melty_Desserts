@@ -19,28 +19,70 @@ export async function listMenuOptions(): Promise<MenuOption[]> {
   return ((data ?? []) as Rec[]).map((o) => ({ id: o.id, kind: o.kind, nameEn: o.name_en, nameAr: o.name_ar, order: o.display_order }));
 }
 
-export type ProductRow = { id: string; name: string; slug: string; status: string; image: string | null; variants: number; min: number | null; max: number | null; stock: number | null; categories: string[]; featured: boolean };
-export async function listProducts(locale: string, q: string, status: string): Promise<ProductRow[]> {
+export type ProductRow = { id: string; name: string; slug: string; status: string; image: string | null; variants: number; min: number | null; max: number | null; stock: number | null; categories: string[]; featured: boolean;
+  bestSeller: boolean; isNew: boolean; hidden: boolean; categoryIds: string[]; options: string[]; order: number; createdAt: string; lowStock: boolean };
+
+export type CatalogFilters = {
+  q?: string; status?: string; category?: string; chocolate?: string; filling?: string; nut?: string; shape?: string;
+  /** "featured" | "best" | "new" | "nophoto" */ flag?: string;
+  /** "low" | "out" */ stock?: string;
+  /** "regular" (default) | "hidden" (the hidden Mix Box choices) | "all" */ scope?: string;
+  /** "order" (default) | "new" | "name" | "price" | "stock" */ sort?: string;
+};
+
+export async function listCatalog(locale: string, f: CatalogFilters = {}): Promise<ProductRow[]> {
   const db = await staffDb();
-  let qb = db.from("products").select(`id, slug, status, is_featured, display_order,
+  let qb = db.from("products").select(`id, slug, status, is_featured, is_best_seller, is_new, is_component, display_order, created_at, chocolate_id, filling_id, nut_id, shape_id,
     product_translations(locale, name), product_images(storage_path, is_primary, display_order),
-    product_variants(id, price, sale_price, is_active, inventory(quantity)), product_categories(category_id)`).order("created_at", { ascending: false }).limit(500);
-  if (["ACTIVE", "INACTIVE", "ARCHIVED"].includes(status)) qb = qb.eq("status", status);
+    product_variants(id, price, sale_price, is_active, inventory(quantity, low_stock_threshold)), product_categories(category_id)`).order("created_at", { ascending: false }).limit(1000);
+  if (["ACTIVE", "INACTIVE", "ARCHIVED"].includes(f.status ?? "")) qb = qb.eq("status", f.status!);
+  const uuid = (v?: string) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+  if (uuid(f.chocolate)) qb = qb.eq("chocolate_id", f.chocolate!);
+  if (uuid(f.filling)) qb = qb.eq("filling_id", f.filling!);
+  if (uuid(f.nut)) qb = qb.eq("nut_id", f.nut!);
+  if (uuid(f.shape)) qb = qb.eq("shape_id", f.shape!);
+  const scope = f.scope === "hidden" || f.scope === "all" ? f.scope : "regular";
+  if (scope === "regular") qb = qb.eq("is_component", false); else if (scope === "hidden") qb = qb.eq("is_component", true);
   const [{ data }, cats] = await Promise.all([qb, listCategoryOptions(locale)]);
   const catName = new Map(cats.map((c) => [c.id, c.name]));
-  const needle = q.trim().toLowerCase();
-  return ((data ?? []) as Rec[]).map((p) => {
+  const needle = (f.q ?? "").trim().toLowerCase();
+  const rows = ((data ?? []) as Rec[]).map((p) => {
     const names = (p.product_translations ?? []).map((t: Rec) => t.name).join(" ");
     const img = [...(p.product_images ?? [])].sort((a: Rec, b: Rec) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order)[0];
     const vs = (p.product_variants ?? []) as Rec[];
     const prices = vs.map((v) => Number(v.sale_price ?? v.price)).filter((n) => n > 0);
+    const invOf = (v: Rec) => (Array.isArray(v.inventory) ? v.inventory[0] : v.inventory) as Rec | null | undefined;
     const hasStock = vs.some((v) => v.inventory);
-    return { id: p.id, name: pick(p.product_translations, locale)?.name ?? p.slug, slug: p.slug, status: p.status, featured: p.is_featured,
-      image: img ? productImageUrl(img.storage_path) : null, variants: vs.length, min: prices.length ? Math.min(...prices) : null, max: prices.length ? Math.max(...prices) : null,
-      stock: hasStock ? vs.reduce((n, v) => n + Number((Array.isArray(v.inventory) ? v.inventory[0] : v.inventory)?.quantity ?? 0), 0) : null,
-      categories: (p.product_categories ?? []).map((c: Rec) => catName.get(c.category_id)).filter(Boolean), _hay: `${names} ${p.slug}` };
-  }).filter((r) => !needle || (r as unknown as { _hay: string })._hay.toLowerCase().includes(needle)).map((r) => { const { _hay, ...rest } = r as typeof r & { _hay: string }; void _hay; return rest; });
+    const stock = hasStock ? vs.reduce((n, v) => n + Number(invOf(v)?.quantity ?? 0), 0) : null;
+    const lowStock = vs.some((v) => { const i = invOf(v); return !!i && Number(i.quantity) <= Number(i.low_stock_threshold); });
+    const cids = (p.product_categories ?? []).map((c: Rec) => c.category_id as string);
+    return { id: p.id, name: pick(p.product_translations, locale)?.name ?? p.slug, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, isNew: p.is_new, hidden: p.is_component,
+      image: img ? productImageUrl(img.storage_path) : null, variants: vs.length, min: prices.length ? Math.min(...prices) : null, max: prices.length ? Math.max(...prices) : null, stock, lowStock,
+      categoryIds: cids, categories: cids.map((id: string) => catName.get(id)).filter(Boolean) as string[],
+      options: [p.chocolate_id, p.filling_id, p.nut_id, p.shape_id].filter(Boolean) as string[], order: Number(p.display_order ?? 0), createdAt: String(p.created_at ?? ""), _hay: `${names} ${p.slug}` };
+  }).filter((r) => {
+    if (needle && !r._hay.toLowerCase().includes(needle)) return false;
+    if (uuid(f.category) && !r.categoryIds.includes(f.category!)) return false;
+    if (f.category === "none" && r.categoryIds.length) return false;
+    if (f.flag === "featured" && !r.featured) return false;
+    if (f.flag === "best" && !r.bestSeller) return false;
+    if (f.flag === "new" && !r.isNew) return false;
+    if (f.flag === "nophoto" && r.image) return false;
+    if (f.stock === "out" && !(r.stock !== null && r.stock <= 0)) return false;
+    if (f.stock === "low" && !r.lowStock) return false;
+    return true;
+  }).map((r) => { const { _hay, ...rest } = r; void _hay; return rest as ProductRow; });
+  const by: Record<string, (a: ProductRow, b: ProductRow) => number> = {
+    new: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    name: (a, b) => a.name.localeCompare(b.name, locale),
+    price: (a, b) => (a.min ?? Infinity) - (b.min ?? Infinity),
+    stock: (a, b) => (a.stock ?? Infinity) - (b.stock ?? Infinity),
+  };
+  return rows.sort(by[f.sort ?? ""] ?? ((a, b) => a.order - b.order || a.name.localeCompare(b.name, locale)));
 }
+
+/** Kept for the pages that only need the plain list (offers). */
+export const listProducts = (locale: string, q: string, status: string) => listCatalog(locale, { q, status });
 
 export type VariantEdit = { id: string; sku: string; labelEn: string; labelAr: string; price: number; salePrice: number | null; weight: number | null; active: boolean; quantity: number | null; threshold: number | null; cost: number | null; order: number };
 export type ProductEdit = {

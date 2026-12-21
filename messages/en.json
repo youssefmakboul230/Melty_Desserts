@@ -622,6 +622,51 @@
       "pack": {
         "pieces": "Pieces in the pack (empty = single item)",
         "mix": "Mix: the customer chooses from these shapes. With a piece count they pick that many pieces; without one, two or more kinds (leave unticked for a normal product)"
+      },
+      "category": "Category",
+      "allCategories": "All",
+      "uncategorized": "No category",
+      "flagLabel": "Marks",
+      "anyFlag": "Any mark",
+      "stockLabel": "Stock",
+      "anyStock": "Any stock",
+      "chocolate": "Chocolate",
+      "anyChocolate": "Any chocolate",
+      "filling": "Filling",
+      "anyFilling": "Any filling",
+      "nut": "Nuts",
+      "anyNut": "Any nuts",
+      "shape": "Shape",
+      "anyShape": "Any shape",
+      "scopeLabel": "Which items",
+      "scope": {
+        "regular": "Menu items",
+        "hidden": "Hidden choices (Mix Box)",
+        "all": "Everything"
+      },
+      "sortLabel": "Sort",
+      "sort": {
+        "order": "Menu order",
+        "new": "Newest",
+        "name": "Name A–Z",
+        "price": "Price, low first",
+        "stock": "Stock, low first"
+      },
+      "viewLabel": "View",
+      "view": {
+        "grouped": "Grouped by category",
+        "flat": "One list"
+      },
+      "reset": "Clear filters",
+      "results": "{n, plural, one {# item} other {# items}}",
+      "flags": {
+        "featured": "Featured",
+        "best": "Best seller",
+        "new": "New",
+        "hidden": "Hidden choice",
+        "out": "Out of stock",
+        "low": "Low stock",
+        "nophoto": "No photo"
       }
     },
     "inventory": {
