@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cairo, Inter, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing, isRtl } from "@/i18n/routing";
 import { siteUrl } from "@/lib/seo";
@@ -34,7 +34,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className={`${inter.variable} ${cairo.variable} ${playfair.variable}`}>
       <body className="min-h-screen antialiased">
         <noscript><style>{".reveal{opacity:1!important;transform:none!important}"}</style></noscript>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {children}
       </body>
     </html>
   );

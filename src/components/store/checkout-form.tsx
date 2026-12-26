@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { forgetOrderKey, orderKey, sendWithRetry } from "@/lib/checkout/submit";
 import { formatMoney } from "@/lib/store/money";
 import { siteTrack } from "@/lib/tracking/analytics";
 import { getConsent, metaTrack } from "@/lib/tracking/meta";
@@ -11,7 +12,7 @@ import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions"
 import type { DeliveryConfig } from "@/server/delivery";
 import { useCart } from "./cart-provider";
 import type { Point } from "./location-picker";
-import { readOrderRefs } from "./order-refs";
+import { readOrderRefs, rememberOrder } from "./order-refs";
 
 const LocationPicker = dynamic(() => import("./location-picker"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-blush/40 sm:h-80" /> });
 
@@ -39,7 +40,9 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
   const [offer, setOffer] = useState<LoyaltyOffer | null>(null);
   const [usePoints, setUsePoints] = useState(false);
   const [offerTry, setOfferTry] = useState(0);
-  const [key] = useState(() => crypto.randomUUID());
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  const [quoteTry, setQuoteTry] = useState(0);
+  const lastKey = useRef<{ sig: string; key: string } | null>(null);     // used when the browser blocks storage
   const reqId = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -48,11 +51,13 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
     if (!ready || items.length === 0) return;
     const id = ++reqId.current;
     const timer = setTimeout(async () => {
-      const r = await quoteAction({ items, zoneId: zoneId || null, code, lat: pin?.lat ?? null, lng: pin?.lng ?? null, locale });
-      if (id === reqId.current && r.ok) setQuote(r.quote);
+      setQuoteFailed(false);
+      const r = await sendWithRetry(() => quoteAction({ items, zoneId: zoneId || null, code, lat: pin?.lat ?? null, lng: pin?.lng ?? null, locale }), { again: (x) => !x.ok, timeoutMs: 15_000 });
+      if (id !== reqId.current) return;
+      if (r?.ok) setQuote(r.quote); else setQuoteFailed(true);
     }, 200);
     return () => clearTimeout(timer);
-  }, [sig, ready, items, zoneId, code, locale, pin]);
+  }, [sig, ready, items, zoneId, code, locale, pin, quoteTry]);
 
   // InitiateCheckout: once per visit to this page, using the database-priced quote (never a browser number).
   const initiated = useRef(false);
@@ -68,7 +73,7 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
     const refs = readOrderRefs();
     if (!refs.length || phone.replace(/\D/g, "").length < 10) return;
     let live = true;
-    void loyaltyOfferAction({ refs, phone, base }).then((o) => { if (live) setOffer(o); });
+    void loyaltyOfferAction({ refs, phone, base }).then((o) => { if (live) setOffer(o); }).catch(() => undefined);
     return () => { live = false; };
   }, [phone, base, offerTry]);
 
@@ -105,14 +110,25 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
       .filter(([, v]) => String(v ?? "").trim()).map(([k, v]) => `${t(k as "building")} ${String(v).trim()}`)
       .concat(String(fd.get("landmark") ?? "").trim() ? [String(fd.get("landmark")).trim()] : []).join("، ");
     setBusy(true); setError(null);
-    const res = await placeOrderAction({
+    const order = {
       name: fd.get("name"), phone: fd.get("phone"), whatsapp: fd.get("whatsapp") || undefined, zoneId: zoneId || undefined, lat: pin?.lat, lng: pin?.lng, addressLine: street,
       addressDetails: details || undefined, notes: fd.get("notes") || undefined, paymentMethod: method, code: code || undefined,
-      items, locale, idempotencyKey: key, website: fd.get("website") ?? "",
+      items, locale, website: fd.get("website") ?? "",
       redeemPoints: redeem?.points, loyaltyRef: redeem?.ref,
-      tracking: { consent: getConsent() === "granted", sourceUrl: window.location.href },
-    });
+    };
+    let store: Storage | null = null;
+    try { store = window.sessionStorage; } catch { /* blocked */ }
+    const orderSig = JSON.stringify(order);
+    const key = lastKey.current?.sig === orderSig ? lastKey.current.key : orderKey(order, store);
+    lastKey.current = { sig: orderSig, key };
+    const sent = await sendWithRetry(
+      () => placeOrderAction({ ...order, idempotencyKey: key, tracking: { consent: getConsent() === "granted", sourceUrl: window.location.href } }),
+      { again: (r) => !r.ok && r.error === "server" },
+    );
+    const res = sent ?? { ok: false as const, error: "network" as const, issues: undefined, fields: undefined };
     if (res.ok) {
+      forgetOrderKey(store);
+      rememberOrder({ number: res.orderNumber, token: res.token });       // kept even if the next page is slow to open
       // AddPaymentInfo only after the order with the chosen method was really accepted.
       metaTrack("AddPaymentInfo", { content_ids: items.map((i) => i.variantId), content_type: "product", value: total, currency: "EGP" });
       siteTrack("order_placed", { order: res.orderNumber });
@@ -224,9 +240,12 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
             <li><Link href="/cart" className="underline">{t("backToCart")}</Link></li>
           </ul>
         )}
+        {quoteFailed && (
+          <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t("errors.quote")} <button type="button" onClick={() => setQuoteTry((n) => n + 1)} className="font-semibold underline">{t("retry")}</button></p>
+        )}
         {geoIssue && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{geoIssue.code === "OUT_OF_RANGE" ? t("errors.outOfRange", { distance: geoIssue.distance_km ?? 0, max: geoIssue.max_km ?? 0 }) : t("errors.notConfigured")}</p>}
         {error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">{t(`errors.${error.kind as "invalid"}`)}{bad("zoneId") ? ` ${t("errors.zone")}` : ""}</p>}
-        <button disabled={busy || itemIssues.length > 0 || !!geoIssue} className="w-full rounded-full bg-plum px-6 py-4 text-base font-semibold text-blush shadow-lg shadow-plum/25 transition hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-60">
+        <button disabled={busy || !fresh || itemIssues.length > 0 || !!geoIssue} className="w-full rounded-full bg-plum px-6 py-4 text-base font-semibold text-blush shadow-lg shadow-plum/25 transition hover:bg-plum-700 disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? t("placing") : t("place")}
         </button>
         <p className="text-center text-xs text-plum-300">{t("terms")}</p>

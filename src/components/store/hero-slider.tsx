@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
+import { photoFallback } from "@/lib/store/thumb";
 import { LogoMark } from "./logo";
 
 export type Slide = { id: string; slug: string; name: string; image: string | null; alt: string; price: string; badge: string | null };
@@ -55,7 +56,7 @@ export function HeroSlider({ slides, intervalMs }: { slides: Slide[]; intervalMs
               <span className="relative block aspect-square w-[94%] shrink-0 overflow-hidden rounded-[50%_50%_1.5rem_1.5rem/24%_24%_1.5rem_1.5rem] bg-gradient-to-b from-plum to-plum-700 shadow-2xl shadow-plum/25 ring-1 ring-gold/60 ring-offset-4 ring-offset-cream">
                 {s.image && (seen.has(i) || i === (index + 1) % count || i === (index - 1 + count) % count) ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.image} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
+                  <img src={s.image} {...photoFallback(s.image, false)} alt={s.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center"><LogoMark className="h-1/3 w-auto text-blush" /></span>
                 )}

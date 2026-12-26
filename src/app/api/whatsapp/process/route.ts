@@ -14,7 +14,7 @@ async function run(req: NextRequest) {
   if (!given || !safeEqual(given, cronSecret)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!config) return NextResponse.json({ ok: true, configured: false, note: "WhatsApp credentials are not set yet; nothing was sent" });
   try {
-    return NextResponse.json({ ok: true, configured: true, ...(await processQueue(createAdminClient(), { cfg: config }, 30)) });
+    return NextResponse.json({ ok: true, configured: true, ...(await processQueue(createAdminClient(), { cfg: config }, 4)) });
   } catch (e) {
     return NextResponse.json({ ok: false, error: (e as Error).message.slice(0, 200) }, { status: 500 });
   }

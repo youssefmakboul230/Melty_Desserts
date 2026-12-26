@@ -1,7 +1,7 @@
 "use client";
 import { LogoMark } from "./logo";
 import { useState } from "react";
-import { thumbUrl, fallbackToFull } from "@/lib/store/thumb";
+import { thumbUrl, photoFallback } from "@/lib/store/thumb";
 
 type Img = { id: string; url: string; alt: string };
 
@@ -21,7 +21,7 @@ export function ProductGallery({ images, name, placeholderLabel, labelThumb }: {
     <div className="space-y-3">
       <div data-fly-source className="aspect-square overflow-hidden rounded-3xl bg-blush-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={current.url} alt={current.alt || name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
+        <img key={current.id} src={current.url} {...photoFallback(current.url, false)} alt={current.alt || name} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
       </div>
       {images.length > 1 && (
         <ul className="grid grid-cols-5 gap-2" aria-label={labelThumb}>
@@ -30,7 +30,7 @@ export function ProductGallery({ images, name, placeholderLabel, labelThumb }: {
               <button type="button" onClick={() => setActive(i)} aria-current={i === active} aria-label={`${labelThumb} ${i + 1}`}
                 className={`aspect-square w-full overflow-hidden rounded-xl border-2 transition ${i === active ? "border-plum" : "border-transparent opacity-70 hover:opacity-100"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={thumbUrl(img.url)} onError={fallbackToFull(img.url)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={thumbUrl(img.url)} {...photoFallback(img.url)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>
             </li>
           ))}

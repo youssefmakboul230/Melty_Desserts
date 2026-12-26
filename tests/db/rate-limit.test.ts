@@ -23,6 +23,14 @@ describe("rate limit", () => {
     await s.su();
     expect((await s.q("select 1 from public.rate_hits")).rows).toHaveLength(1);
   });
+  it("cleans up a little at a time, so no customer waits for a big clean-up", async () => {
+    await s.su();
+    await s.q("insert into public.rate_hits (action, key, created_at) select 'order', 'old' || g, now() - interval '2 days' from generate_series(1, 50) g");
+    await s.service();
+    await take("a");
+    await s.su();
+    expect((await s.q("select 1 from public.rate_hits where key like 'old%'")).rows).toHaveLength(30);
+  });
   it("is for the server only", async () => {
     await s.anon();
     await s.denied("select public.take_rate_slot('order', 'a', 1, 60)");

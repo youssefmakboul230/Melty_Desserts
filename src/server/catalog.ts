@@ -44,8 +44,8 @@ const getOptions = cache(async () => {
 
 /** `includeComponents` is only for filling a box: the filling choices are products that must never be listed or sold on their own. */
 export const getActiveProducts = cache(async (locale: string, includeComponents = false): Promise<ProductView[]> => {
-  const { data, error } = await createAnonClient()
-    .from("products").select(PRODUCT_SELECT).eq("status", "ACTIVE").order("display_order").limit(CATALOG_LIMIT);
+  const active = createAnonClient().from("products").select(PRODUCT_SELECT).eq("status", "ACTIVE");
+  const { data, error } = await (includeComponents ? active : active.eq("is_component", false)).order("display_order").limit(CATALOG_LIMIT);
   if (error) throw new Error(`Failed to load products: ${error.message}`);
 
   const [offers, options] = await Promise.all([getActiveOffers(), getOptions()]);

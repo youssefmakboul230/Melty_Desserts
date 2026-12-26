@@ -1,6 +1,6 @@
 // Read-only health check of a deployed site: `npm run smoke` (live) or `npm run smoke -- http://localhost:3000`.
 // It places no orders and changes nothing. Exit code 1 means something needs attention.
-const BASE = (process.argv[2] ?? "https://melty-desserts.youssefmakboul53.workers.dev").replace(/\/$/, "");
+const BASE = (process.argv[2] ?? "https://melty-eg.com").replace(/\/$/, "");
 const local = /\/\/(localhost|127\.0\.0\.1)/.test(BASE);
 let failed = 0;
 const check = (name, ok, extra = "") => { console.log(ok ? "  ok  " : "  FAIL", name, ok ? "" : extra); if (!ok) failed++; };

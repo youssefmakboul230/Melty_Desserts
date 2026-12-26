@@ -1762,7 +1762,9 @@
         "outOfRange": "Sorry, this location is {distance} km away and we deliver up to {max} km.",
         "notConfigured": "Delivery is not set up yet. Please contact us on WhatsApp.",
         "loyalty": "Your points changed. Please check the total and try again.",
-        "closed": "We are not taking new orders right now. Please try again later."
+        "closed": "We are not taking new orders right now. Please try again later.",
+        "network": "The connection is slow and we could not confirm your order. Press the button again: it will not be ordered twice.",
+        "quote": "We could not load the total."
       },
       "where": "Where should we deliver?",
       "building": "Building",
@@ -1790,7 +1792,8 @@
         "use": "Use {points} points (−{amount})",
         "notYet": "Keep collecting: not enough to redeem on this order yet.",
         "line": "Points discount"
-      }
+      },
+      "retry": "Try again"
     },
     "order": {
       "title": "Order {number}",
