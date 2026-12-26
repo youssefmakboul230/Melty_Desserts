@@ -1,5 +1,5 @@
 "use client";
-import { thumbUrl, fallbackToFull } from "@/lib/store/thumb";
+import { thumbUrl, photoFallback } from "@/lib/store/thumb";
 import { LogoMark } from "./logo";
 
 /**
@@ -17,6 +17,6 @@ export function ProductImage({ url, alt, className = "", priority = false, thumb
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={thumb ? thumbUrl(url) : url} onError={thumb ? fallbackToFull(url) : undefined} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`bg-blush-100 object-cover ${className}`} />
+    <img src={thumb ? thumbUrl(url) : url} key={url} {...photoFallback(url, thumb)} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={`bg-blush-100 object-cover ${className}`} />
   );
 }

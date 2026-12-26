@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const desc = (p.description?.trim() || (await getTranslations({ locale, namespace: "Store.product" }))("seoFallback", { name: p.name })).slice(0, 160);
   return {
     title: p.name, description: desc, alternates: pageAlternates(locale, `/product/${slug}`),
-    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", siteName: "Melty Desserts", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: p.images[0].url } : { url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260 }] },
+    openGraph: { title: p.name, description: desc, url: absoluteUrl(`/${locale}/product/${slug}`), type: "website", siteName: "Melty Desserts", locale: locale === "ar" ? "ar_EG" : "en_US", images: [p.images[0] ? { url: absoluteUrl(p.images[0].url) } : { url: absoluteUrl("/brand/og-2.png"), width: 2400, height: 1260 }] },
     twitter: { card: "summary_large_image", title: p.name, description: desc },
   };
 }
@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: Props) {
   const url = absoluteUrl(`/${locale}/product/${slug}`);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description ?? undefined, url,
-    image: p.images.map((i) => i.url), sku: p.variants[0]?.sku, brand: { "@type": "Brand", name: "Melty Desserts" },
+    image: p.images.map((i) => absoluteUrl(i.url)), sku: p.variants[0]?.sku, brand: { "@type": "Brand", name: "Melty Desserts" },
     offers: priced.length === 0 ? undefined : priced.map((v) => ({
       "@type": "Offer", sku: v.sku, price: v.unit.toFixed(2), priceCurrency: "EGP", url: absoluteUrl(`/${locale}/product/${slug}`),
       availability: v.stock?.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",

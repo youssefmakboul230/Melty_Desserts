@@ -11,7 +11,7 @@ export function kickNotifications(): void {
     after(async () => {
       const { config } = waEnv();
       if (!config) return;
-      try { await processQueue(createAdminClient(), { cfg: config }, 10); } catch { /* the scheduled run will retry */ }
+      try { await processQueue(createAdminClient(), { cfg: config }, 2); } catch { /* the scheduled run will retry */ }
     });
   } catch { /* called outside a request: nothing to do */ }
 }

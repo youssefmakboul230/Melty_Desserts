@@ -12,7 +12,7 @@ async function run(req: NextRequest) {
   if (!given || !safeEqual(given, secret)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!metaEnv().token) return NextResponse.json({ ok: true, configured: false, note: "META_ACCESS_TOKEN is not set; nothing was sent" });
   try {
-    return NextResponse.json({ ok: true, ...(await processMetaEvents(25)) });
+    return NextResponse.json({ ok: true, ...(await processMetaEvents(12)) });
   } catch {
     return NextResponse.json({ ok: false, error: "failed" }, { status: 500 });
   }

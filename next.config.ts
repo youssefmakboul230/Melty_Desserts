@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // Payment screenshots go through a server action: allow the approved 10 MB file plus the form overhead (default is 1 MB).
   experimental: { serverActions: { bodySizeLimit: "11mb" }, proxyClientMaxBodySize: "11mb" },
+  // On Cloudflare the Worker answers /img itself (cloudflare/cache.mjs). This covers `next dev` and `next start`.
+  async rewrites() {
+    return [{ source: "/img/:path*", destination: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/:path*` }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

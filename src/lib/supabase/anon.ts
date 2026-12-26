@@ -13,7 +13,10 @@ export function createAnonClient() {
   });
 }
 
-export const productImageUrl = (path: string) =>
+/** Product photos go through our own domain (cloudflare/cache.mjs keeps them at the edge; next.config.ts forwards them in development). */
+export const productImageUrl = (path: string) => `/img/${path.split("/").map(encodeURIComponent).join("/")}`;
+/** The same photo straight from storage, for other systems that need a full address. */
+export const productImageSourceUrl = (path: string) =>
   `${publicEnv().NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path.split("/").map(encodeURIComponent).join("/")}`;
 export const brandAssetUrl = (path: string) =>
   `${publicEnv().NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/brand-assets/${path.split("/").map(encodeURIComponent).join("/")}`;

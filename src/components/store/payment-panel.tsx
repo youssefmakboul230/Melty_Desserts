@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { MAX_PROOF_BYTES } from "@/lib/checkout/proof-file";
+import { shrinkPhoto } from "@/lib/checkout/shrink-photo";
 import { formatMoney } from "@/lib/store/money";
 import { createClient } from "@/lib/supabase/client";
 import { finishProofUploadAction, reportProofUploadFailureAction, startProofUploadAction, type UploadResult } from "@/server/order-actions";
@@ -39,10 +40,11 @@ export function PaymentPanel({ number, token, total, customerName, instapay, wha
     e.preventDefault();
     const file = fileRef.current?.files?.[0];
     if (!file || busy) { setResult({ ok: false, error: "invalid" }); return; }
-    if (file.size > MAX_PROOF_BYTES) { setResult({ ok: false, error: "too_large" }); return; }
     setBusy(true); setResult(null);
     // A dropped connection or a rejected request must not leave the button spinning forever
-    const r = await send(file).catch((): UploadResult => ({ ok: false, error: "server" }));
+    const small = await shrinkPhoto(file);
+    if (small.size > MAX_PROOF_BYTES) { setBusy(false); setResult({ ok: false, error: "too_large" }); return; }
+    const r = await send(small).catch((): UploadResult => ({ ok: false, error: "server" }));
     setBusy(false); setResult(r);
     if (r.ok) router.refresh();
   }

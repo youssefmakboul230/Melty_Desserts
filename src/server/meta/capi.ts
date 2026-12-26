@@ -71,7 +71,7 @@ export async function processMetaEvents(limit = 10): Promise<{ configured: boole
 
 /** Right after an order is placed or paid: send without making the customer or staff wait. The scheduled run is the safety net. */
 export function kickMetaEvents(): void {
-  try { after(async () => { try { await processMetaEvents(5); } catch { /* the scheduled run retries */ } }); } catch { /* outside a request */ }
+  try { after(async () => { try { await processMetaEvents(2); } catch { /* the scheduled run retries */ } }); } catch { /* outside a request */ }
 }
 
 /** Remembers what Meta needs to match this visitor to this order. Never throws: tracking must not affect the order. */

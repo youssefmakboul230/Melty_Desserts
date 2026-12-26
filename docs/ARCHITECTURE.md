@@ -43,7 +43,10 @@ reachable only through short-lived signed links.
 - **Cash on delivery:** confirmed immediately. **InstaPay:** waits for payment → customer uploads the screenshot straight to private storage with a one-file link → server checks the real file type and size → staff with `payments.verify` confirm or reject.
 - **Status:** confirmed → preparing → ready → out for delivery → delivered. Cancelling keeps the record and returns the stock.
 - **WhatsApp:** order events queue a notification; `/api/whatsapp/process` sends it. Incoming messages arrive at the signed webhook and are de-duplicated by event id.
-- **Scheduled job:** every 2 minutes the Worker calls the process and maintenance endpoints with `CRON_SECRET` (maintenance does its work once a day: usage snapshot and enabled retention rules).
+- **Scheduled job:** every minute the Worker calls one of three endpoints in turn (WhatsApp, Meta, maintenance) with `CRON_SECRET`, so each runs every 3 minutes. One job per run, and small batches, keep a run under the free plan's 50 outgoing calls. Maintenance does its work once a day: usage snapshot, analytics clean-up and enabled retention rules.
+- **Page cache (`cloudflare/cache.mjs`):** public shop pages are kept for all visitors in Cloudflare's cache: fresh for 1 minute, served while refreshing for up to 5, and used for up to 24 hours only if the site or database is failing. So a price or photo changed in the admin can take a minute or so to show; checkout always uses the live price and stock. Never kept: orders, tracking, search, admin, sign-in, or anything asked for by signed-in staff. A deploy starts a new cache. The `x-melty-cache` header says what happened.
+- **Photos:** `/img/...` serves product photos through the same cache, so Supabase's monthly transfer allowance is hardly used.
+- **Analytics ceiling:** `site_events` and `site_live` silently stop accepting rows when very large, so a flood can never fill the database and block orders.
 
 ## Configuration
 | Name | Where | Secret |
@@ -56,7 +59,7 @@ reachable only through short-lived signed links.
 
 ## Decisions and limits
 1. `src/middleware.ts` is kept instead of Next 16 `proxy.ts`, which OpenNext treats as experimental on Cloudflare.
-2. No incremental cache (it needs R2 or KV); pages that need fresh data are dynamic.
+2. No Next.js incremental cache (it needs R2 or KV); the Worker's own page cache above does that job.
 3. Workers Free allows 3 MB compressed code and 10 ms CPU per request. Do not move to a paid plan without the owner's approval.
 4. Supabase Free: 500 MB database, 1 GB files, no automatic backups, pauses after about a week without activity.
 5. `npm audit` reports moderate `terser` advisories inside the build tooling only; accepted.
