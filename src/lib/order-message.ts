@@ -59,8 +59,8 @@ function block(o: OrderMessageInput, locale: "ar" | "en"): string {
   ].join("\n");
 }
 
-/** The confirmation staff copy into WhatsApp by hand: Arabic first, then English. A cancelled order gets none. */
-export function orderMessage(o: OrderMessageInput): string | null {
+/** The confirmation staff send from their own WhatsApp, one separate message per language. A cancelled order gets none. */
+export function orderMessages(o: OrderMessageInput): { ar: string; en: string } | null {
   if (o.status === "CANCELLED") return null;
-  return `${block(o, "ar")}\n\n———\n\n${block(o, "en")}`;
+  return { ar: block(o, "ar"), en: block(o, "en") };
 }

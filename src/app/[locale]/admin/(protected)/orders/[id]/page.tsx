@@ -5,7 +5,7 @@ import { CustomerMessage } from "@/components/admin/customer-message";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
-import { orderMessage } from "@/lib/order-message";
+import { orderMessages } from "@/lib/order-message";
 import { nextStatuses, type OrderStatus } from "@/lib/order-status";
 import { formatMoney } from "@/lib/store/money";
 import { waDigits } from "@/lib/checkout/phone";
@@ -46,10 +46,10 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const reasonOf = (r: { label_en: string; label_ar: string }) => (ar ? r.label_ar : r.label_en);
   const cancelledReason = o.cancellation_reason || (d.reasons.find((r) => r.code === o.cancellation_reason_code) ? reasonOf(d.reasons.find((r) => r.code === o.cancellation_reason_code)!) : o.cancellation_reason_code);
 
-  // WhatsApp is not connected: staff copy this message to the customer themselves.
+  // WhatsApp is not connected: staff send one of these messages to the customer themselves.
   const secret = process.env.SUPABASE_SECRET_KEY;
   const token = can("orders.create") && secret ? await makeOrderToken(o.order_number, secret) : null;
-  const message = can("orders.create") ? orderMessage({
+  const customerMessages = can("orders.create") ? orderMessages({
     number: o.order_number, name: o.customer_name, status, paymentMethod: o.payment_method,
     items: d.items.map((i) => ({ nameAr: i.product_name_ar as string | null, nameEn: i.product_name_en as string, label: i.variant_label as string | null, qty: i.quantity as number })),
     deliveryFee: Number(o.delivery_fee), discount: Number(o.discount) + Number(o.loyalty_discount), total,
@@ -67,8 +67,8 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       </div>
       <p className="text-sm text-plum-500">{t("placed", { date: date(o.created_at) })}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />
-      {message && <CustomerMessage key={message} message={message} digits={waDigits(o.whatsapp_number || o.phone)}
-        labels={{ title: tm("title"), hint: tm("hint"), copy: tm("copy"), copied: tm("copied"), open: tm("open") }} />}
+      {customerMessages && (["ar", "en"] as const).map((lang) => <CustomerMessage key={`${lang}:${customerMessages[lang]}`} message={customerMessages[lang]} lang={lang} digits={waDigits(o.whatsapp_number || o.phone)}
+        labels={{ title: tm(`title.${lang}`), hint: tm("hint"), copy: tm("copy"), copied: tm("copied"), open: tm("open") }} />)}
       {o.payment_status === "REFUND_REVIEW" && (
         <section className="space-y-3 rounded-2xl border-2 border-red-300 bg-red-50 p-5">
           <p className="font-semibold text-red-900">{t("refundWarning")}</p>
