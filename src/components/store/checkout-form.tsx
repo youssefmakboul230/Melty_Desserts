@@ -9,19 +9,19 @@ import { siteTrack } from "@/lib/tracking/analytics";
 import { getConsent, metaTrack } from "@/lib/tracking/meta";
 import { placeOrderAction, quoteAction, type Quote, type QuoteIssue } from "@/server/checkout";
 import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions";
-import type { DeliveryConfig } from "@/server/delivery";
+import type { DeliveryConfig, ZoneView } from "@/server/delivery";
+import { AreaPicker } from "./area-picker";
 import { useCart } from "./cart-provider";
 import type { Point } from "./location-picker";
 import { readOrderRefs, rememberOrder } from "./order-refs";
 
 const LocationPicker = dynamic(() => import("./location-picker"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-3xl bg-blush/40 sm:h-80" /> });
 
-export type CheckoutZone = { id: string; name: string; fee: number; freeFrom: number | null; minMinutes: number | null; maxMinutes: number | null };
 type Method = "COD" | "INSTAPAY";
 
 const field = "w-full rounded-2xl border border-plum/20 bg-white px-4 py-3 text-base outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 aria-[invalid=true]:border-red-600";
 
-export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config: DeliveryConfig }) {
+export function CheckoutForm({ zones, config }: { zones: ZoneView[]; config: DeliveryConfig }) {
   const t = useTranslations("Store.checkout");
   const locale = useLocale() as "en" | "ar";
   const router = useRouter();
@@ -163,17 +163,13 @@ export function CheckoutForm({ zones, config }: { zones: CheckoutZone[]; config:
 
         <section role="group" aria-labelledby="co-h2" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
           <h2 id="co-h2" className="font-display text-xl font-bold">{t("where")}</h2>
+          {!distance && (
+            <AreaPicker zones={zones} value={zoneId} onChange={setZoneId} invalid={bad("zoneId")} fieldClass={field} labelClass="flex flex-col gap-1.5 text-sm font-medium">
+              {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
+            </AreaPicker>
+          )}
           <LocationPicker value={pin} onChange={setPin} onAddress={(a) => setStreet((cur) => cur.trim() ? cur : a)} labels={labels} lang={locale} />
           {!distance && <p className="text-sm text-plum-500">{t("locationOptional")}</p>}
-          {!distance && (
-            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("zone")}
-              <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} required aria-invalid={bad("zoneId")} className={field}>
-                <option value="">{t("zonePlaceholder")}</option>
-                {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
-              </select>
-              {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
-            </label>
-          )}
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("address")}
             <input value={street} onChange={(e) => setStreet(e.target.value)} required minLength={5} maxLength={300} autoComplete="street-address" aria-invalid={bad("addressLine")} className={field} />
           </label>

@@ -204,12 +204,12 @@ const money = z.coerce.number().min(0).max(100000);
 const optNum = (max: number) => z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().min(0).max(max).nullable());
 const optInt = (max: number) => z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(0).max(max).nullable());
 
-const zoneSchema = z.object({ name_en: text(120).min(1), name_ar: text(120).min(1), fee: money, free_delivery_threshold: optNum(100000).refine((v) => v === null || v > 0), est_minutes_min: optInt(10000), est_minutes_max: optInt(10000), display_order: z.coerce.number().int().min(0).max(9999), is_active: z.boolean() })
+const zoneSchema = z.object({ governorate: z.preprocess((v) => v || null, z.enum(["CAIRO", "GIZA"]).nullable()), distance_km: optNum(9999), name_en: text(120).min(1), name_ar: text(120).min(1), fee: money, free_delivery_threshold: optNum(100000).refine((v) => v === null || v > 0), est_minutes_min: optInt(10000), est_minutes_max: optInt(10000), display_order: z.coerce.number().int().min(0).max(9999), is_active: z.boolean() })
   .refine((z2) => z2.est_minutes_min === null || z2.est_minutes_max === null || z2.est_minutes_max >= z2.est_minutes_min);
 
 export async function saveZoneAction(f: FormData) {
   const loc = locale.catch("en").parse(f.get("locale")); const id = str(f, "id");
-  const p = zoneSchema.safeParse({ name_en: str(f, "name_en"), name_ar: str(f, "name_ar"), fee: str(f, "fee"), free_delivery_threshold: str(f, "free_delivery_threshold"), est_minutes_min: str(f, "est_minutes_min"), est_minutes_max: str(f, "est_minutes_max"), display_order: str(f, "display_order") || "0", is_active: f.get("is_active") === "on" });
+  const p = zoneSchema.safeParse({ governorate: str(f, "governorate"), distance_km: str(f, "distance_km"), name_en: str(f, "name_en"), name_ar: str(f, "name_ar"), fee: str(f, "fee"), free_delivery_threshold: str(f, "free_delivery_threshold"), est_minutes_min: str(f, "est_minutes_min"), est_minutes_max: str(f, "est_minutes_max"), display_order: str(f, "display_order") || "0", is_active: f.get("is_active") === "on" });
   if (!p.success || (id && !uuid.safeParse(id).success)) done("settings/delivery", loc, "err", "invalid");
   await guarded("delivery.manage", loc, "settings/delivery", async () => {
     const db = await staffDb();

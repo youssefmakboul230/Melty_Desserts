@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { AreaPicker } from "@/components/store/area-picker";
 import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import type { Point } from "@/components/store/location-picker";
 import { useRouter } from "@/i18n/navigation";
@@ -133,14 +134,7 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
 
         <section className={card}>
           <h2 className="text-xl font-bold">{o("address")}</h2>
-          {!distance && (
-            <label className={label}>{c("zone")}
-              <select value={zoneId} onChange={(e) => setZoneId(e.target.value)} aria-invalid={bad("zoneId")} className={field}>
-                <option value="">{c("zonePlaceholder")}</option>
-                {zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
-              </select>
-            </label>
-          )}
+          {!distance && <AreaPicker zones={zones} value={zoneId} onChange={setZoneId} invalid={bad("zoneId")} fieldClass={field} labelClass={label} />}
           {distance && <LocationPicker value={pin} onChange={setPin} onAddress={(a) => setStreet((cur) => cur.trim() ? cur : a)} labels={labels} lang={locale} />}
           <label className={label}>{c("address")}<input value={street} onChange={(e) => setStreet(e.target.value)} maxLength={300} aria-invalid={bad("addressLine")} className={field} /></label>
           <label className={label}>{t("addressDetails")}<input name="addressDetails" maxLength={300} className={field} /></label>
