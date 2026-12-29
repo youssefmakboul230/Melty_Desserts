@@ -1443,7 +1443,7 @@
       }
     },
     "customerMessage": {
-      "title": "Message for the customer",
+      "title": { "ar": "Arabic message for the customer", "en": "English message for the customer" },
       "hint": "Copy it and send it from your WhatsApp. Nothing is sent automatically. The link opens this customer's order, so send it to them only.",
       "copy": "Copy message",
       "copied": "Copied ✓",
