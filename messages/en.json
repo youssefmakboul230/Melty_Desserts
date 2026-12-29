@@ -206,7 +206,7 @@
       "copyMapLink": "Copy location link",
       "mapLinkCopied": "Link copied ✓",
       "distanceKm": "{km} km from the shop",
-      "receipt": "Receipt",
+      "printReceipt": "Print receipt",
       "pointsDiscount": "Points discount ({points} points)"
     },
     "payments": {

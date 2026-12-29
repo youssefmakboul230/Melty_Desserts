@@ -6,7 +6,7 @@ import { getPublicSettings } from "@/server/content";
 import type { OrderView } from "@/server/orders-public";
 
 /** Printable receipt. "Print" then "Save as PDF" in the browser gives the PDF; no server-side PDF library is needed. */
-export async function Receipt({ order, locale }: { order: OrderView; locale: string }) {
+export async function Receipt({ order, locale, autoPrint = false }: { order: OrderView; locale: string; autoPrint?: boolean }) {
   const [t, tc, ts, { contact }] = await Promise.all([
     getTranslations({ locale, namespace: "Receipt" }), getTranslations({ locale, namespace: "Store.checkout" }), getTranslations({ locale, namespace: "Status" }), getPublicSettings(),
   ]);
@@ -14,7 +14,7 @@ export async function Receipt({ order, locale }: { order: OrderView; locale: str
   const date = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(order.createdAt));
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <PrintButton label={t("print")} />
+      <PrintButton label={t("print")} auto={autoPrint} />
       <article className="space-y-5 rounded-3xl bg-white p-8 text-sm text-plum print:rounded-none print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-plum/20 pb-4">
           <Logo />

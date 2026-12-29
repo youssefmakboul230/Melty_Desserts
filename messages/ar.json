@@ -206,7 +206,7 @@
       "copyMapLink": "انسخ رابط الموقع",
       "mapLinkCopied": "تم نسخ الرابط ✓",
       "distanceKm": "{km} كم من المحل",
-      "receipt": "الإيصال",
+      "printReceipt": "طباعة الريسيت",
       "pointsDiscount": "خصم النقاط ({points} نقطة)"
     },
     "payments": {
@@ -1944,6 +1944,6 @@
     "qty": "الكمية",
     "price": "السعر",
     "amount": "المبلغ",
-    "thanks": "شكرًا لاختيارك ميلتي ديزرتس!"
+    "thanks": "شكرًا لاختيارك Melty Desserts!"
   }
 }
