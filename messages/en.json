@@ -265,7 +265,15 @@
         "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free for orders at or above it.",
         "freeSwitch": "Free delivery for big orders",
         "freeOffHint": "Off: delivery is always charged."
-      }
+      },
+      "governorate": "Governorate",
+      "governorates": {
+        "CAIRO": "Cairo",
+        "GIZA": "Giza",
+        "OTHER": "Other"
+      },
+      "distanceKm": "Distance from the shop in km (note only)",
+      "km": "{km} km"
     },
     "discounts": {
       "title": "Discount codes",
@@ -1445,7 +1453,10 @@
       }
     },
     "customerMessage": {
-      "title": { "ar": "Arabic message for the customer", "en": "English message for the customer" },
+      "title": {
+        "ar": "Arabic message for the customer",
+        "en": "English message for the customer"
+      },
       "hint": "Copy it and send it from your WhatsApp. Nothing is sent automatically. The link opens this customer's order, so send it to them only.",
       "copy": "Copy message",
       "copied": "Copied ✓",
@@ -1795,7 +1806,16 @@
         "notYet": "Keep collecting: not enough to redeem on this order yet.",
         "line": "Points discount"
       },
-      "retry": "Try again"
+      "retry": "Try again",
+      "governorate": "Governorate",
+      "governoratePlaceholder": "Choose your governorate",
+      "governorates": {
+        "CAIRO": "Cairo",
+        "GIZA": "Giza",
+        "OTHER": "Other governorates"
+      },
+      "governorateFirst": "Choose your governorate first",
+      "mapHintArea": "Tap the map or drag the pin to your door."
     },
     "order": {
       "title": "Order {number}",

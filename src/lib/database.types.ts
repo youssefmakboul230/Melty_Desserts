@@ -448,10 +448,12 @@ export type Database = {
         Row: {
           created_at: string
           display_order: number
+          distance_km: number | null
           est_minutes_max: number | null
           est_minutes_min: number | null
           fee: number
           free_delivery_threshold: number | null
+          governorate: string | null
           id: string
           is_active: boolean
           name_ar: string
@@ -462,10 +464,12 @@ export type Database = {
         Insert: {
           created_at?: string
           display_order?: number
+          distance_km?: number | null
           est_minutes_max?: number | null
           est_minutes_min?: number | null
           fee: number
           free_delivery_threshold?: number | null
+          governorate?: string | null
           id?: string
           is_active?: boolean
           name_ar: string
@@ -475,10 +479,12 @@ export type Database = {
         Update: {
           created_at?: string
           display_order?: number
+          distance_km?: number | null
           est_minutes_max?: number | null
           est_minutes_min?: number | null
           fee?: number
           free_delivery_threshold?: number | null
+          governorate?: string | null
           id?: string
           is_active?: boolean
           name_ar?: string

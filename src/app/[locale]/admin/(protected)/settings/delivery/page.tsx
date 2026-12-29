@@ -17,12 +17,15 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
   const t = await getTranslations({ locale, namespace: "Admin.delivery" });
   const tc = await getTranslations({ locale, namespace: "Admin.common" });
   const [zones, pricing] = await Promise.all([listZones(), readDeliveryPricing()]);
+  const groups = (["CAIRO", "GIZA", "OTHER"] as const).map((key) => ({ key, zones: zones.filter((z) => (z.governorate ?? "OTHER") === key) })).filter((g) => g.zones.length > 0);
   const manage = permissions.includes("delivery.manage");
   const form = (z: Record<string, any> | null) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
     <form action={saveZoneAction} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="locale" value={locale} />{z && <input type="hidden" name="id" value={z.id} />}
       <label className="text-sm font-semibold">{t("nameEn")}<input name="name_en" required maxLength={120} defaultValue={z?.name_en ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("nameAr")}<input name="name_ar" required maxLength={120} dir="rtl" defaultValue={z?.name_ar ?? ""} className={`${field} mt-1 font-normal`} /></label>
+      <label className="text-sm font-semibold">{t("governorate")}<select name="governorate" defaultValue={z?.governorate ?? ""} className={`${field} mt-1 font-normal`}><option value="CAIRO">{t("governorates.CAIRO")}</option><option value="GIZA">{t("governorates.GIZA")}</option><option value="">{t("governorates.OTHER")}</option></select></label>
+      <label className="text-sm font-semibold">{t("distanceKm")}<input name="distance_km" type="number" step="0.1" min="0" defaultValue={z?.distance_km ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("fee")}<input name="fee" type="number" step="0.01" min="0" required defaultValue={z?.fee ?? "0"} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("freeFrom")}<input name="free_delivery_threshold" type="number" step="0.01" min="0" defaultValue={z?.free_delivery_threshold ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("minMinutes")}<input name="est_minutes_min" type="number" min="0" defaultValue={z?.est_minutes_min ?? ""} className={`${field} mt-1 font-normal`} /></label>
@@ -42,16 +45,21 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
       <DeliveryPricingForm value={pricing} canEdit={permissions.includes("settings.manage")} />
       <h2 className="pt-2 text-xl font-bold">{t("zonesTitle")}</h2>
       {zones.length === 0 && <p className="rounded-2xl bg-amber-50 p-4 text-sm">{t("none")}</p>}
-      <ul className="space-y-3">
-        {zones.map((z) => (
-          <li key={z.id} className="rounded-2xl bg-white p-4">
-            <details>
-              <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2"><span className="font-bold">{locale === "ar" ? z.name_ar : z.name_en}</span><span className="text-sm text-plum-500">{formatMoney(Number(z.fee), locale)} · {z.is_active ? tc("active") : tc("inactive")}</span></summary>
-              {manage && <div className="mt-4 space-y-3">{form(z)}<form action={deleteZoneAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={z.id} /><button className="text-sm text-red-800 underline">{tc("delete")}</button></form></div>}
-            </details>
-          </li>
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <details key={group.key} open={groups.length === 1} className="space-y-3">
+          <summary className="cursor-pointer text-lg font-bold">{t(`governorates.${group.key}`)} ({group.zones.length})</summary>
+          <ul className="space-y-3">
+            {group.zones.map((z) => (
+              <li key={z.id} className="rounded-2xl bg-white p-4">
+                <details>
+                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2"><span className="font-bold">{locale === "ar" ? z.name_ar : z.name_en}</span><span className="text-sm text-plum-500">{z.distance_km != null ? `${t("km", { km: Number(z.distance_km) })} · ` : ""}{formatMoney(Number(z.fee), locale)} · {z.is_active ? tc("active") : tc("inactive")}</span></summary>
+                  {manage && <div className="mt-4 space-y-3">{form(z)}<form action={deleteZoneAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={z.id} /><button className="text-sm text-red-800 underline">{tc("delete")}</button></form></div>}
+                </details>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
       {manage && <section className="space-y-3 rounded-2xl bg-white p-5"><h2 className="text-xl font-bold">{t("add")}</h2>{form(null)}</section>}
     </>
   );
