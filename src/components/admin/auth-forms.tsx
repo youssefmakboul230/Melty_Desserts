@@ -25,6 +25,10 @@ export function SignInForm({ locale }: { locale: string }) {
       <label className="block space-y-1.5 text-sm font-medium">{t("password")}
         <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={input} />
       </label>
+      <label className="flex cursor-pointer items-center gap-2.5 py-1 text-sm font-medium">
+        <input name="remember" type="checkbox" defaultChecked className="size-5 shrink-0 accent-plum" />
+        <span>{t("rememberMe")}<span className="block text-xs font-normal text-plum-300">{t("rememberMeHint")}</span></span>
+      </label>
       <Notice state={state} ns="Admin" />
       <button className={button} disabled={pending}>{pending ? t("signingIn") : t("signIn")}</button>
     </form>

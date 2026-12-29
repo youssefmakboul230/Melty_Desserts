@@ -1,8 +1,9 @@
 "use server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { SESSION_ONLY_COOKIE } from "@/lib/supabase/session-cookies";
 import { allowAttempt } from "@/server/rate-limit";
 
 export type FormState = { error?: string; message?: string } | undefined;
@@ -16,6 +17,11 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const parsed = credentials.safeParse({ email: String(formData.get("email") ?? "").trim().toLowerCase(), password: formData.get("password") });
   if (!parsed.success) return { error: "invalid" };
   if (!(await allowAttempt("sign-in", 20, 900))) return { error: "invalid" };
+
+  // Must be set before signing in: the session cookies are written with the lifetime it asks for. Readable by browser code on purpose (see lib/supabase/client.ts).
+  const jar = await cookies();
+  if (formData.get("remember") === "on") jar.delete(SESSION_ONLY_COOKIE);
+  else jar.set(SESSION_ONLY_COOKIE, "1", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
