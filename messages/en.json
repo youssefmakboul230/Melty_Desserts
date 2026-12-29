@@ -1812,7 +1812,8 @@
         "GIZA": "Giza",
         "OTHER": "Other governorates"
       },
-      "governorateFirst": "Choose your governorate first"
+      "governorateFirst": "Choose your governorate first",
+      "mapHintArea": "Tap the map or drag the pin to your door."
     },
     "order": {
       "title": "Order {number}",

@@ -1812,7 +1812,8 @@
         "GIZA": "الجيزة",
         "OTHER": "محافظات أخرى"
       },
-      "governorateFirst": "اختر المحافظة الأول"
+      "governorateFirst": "اختر المحافظة الأول",
+      "mapHintArea": "اضغط على الخريطة أو اسحب الدبوس لباب بيتك."
     },
     "order": {
       "title": "الطلب {number}",
