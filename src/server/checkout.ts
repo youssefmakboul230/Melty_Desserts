@@ -6,6 +6,7 @@ import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { verifiedLoyaltyCustomer } from "@/server/loyalty";
 import { allowAttempt } from "@/server/rate-limit";
 import { cookies, headers } from "next/headers";
+import { kickOrderEmails } from "@/server/email/order-emails";
 import { kickMetaEvents, saveOrderTracking } from "@/server/meta/capi";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
@@ -96,6 +97,7 @@ export async function placeOrderAction(input: unknown): Promise<PlaceResult> {
       try { const u = new URL(d.tracking.sourceUrl ?? ""); url = `${u.origin}${u.pathname}`; } catch { /* no usable URL */ }
       await saveOrderTracking(r.order_id, { consent: d.tracking.consent, fbp: c.get("_fbp")?.value, fbc: c.get("_fbc")?.value, ip: h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim(), ua: h.get("user-agent") ?? undefined, url });
     }
+    kickOrderEmails();                                    // the full order goes to the owner's inbox
     kickMetaEvents();                                     // COD Purchase goes to Meta now; failures are retried by the scheduled run
     kickNotifications();                                  // sends the "order confirmed" message right away (the scheduled run is the safety net)
     return { ok: true, orderNumber: r.order_number, token, payment: r.payment_method };
