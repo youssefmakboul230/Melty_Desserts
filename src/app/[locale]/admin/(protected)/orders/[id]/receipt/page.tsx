@@ -6,11 +6,12 @@ import { getOrderForStaff } from "@/server/orders-public";
 
 export const dynamic = "force-dynamic";
 
-export default async function StaffReceiptPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function StaffReceiptPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ print?: string }> }) {
   const { locale, id } = await params;
+  const { print } = await searchParams;
   setRequestLocale(locale);
   await requireStaffPage(locale, "orders.view");
   const order = await getOrderForStaff(id, locale);
   if (!order) notFound();
-  return <Receipt order={order} locale={locale} />;
+  return <Receipt order={order} locale={locale} autoPrint={print === "1"} />;
 }
