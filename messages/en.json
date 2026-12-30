@@ -471,6 +471,10 @@
         "all": {
           "title": "All orders",
           "desc": "Search, filter and export"
+        },
+        "receipts": {
+          "title": "A4 receipts",
+          "desc": "Print as many receipts as possible on one sheet"
         }
       }
     },
@@ -1541,6 +1545,31 @@
         "begin_checkout": "Started checkout",
         "order_placed": "Placed an order"
       }
+    },
+    "sheets": {
+      "nav": "A4 receipts",
+      "title": "Receipts on A4",
+      "lead": "Receipts not printed yet, as many as fit on each sheet. Print, then cut along the dashed lines. The page updates itself every 30 seconds.",
+      "updated": "Last updated: {time}",
+      "limit": "Only the latest {n} orders are shown here.",
+      "failed": "The orders could not be loaded. The page will try again by itself.",
+      "loading": "Arranging the receipts…",
+      "empty": "No receipts waiting to be printed. New orders appear here by themselves.",
+      "waiting": "Waiting: {n} receipts on {sheets} sheets",
+      "printAll": "Print all sheets",
+      "sheet": "Sheet {n}",
+      "count": "{n, plural, one {# receipt} other {# receipts}}",
+      "range": "{from} to {to}",
+      "print": "Print / save PDF",
+      "markDone": "Already printed? Remove it from here",
+      "ask": "{n, plural, one {Did the sheet print correctly?} other {Did all {n} sheets print correctly?}}",
+      "askYes": "Yes, printed",
+      "askNo": "No, keep it",
+      "history": "Printed before",
+      "printedAt": "Printed {date}",
+      "again": "Print again",
+      "undo": "Put back in the list",
+      "language": "Receipt language:"
     }
   },
   "Store": {

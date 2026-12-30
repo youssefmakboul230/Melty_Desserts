@@ -28,6 +28,7 @@ export default async function ErpPage({ params }: { params: Promise<{ locale: st
     { show: canOrders, href: "/admin/orders?status=DELIVERED", icon: "done", key: "delivered" },
     { show: canOrders, href: "/admin/orders?status=CANCELLED", icon: "cancel", key: "cancelled" },
     { show: canOrders, href: "/admin/orders", icon: "list", key: "all" },
+    { show: canOrders, href: "/admin/receipts", icon: "list", key: "receipts" },
   ];
   return (
     <>

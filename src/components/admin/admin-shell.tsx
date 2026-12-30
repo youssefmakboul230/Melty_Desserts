@@ -10,7 +10,7 @@ const LINKS: { href: string; any: Permission[] }[] = [
   { href: "/admin/erp", any: ["orders.view", "payments.view", "payments.verify"] }, { href: "/admin/orders/new", any: ["orders.create"] },
   { href: "/admin/queue/new", any: ["orders.view"] }, { href: "/admin/queue/preparing", any: ["orders.view"] },
   { href: "/admin/queue/ready", any: ["orders.view"] }, { href: "/admin/queue/delivery", any: ["orders.view"] },
-  { href: "/admin/payments", any: ["payments.view", "payments.verify"] }, { href: "/admin/orders", any: ["orders.view"] },
+  { href: "/admin/payments", any: ["payments.view", "payments.verify"] }, { href: "/admin/orders", any: ["orders.view"] }, { href: "/admin/receipts", any: ["orders.view"] },
   { href: "/admin/catalog", any: ["catalog.view"] }, { href: "/admin/catalog/new", any: ["catalog.manage"] },
   { href: "/admin/whatsapp", any: ["whatsapp.view"] }, { href: "/admin/whatsapp/templates", any: ["whatsapp.view", "notifications.manage"] },
   { href: "/admin/sales", any: ["finance.view", "reports.view"] }, { href: "/admin/profit", any: ["finance.view"] }, { href: "/admin/expenses", any: ["finance.view"] },
