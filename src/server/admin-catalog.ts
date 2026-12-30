@@ -20,7 +20,7 @@ export async function listMenuOptions(): Promise<MenuOption[]> {
 }
 
 export type ProductRow = { id: string; name: string; slug: string; status: string; image: string | null; variants: number; min: number | null; max: number | null; stock: number | null; categories: string[]; featured: boolean;
-  bestSeller: boolean; isNew: boolean; hidden: boolean; categoryIds: string[]; options: string[]; order: number; createdAt: string; lowStock: boolean };
+  bestSeller: boolean; isNew: boolean; hidden: boolean; categoryIds: string[]; options: string[]; order: number; createdAt: string; lowStock: boolean; sizes: { id: string; label: string; active: boolean }[] };
 
 export type CatalogFilters = {
   q?: string; status?: string; category?: string; chocolate?: string; filling?: string; nut?: string; shape?: string;
@@ -34,7 +34,7 @@ export async function listCatalog(locale: string, f: CatalogFilters = {}): Promi
   const db = await staffDb();
   let qb = db.from("products").select(`id, slug, status, is_featured, is_best_seller, is_new, is_component, display_order, created_at, chocolate_id, filling_id, nut_id, shape_id,
     product_translations(locale, name), product_images(storage_path, is_primary, display_order),
-    product_variants(id, price, sale_price, is_active, inventory(quantity, low_stock_threshold)), product_categories(category_id)`).order("created_at", { ascending: false }).limit(1000);
+    product_variants(id, sku, label_en, label_ar, price, sale_price, is_active, display_order, inventory(quantity, low_stock_threshold)), product_categories(category_id)`).order("created_at", { ascending: false }).limit(1000);
   if (["ACTIVE", "INACTIVE", "ARCHIVED"].includes(f.status ?? "")) qb = qb.eq("status", f.status!);
   const uuid = (v?: string) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
   if (uuid(f.chocolate)) qb = qb.eq("chocolate_id", f.chocolate!);
@@ -59,7 +59,8 @@ export async function listCatalog(locale: string, f: CatalogFilters = {}): Promi
     return { id: p.id, name: pick(p.product_translations, locale)?.name ?? p.slug, slug: p.slug, status: p.status, featured: p.is_featured, bestSeller: p.is_best_seller, isNew: p.is_new, hidden: p.is_component,
       image: img ? productImageUrl(img.storage_path) : null, variants: vs.length, min: prices.length ? Math.min(...prices) : null, max: prices.length ? Math.max(...prices) : null, stock, lowStock,
       categoryIds: cids, categories: cids.map((id: string) => catName.get(id)).filter(Boolean) as string[],
-      options: [p.chocolate_id, p.filling_id, p.nut_id, p.shape_id].filter(Boolean) as string[], order: Number(p.display_order ?? 0), createdAt: String(p.created_at ?? ""), _hay: `${names} ${p.slug}` };
+      options: [p.chocolate_id, p.filling_id, p.nut_id, p.shape_id].filter(Boolean) as string[], order: Number(p.display_order ?? 0), createdAt: String(p.created_at ?? ""),
+      sizes: [...vs].sort((a, b) => a.display_order - b.display_order || a.price - b.price).map((v) => ({ id: v.id as string, label: ((locale === "ar" ? v.label_ar ?? v.label_en : v.label_en ?? v.label_ar) ?? v.sku) as string, active: v.is_active as boolean })), _hay: `${names} ${p.slug}` };
   }).filter((r) => {
     if (needle && !r._hay.toLowerCase().includes(needle)) return false;
     if (uuid(f.category) && !r.categoryIds.includes(f.category!)) return false;

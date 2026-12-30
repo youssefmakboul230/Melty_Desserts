@@ -1,10 +1,12 @@
 "use server";
 import { createAdminClient } from "@/server/supabase-admin";
 import { noteUploadFailure } from "@/server/upload-failures";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/checkout/phone";
 import { errKey, field, finish, guard, num, randomCode, readLocale, slugify, textOf, uuidSchema } from "@/server/admin-guard";
 import { staffDb } from "@/server/admin-data";
+import { AuthzError, requirePermission } from "@/server/auth";
 import { thumbPath } from "@/lib/store/thumb";
 
 const money = z.number().min(0).max(1_000_000);
@@ -69,6 +71,43 @@ export async function saveProductAction(f: FormData) {
     if (cats.length) { const c = await db.from("product_categories").insert(cats.map((c) => ({ product_id: id.data, category_id: c }))); const k3 = errKey(c.error); if (k3) finish(path, loc, "err", k3); }
   });
   finish(path, loc, "ok", "saved");
+}
+
+export type SwitchResult = { ok: true } | { ok: false; error: "forbidden" | "nosize" | "lastsize" | "failed" };
+const switchInput = z.object({ id: uuidSchema, on: z.boolean() });
+
+/** The stop / start button: a stopped product keeps everything (sizes, prices, photos, stock) and is only hidden from customers. */
+export async function setProductOnSaleAction(input: { id: string; on: boolean }): Promise<SwitchResult> {
+  const p = switchInput.safeParse(input);
+  if (!p.success) return { ok: false, error: "failed" };
+  try { await requirePermission("catalog.manage"); } catch (e) { if (e instanceof AuthzError) return { ok: false, error: "forbidden" }; throw e; }
+  const db = await staffDb();
+  if (p.data.on) {
+    const { count } = await db.from("product_variants").select("id", { count: "exact", head: true }).eq("product_id", p.data.id).eq("is_active", true);
+    if (!count) return { ok: false, error: "nosize" };
+  }
+  const r = await db.from("products").update({ status: p.data.on ? "ACTIVE" : "INACTIVE" }).eq("id", p.data.id).neq("status", "ARCHIVED").select("id");
+  if (r.error || !r.data?.length) return { ok: false, error: errKey(r.error) === "forbidden" ? "forbidden" : "failed" };
+  refresh();
+  return { ok: true };
+}
+
+/** Same for one size. The last size still on sale can't be stopped alone: the product itself is stopped instead. */
+export async function setSizeOnSaleAction(input: { id: string; on: boolean }): Promise<SwitchResult> {
+  const p = switchInput.safeParse(input);
+  if (!p.success) return { ok: false, error: "failed" };
+  try { await requirePermission("catalog.manage"); } catch (e) { if (e instanceof AuthzError) return { ok: false, error: "forbidden" }; throw e; }
+  const db = await staffDb();
+  if (!p.data.on) {
+    const { data: v } = await db.from("product_variants").select("product_id").eq("id", p.data.id).maybeSingle();
+    if (!v) return { ok: false, error: "failed" };
+    const { count } = await db.from("product_variants").select("id", { count: "exact", head: true }).eq("product_id", v.product_id).eq("is_active", true).neq("id", p.data.id);
+    if (!count) return { ok: false, error: "lastsize" };
+  }
+  const r = await db.from("product_variants").update({ is_active: p.data.on }).eq("id", p.data.id).select("id");
+  if (r.error || !r.data?.length) return { ok: false, error: errKey(r.error) === "forbidden" ? "forbidden" : "failed" };
+  refresh();
+  return { ok: true };
 }
 
 export async function deleteProductAction(f: FormData) {

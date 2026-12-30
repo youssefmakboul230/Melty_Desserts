@@ -88,11 +88,14 @@ export const getActiveProducts = cache(async (locale: string, includeComponents 
 });
 
 export const getCategories = cache(async (locale: string): Promise<CategoryView[]> => {
-  const { data, error } = await createAnonClient()
+  // A category whose products are all stopped would be an empty page, so it is hidden until one of them is back on sale.
+  // (The product list is shared with the rest of the page, so this costs no extra query.)
+  const [{ data, error }, products] = await Promise.all([createAnonClient()
     .from("categories").select("id, slug, display_order, category_translations (locale, name, description)")
-    .eq("is_active", true).order("display_order");
+    .eq("is_active", true).order("display_order"), getActiveProducts(locale)]);
+  const used = new Set(products.flatMap((p) => p.categoryIds));
   if (error) throw new Error(`Failed to load categories: ${error.message}`);
-  return (data ?? []).map((c) => {
+  return (data ?? []).filter((c) => used.has(c.id)).map((c) => {
     const tr = pick(c.category_translations, locale);
     return { id: c.id, slug: c.slug, name: tr?.name ?? c.slug, description: tr?.description ?? null, displayOrder: c.display_order };
   });
