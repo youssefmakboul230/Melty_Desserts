@@ -1568,7 +1568,8 @@
       "history": "Printed before",
       "printedAt": "Printed {date}",
       "again": "Print again",
-      "undo": "Put back in the list"
+      "undo": "Put back in the list",
+      "language": "Receipt language:"
     }
   },
   "Store": {

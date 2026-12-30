@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { addPrinted, getPrinted, getPrintedServer, removePrinted, subscribePrinted } from "@/components/admin/printed-store";
-import { MiniReceipt, receiptDate, type SheetOrder } from "@/components/admin/mini-receipt";
+import { MiniReceipt, receiptDate, type ReceiptLang, type SheetOrder } from "@/components/admin/mini-receipt";
 import { packSheets, SHEET, sheetIds, type Sheet } from "@/lib/admin/receipt-sheets";
 
 const PX_TO_MM = 25.4 / 96;
@@ -19,12 +19,12 @@ const PRINT_CSS = `
   .sheets-print > *:last-child { break-after: auto; }
 }`;
 
-function SheetPage({ sheet, byId, shopPhone }: { sheet: Sheet; byId: Map<string, SheetOrder>; shopPhone: string }) {
+function SheetPage({ sheet, byId, shopPhone, lang }: { sheet: Sheet; byId: Map<string, SheetOrder>; shopPhone: string; lang: ReceiptLang }) {
   return (
-    <div className="flex items-start overflow-hidden bg-white" style={{ width: `${SHEET.width}mm`, height: `${SHEET.height - 0.5}mm`, padding: `${SHEET.margin}mm`, gap: `${SHEET.gap}mm` }}>
+    <div dir={lang.lang === "ar" ? "rtl" : "ltr"} className="flex items-start overflow-hidden bg-white" style={{ width: `${SHEET.width}mm`, height: `${SHEET.height - 0.5}mm`, padding: `${SHEET.margin}mm`, gap: `${SHEET.gap}mm` }}>
       {sheet.map((col, n) => (
         <div key={n} className="flex shrink-0 flex-col" style={{ gap: `${SHEET.gap}mm` }}>
-          {col.map((p) => { const o = byId.get(p.id); return o ? <MiniReceipt key={p.id} order={o} scale={p.scale} shopPhone={shopPhone} /> : null; })}
+          {col.map((p) => { const o = byId.get(p.id); return o ? <MiniReceipt key={p.id} order={o} scale={p.scale} shopPhone={shopPhone} lang={lang} /> : null; })}
         </div>
       ))}
     </div>
@@ -32,7 +32,7 @@ function SheetPage({ sheet, byId, shopPhone }: { sheet: Sheet; byId: Map<string,
 }
 
 /** active: orders still being worked on (these wait for printing). Delivered ones are only here so a printed sheet can be printed again. */
-export function ReceiptSheets({ orders, shopPhone }: { orders: (SheetOrder & { active: boolean })[]; shopPhone: string }) {
+export function ReceiptSheets({ orders, shopPhone, lang }: { orders: (SheetOrder & { active: boolean })[]; shopPhone: string; lang: ReceiptLang }) {
   const t = useTranslations("Admin.sheets");
   const locale = useLocale();
   const printed = useSyncExternalStore(subscribePrinted, getPrinted, getPrintedServer);
@@ -78,9 +78,9 @@ export function ReceiptSheets({ orders, shopPhone }: { orders: (SheetOrder & { a
     <>
       <style>{PRINT_CSS}</style>
       <div aria-hidden="true" inert className="pointer-events-none fixed top-0 -z-10 h-0 w-0 overflow-hidden opacity-0" style={{ insetInlineStart: 0 }}>
-        <div ref={measureRef} className="w-max">{orders.map((o) => <MiniReceipt key={o.id} order={o} shopPhone={shopPhone} />)}</div>
+        <div ref={measureRef} className="w-max">{orders.map((o) => <MiniReceipt key={o.id} order={o} shopPhone={shopPhone} lang={lang} />)}</div>
       </div>
-      {toPrint.length > 0 && createPortal(<div className="sheets-print">{toPrint.map((s, n) => <SheetPage key={n} sheet={s} byId={byId} shopPhone={shopPhone} />)}</div>, document.body)}
+      {toPrint.length > 0 && createPortal(<div className="sheets-print">{toPrint.map((s, n) => <SheetPage key={n} sheet={s} byId={byId} shopPhone={shopPhone} lang={lang} />)}</div>, document.body)}
 
       {asking && (
         <div role="alert" className="sticky top-2 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-plum/20 bg-amber-50 p-4 shadow-lg">
@@ -103,7 +103,7 @@ export function ReceiptSheets({ orders, shopPhone }: { orders: (SheetOrder & { a
                 return (
                   <li key={ids[0]} className="flex flex-wrap content-start gap-4 rounded-2xl bg-white p-4">
                     <div className="relative shrink-0 overflow-hidden border border-plum/20" style={{ width: `${SHEET.width * PREVIEW}mm`, height: `${SHEET.height * PREVIEW}mm` }}>
-                      <div dir={locale === "ar" ? "rtl" : "ltr"} className="absolute top-0" style={{ insetInlineStart: 0, transform: `scale(${PREVIEW})`, transformOrigin: locale === "ar" ? "top right" : "top left" }}><SheetPage sheet={s} byId={byId} shopPhone={shopPhone} /></div>
+                      <div dir={locale === "ar" ? "rtl" : "ltr"} className="absolute top-0" style={{ insetInlineStart: 0, transform: `scale(${PREVIEW})`, transformOrigin: locale === "ar" ? "top right" : "top left" }}><SheetPage sheet={s} byId={byId} shopPhone={shopPhone} lang={lang} /></div>
                     </div>
                     <div className="min-w-48 flex-1 space-y-3">
                       <div><h3 className="font-bold">{t("sheet", { n: n + 1 })} · {t("count", { n: ids.length })}</h3><p className="text-sm text-plum-500">{range(ids)}</p></div>
