@@ -126,7 +126,6 @@ from (values
   ('CAIRO', 'Badr City', 'بدر', 73.5, 110),
   ('CAIRO', 'New Administrative Capital', 'العاصمة الإدارية الجديدة', 74.2, 110),
   ('GIZA', 'Hadayek Al Ahram', 'حدائق الأهرام', 1.5, 50),
-  ('GIZA', 'Hadabet Al Ahram', 'هضبة الأهرام', 3.9, 50),
   ('GIZA', 'Dreamland', 'دريم لاند', 7.2, 60),
   ('GIZA', 'El Kom El Akhdar', 'الكوم الأخضر', 9.4, 60),
   ('GIZA', 'Hadayek October', 'حدائق أكتوبر', 9.4, 60),
