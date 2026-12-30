@@ -6,10 +6,10 @@ type Item = { href: string; key: string; match?: string };
 type Section = { key: string; home: string; prefixes: string[]; items: Item[] };
 
 const SECTIONS: Section[] = [
-  { key: "erp", home: "/admin/erp", prefixes: ["/admin/erp", "/admin/orders", "/admin/queue", "/admin/payments"], items: [
+  { key: "erp", home: "/admin/erp", prefixes: ["/admin/erp", "/admin/orders", "/admin/queue", "/admin/payments", "/admin/receipts"], items: [
     { href: "/admin/erp", key: "erp.overview" }, { href: "/admin/orders/new", key: "newOrder.title" }, { href: "/admin/queue/new", key: "queue.stages.new", match: "/admin/queue/new" },
     { href: "/admin/queue/preparing", key: "queue.stages.preparing" }, { href: "/admin/queue/ready", key: "queue.stages.ready" },
-    { href: "/admin/queue/delivery", key: "queue.stages.delivery" }, { href: "/admin/payments", key: "nav.payments" }, { href: "/admin/orders", key: "nav.orders" },
+    { href: "/admin/queue/delivery", key: "queue.stages.delivery" }, { href: "/admin/payments", key: "nav.payments" }, { href: "/admin/orders", key: "nav.orders" }, { href: "/admin/receipts", key: "sheets.nav" },
   ] },
   { key: "catalog", home: "/admin/catalog", prefixes: ["/admin/catalog"], items: [{ href: "/admin/catalog", key: "catalog.title", match: "/admin/catalog" }, { href: "/admin/catalog/new", key: "catalog.newProduct" }, { href: "/admin/catalog/categories", key: "categories.title" }, { href: "/admin/catalog/options", key: "options.title" }] },
   { key: "finance", home: "/admin/sales", prefixes: ["/admin/sales", "/admin/profit", "/admin/expenses", "/admin/reports"], items: [

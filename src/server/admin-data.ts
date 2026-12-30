@@ -35,6 +35,20 @@ export async function listOrders(f: OrderFilters): Promise<{ rows: OrderRow[]; t
   return { rows: ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...r, total: Number(r.total) })) as OrderRow[], total: count ?? 0 };
 }
 
+/** Newest orders for the A4 receipt sheets, returned oldest first. Null when the read failed (never shown as "no orders"). */
+export const SHEET_ORDERS_MAX = 200;
+const SHEET_ACTIVE = ["CONFIRMED", "PREPARING", "READY_FOR_DELIVERY", "OUT_FOR_DELIVERY"];
+export async function listSheetOrders() {
+  const db = await staffDb();
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();   // delivered ones: only for printing a recent sheet again
+  const { data, error } = await db.from("orders")
+    .select("id, order_number, status, created_at, customer_name, phone, delivery_zone_name, address_line, address_details, payment_method, payment_status, subtotal, delivery_fee, discount, loyalty_discount, total, order_items(product_name_en, product_name_ar, variant_label, unit_price, quantity, line_total)")
+    .or(`status.in.(${SHEET_ACTIVE.join(",")}),and(status.eq.DELIVERED,created_at.gte.${since})`)
+    .order("created_at", { ascending: false }).limit(SHEET_ORDERS_MAX);
+  if (error) return null;
+  return (data ?? []).map((o) => ({ ...o, active: SHEET_ACTIVE.includes(o.status as string) })).reverse();
+}
+
 /** Up to 5000 rows for CSV export (same filters, same RLS). */
 export async function exportOrders(f: OrderFilters) {
   const db = await staffDb();
