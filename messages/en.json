@@ -544,7 +544,7 @@
       "stockCount": "{n} in stock",
       "statuses": {
         "ACTIVE": "Active",
-        "INACTIVE": "Draft",
+        "INACTIVE": "Stopped (hidden)",
         "ARCHIVED": "Archived"
       },
       "nameEn": "Name (English)",
@@ -557,7 +557,7 @@
       "create": "Create product",
       "product": "Product",
       "allProducts": "All products",
-      "draftBanner": "This product is a draft. Check the sizes, add photos, then set the status to Active so customers can see it.",
+      "draftBanner": "This product is stopped and hidden from customers. If it is new, check the sizes and add photos first, then press Start to show it.",
       "sizes": {
         "title": "Sizes and prices",
         "en": "Size name (EN)",
@@ -679,6 +679,17 @@
         "out": "Out of stock",
         "low": "Low stock",
         "nophoto": "No photo"
+      },
+      "switch": {
+        "stop": "Stop",
+        "start": "Start",
+        "sizes": "Sizes:",
+        "errors": {
+          "forbidden": "You don't have permission to do this.",
+          "nosize": "Turn on at least one size first.",
+          "lastsize": "This is the last size on sale. To stop the whole product, press Stop.",
+          "failed": "Not saved. Try again."
+        }
       }
     },
     "inventory": {

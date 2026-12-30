@@ -4,6 +4,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { StockForm } from "@/components/admin/stock-form";
 import { ErpFlash } from "@/components/admin/erp-flash";
 import { PhotoUploader } from "@/components/admin/photo-uploader";
+import { ProductSwitch } from "@/components/admin/sale-switch";
 import { ProductSizes } from "@/components/admin/product-sizes";
 import { Link } from "@/i18n/navigation";
 import { getProductEdit, listCategoryOptions, listMenuOptions } from "@/server/admin-catalog";
@@ -32,6 +33,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
     { ok: stock > 0, label: t("ready.stock") },
   ];
   const sizeLabels = { en: t("sizes.en"), ar: t("sizes.ar"), sell: t("sizes.sell"), price: t("price"), sale: t("sizes.sale"), cost: t("cost"), margin: t("sizes.margin"), weight: t("sizes.weight"), stock: t("sizes.stock"), remove: t("sizes.remove"), save: t("sizes.save"), confirmRemove: t("sizes.confirmRemove"), hint: t("sizes.hint"), costHint: t("sizes.costHint"), addTitle: t("sizes.addTitle"), add: t("sizes.add"), sku: "SKU", order: t("details.order") };
+  const switchLabels = { stop: t("switch.stop"), start: t("switch.start"), sizes: t("switch.sizes"), errors: { forbidden: t("switch.errors.forbidden"), nosize: t("switch.errors.nosize"), lastsize: t("switch.errors.lastsize"), failed: t("switch.errors.failed") } };
   const ro = !canManage;
   return (
     <>
@@ -41,7 +43,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           <h1 className="text-3xl font-bold">{title}</h1>
           <p className="text-sm text-plum-500" dir="ltr">{p.slug} · {t(`statuses.${p.status}`)}</p>
         </div>
-        <Link href="/admin/catalog" className="rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("allProducts")}</Link>
+        <div className="flex flex-wrap items-start gap-2">
+          {canManage && p.status !== "ARCHIVED" && <ProductSwitch id={p.id} name={title} active={p.status === "ACTIVE"} labels={switchLabels} />}
+          <Link href="/admin/catalog" className="inline-flex min-h-11 items-center rounded-full border-2 border-plum px-5 py-2 text-sm font-semibold">{t("allProducts")}</Link>
+        </div>
       </div>
       <ErpFlash ok={sp.ok} err={sp.err} />
       {p.status === "INACTIVE" && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm">{t("draftBanner")}</p>}
@@ -107,7 +112,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <label className="flex flex-col gap-1.5 text-sm font-medium">{t("status")}
-                  <select name="status" defaultValue={p.status} className={input}>{["ACTIVE", "INACTIVE", "ARCHIVED"].map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}</select>
+                  <select key={p.status} name="status" defaultValue={p.status} className={input}>{["ACTIVE", "INACTIVE", "ARCHIVED"].map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}</select>
                 </label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="featured" defaultChecked={p.featured} className="h-5 w-5 accent-plum" />{t("details.featured")}</label>
                 <label className="flex items-center gap-3 pt-7 text-sm font-medium"><input type="checkbox" name="best" defaultChecked={p.bestSeller} className="h-5 w-5 accent-plum" />{t("details.bestSeller")}</label>

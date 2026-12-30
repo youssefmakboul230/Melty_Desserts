@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AutoSubmitForm } from "@/components/admin/auto-submit-form";
 import { ErpFlash } from "@/components/admin/erp-flash";
+import { ProductSwitch, SizeSwitches } from "@/components/admin/sale-switch";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/store/money";
 import { listCatalog, listCategoryOptions, listMenuOptions, type ProductRow } from "@/server/admin-catalog";
@@ -22,6 +23,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
     listCategoryOptions(locale), listMenuOptions(),
   ]);
   const canManage = permissions.includes("catalog.manage");
+  const switchLabels = { stop: t("switch.stop"), start: t("switch.start"), sizes: t("switch.sizes"), errors: { forbidden: t("switch.errors.forbidden"), nosize: t("switch.errors.nosize"), lastsize: t("switch.errors.lastsize"), failed: t("switch.errors.failed") } };
   const money = (n: number) => formatMoney(n, locale as "en" | "ar");
   const optName = (o: { nameEn: string; nameAr: string }) => (locale === "ar" ? o.nameAr || o.nameEn : o.nameEn);
 
@@ -52,11 +54,12 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
   const ofKind = (kind: string) => options.filter((o) => o.kind === kind).map((o) => ({ v: o.id, l: optName(o) }));
 
   const card = (p: ProductRow) => (
-    <li key={p.id}>
-      <Link prefetch={false} href={`/admin/catalog/${p.id}`} className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-3 pe-5 transition hover:shadow-md">
+    <li key={p.id} className="rounded-2xl bg-white transition hover:shadow-md">
+      <div className="flex flex-wrap items-center justify-end gap-x-3 pe-4">
+      <Link prefetch={false} href={`/admin/catalog/${p.id}`} className="flex min-w-60 flex-1 flex-wrap items-center gap-4 rounded-2xl p-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.image ? <img src={p.image} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-xl bg-blush/50 text-xs text-plum-500">{t("noPhoto")}</span>}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-40 flex-1">
           <p className="truncate font-bold">{p.name}</p>
           <p className="truncate text-xs text-plum-500" dir="ltr">{p.slug}{p.categories.length ? ` · ${p.categories.join(", ")}` : ""}</p>
           <p className="mt-1 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold">
@@ -74,6 +77,9 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
           <p className="text-xs text-plum-500">{t("sizesCount", { n: p.variants })}{p.stock !== null ? ` · ${t("stockCount", { n: p.stock })}` : ""}</p>
         </div>
       </Link>
+      {canManage && p.status !== "ARCHIVED" && <div className="py-3"><ProductSwitch id={p.id} name={p.name} active={p.status === "ACTIVE"} labels={switchLabels} /></div>}
+      </div>
+      {canManage && p.status !== "ARCHIVED" && p.sizes.length > 1 && <SizeSwitches sizes={p.sizes} name={p.name} labels={switchLabels} />}
     </li>
   );
 
