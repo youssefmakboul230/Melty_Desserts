@@ -164,9 +164,7 @@ export function CheckoutForm({ zones, config }: { zones: ZoneView[]; config: Del
         <section role="group" aria-labelledby="co-h2" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
           <h2 id="co-h2" className="font-display text-xl font-bold">{t("where")}</h2>
           {!distance && (
-            <AreaPicker zones={zones} value={zoneId} onChange={setZoneId} invalid={bad("zoneId")} fieldClass={field} labelClass="flex flex-col gap-1.5 text-sm font-medium">
-              {zone?.minMinutes != null && zone.maxMinutes != null && <span className="block text-xs font-normal text-plum-300">{t("eta", { min: zone.minMinutes, max: zone.maxMinutes })}</span>}
-            </AreaPicker>
+            <AreaPicker zones={zones} value={zoneId} onChange={setZoneId} invalid={bad("zoneId")} fieldClass={field} labelClass="flex flex-col gap-1.5 text-sm font-medium" />
           )}
           <LocationPicker value={pin} onChange={setPin} onAddress={(a) => setStreet((cur) => cur.trim() ? cur : a)} labels={labels} lang={locale} />
           {!distance && <p className="text-sm text-plum-500">{t("locationOptional")}</p>}

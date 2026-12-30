@@ -5,10 +5,10 @@ import { formatMoney } from "@/lib/store/money";
 import { groupAreas } from "@/lib/checkout/areas";
 import type { ZoneView } from "@/server/delivery";
 
-type Props = { zones: ZoneView[]; value: string; onChange: (id: string) => void; invalid?: boolean; fieldClass: string; labelClass: string; children?: React.ReactNode };
+type Props = { zones: ZoneView[]; value: string; onChange: (id: string) => void; invalid?: boolean; fieldClass: string; labelClass: string };
 
 /** Two steps: governorate (no price), then an area inside it with its delivery fee. One list only while no area has a governorate. */
-export function AreaPicker({ zones, value, onChange, invalid, fieldClass, labelClass, children }: Props) {
+export function AreaPicker({ zones, value, onChange, invalid, fieldClass, labelClass }: Props) {
   const t = useTranslations("Store.checkout");
   const locale = useLocale() as "en" | "ar";
   const [picked, setPicked] = useState("");
@@ -31,7 +31,6 @@ export function AreaPicker({ zones, value, onChange, invalid, fieldClass, labelC
           <option value="">{locked ? t("governorateFirst") : t("zonePlaceholder")}</option>
           {areas.map((z) => <option key={z.id} value={z.id}>{z.name} · {formatMoney(z.fee, locale)}</option>)}
         </select>
-        {children}
       </label>
     </div>
   );

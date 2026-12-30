@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupAreas } from "@/lib/checkout/areas";
 import type { ZoneView } from "@/server/delivery";
 
-const zone = (id: string, governorate: ZoneView["governorate"], name: string): ZoneView => ({ id, governorate, name, fee: 50, freeFrom: null, minMinutes: null, maxMinutes: null });
+const zone = (id: string, governorate: ZoneView["governorate"], name: string): ZoneView => ({ id, governorate, name, fee: 50, freeFrom: null });
 
 describe("groupAreas", () => {
   it("splits areas by governorate in a fixed order, alphabetical inside", () => {
