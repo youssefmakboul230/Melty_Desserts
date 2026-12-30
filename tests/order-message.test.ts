@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { orderMessages, type OrderMessageInput } from "@/lib/order-message";
+import { formatMoney } from "@/lib/store/money";
 
 const order: OrderMessageInput = {
   number: "MD-10050", name: "Mona", status: "CONFIRMED", paymentMethod: "COD",
-  items: [{ nameAr: "براونيز", nameEn: "Brownies", label: "6", qty: 2 }],
-  deliveryFee: 30, discount: 0, total: 230, link: (l) => `https://x.test/${l}/order/MD-10050?t=abc`,
+  items: [{ nameAr: "براونيز", nameEn: "Brownies", label: "6", qty: 2, total: 200 }, { nameAr: "ميلك ألموند", nameEn: "Milk Almond", label: null, qty: 1, total: 250.5 }],
+  deliveryFee: 30, discount: 0, total: 480.5, link: (l) => `https://x.test/${l}/order/MD-10050?t=abc`,
 };
 
 describe("order message for manual sending", () => {
   it("gives a separate Arabic and English message, each with the order, the purple heart and its own link", () => {
     const { ar, en } = orderMessages(order)!;
     expect(ar).toContain("تم تأكيد أوردرك رقم MD-10050");
-    expect(ar).toContain("• براونيز (6) × 2");
+    expect(ar).toContain(`• براونيز (6) × 2: ${formatMoney(200, "ar")}\n• ميلك ألموند × 1: ${formatMoney(250.5, "ar")}\n`);
     expect(ar).toContain("/ar/order/MD-10050");
     expect(en).toContain("order MD-10050 is confirmed");
-    expect(en).toContain("• Brownies (6) × 2");
+    expect(en).toContain(`• Brownies (6) × 2: ${formatMoney(200, "en")}\n• Milk Almond × 1: ${formatMoney(250.5, "en")}\n`);
     expect(en).toContain("/en/order/MD-10050");
     expect(ar).toContain("💜");
     expect(en).toContain("💜");

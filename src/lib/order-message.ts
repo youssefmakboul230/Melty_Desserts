@@ -5,7 +5,7 @@ export type OrderMessageInput = {
   name: string;
   status: string;
   paymentMethod: string;
-  items: { nameAr: string | null; nameEn: string; label: string | null; qty: number }[];
+  items: { nameAr: string | null; nameEn: string; label: string | null; qty: number; total: number }[];
   deliveryFee: number;
   discount: number;
   total: number;
@@ -47,7 +47,7 @@ function block(o: OrderMessageInput, locale: "ar" | "en"): string {
     t.hello(o.name),
     opening(o.number),
     "",
-    ...o.items.map((i) => `• ${(locale === "ar" && i.nameAr) || i.nameEn}${i.label ? ` (${i.label})` : ""} × ${i.qty}`),
+    ...o.items.map((i) => `• ${(locale === "ar" && i.nameAr) || i.nameEn}${i.label ? ` (${i.label})` : ""} × ${i.qty}: ${money(i.total)}`),
     "",
     `${t.delivery}: ${money(o.deliveryFee)}`,
     ...(o.discount > 0 ? [`${t.discount}: ${money(o.discount)}`] : []),

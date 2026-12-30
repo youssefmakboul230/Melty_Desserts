@@ -28,8 +28,6 @@ export default async function DeliveryPage({ params, searchParams }: { params: P
       <label className="text-sm font-semibold">{t("distanceKm")}<input name="distance_km" type="number" step="0.1" min="0" defaultValue={z?.distance_km ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("fee")}<input name="fee" type="number" step="0.01" min="0" required defaultValue={z?.fee ?? "0"} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("freeFrom")}<input name="free_delivery_threshold" type="number" step="0.01" min="0" defaultValue={z?.free_delivery_threshold ?? ""} className={`${field} mt-1 font-normal`} /></label>
-      <label className="text-sm font-semibold">{t("minMinutes")}<input name="est_minutes_min" type="number" min="0" defaultValue={z?.est_minutes_min ?? ""} className={`${field} mt-1 font-normal`} /></label>
-      <label className="text-sm font-semibold">{t("maxMinutes")}<input name="est_minutes_max" type="number" min="0" defaultValue={z?.est_minutes_max ?? ""} className={`${field} mt-1 font-normal`} /></label>
       <label className="text-sm font-semibold">{t("order")}<input name="display_order" type="number" min="0" defaultValue={z?.display_order ?? 0} className={`${field} mt-1 font-normal`} /></label>
       <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={z ? z.is_active : true} /> {tc("active")}</label>
       <button className="rounded-full bg-plum px-5 py-2 text-sm font-semibold text-blush sm:col-span-2 lg:col-span-4 lg:w-fit">{tc("save")}</button>

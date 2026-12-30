@@ -51,7 +51,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const token = can("orders.create") && secret ? await makeOrderToken(o.order_number, secret) : null;
   const customerMessages = can("orders.create") ? orderMessages({
     number: o.order_number, name: o.customer_name, status, paymentMethod: o.payment_method,
-    items: d.items.map((i) => ({ nameAr: i.product_name_ar as string | null, nameEn: i.product_name_en as string, label: i.variant_label as string | null, qty: i.quantity as number })),
+    items: d.items.map((i) => ({ nameAr: i.product_name_ar as string | null, nameEn: i.product_name_en as string, label: i.variant_label as string | null, qty: i.quantity as number, total: Number(i.line_total) })),
     deliveryFee: Number(o.delivery_fee), discount: Number(o.discount) + Number(o.loyalty_discount), total,
     link: token ? (l) => `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/${l}/order/${o.order_number}?t=${token}` : null,
   }) : null;
