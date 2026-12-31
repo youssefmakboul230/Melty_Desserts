@@ -16,7 +16,7 @@ describe("owner order email content", () => {
     const m = orderEmail(base, "https://melty-eg.com/");
     expect(m.subject).toContain("MD-1001");
     for (const part of [m.html, m.text]) {
-      for (const v of ["MD-1001", "Sara", "+201001234567", "المعادي", "12 شارع النيل", "الدور 3", "7.5", "من غير مكسرات", "بوكس ميكس", "12 قطعة", "- بستاشيو", "- لوتس", "MIX-12", "HELLO", "100 نقطة", "الدفع عند الاستلام", "غير مدفوع", "مؤكد", "https://wa.me/201001234567", "maps?q=29.96,31.25", "https://melty-eg.com/ar/admin/orders/o1"]) expect(part).toContain(v);
+      for (const v of ["MD-1001", "Sara", "+201001234567", "المعادي", "12 شارع النيل", "الدور 3", "7.5", "من غير مكسرات", "بوكس ميكس", "12 قطعة · بستاشيو، لوتس", "MIX-12", "HELLO", "100 نقطة", "الدفع عند الاستلام", "غير مدفوع", "مؤكد", "https://wa.me/201001234567", "maps?q=29.96,31.25", "https://melty-eg.com/ar/admin/orders/o1"]) expect(part).toContain(v);
     }
   });
   it("escapes what customers type and keeps the subject on one line", () => {

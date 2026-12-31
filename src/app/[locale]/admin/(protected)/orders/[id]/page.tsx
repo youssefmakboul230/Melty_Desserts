@@ -4,7 +4,7 @@ import { CopyLink } from "@/components/admin/copy-link";
 import { CustomerMessage } from "@/components/admin/customer-message";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { ItemDetails } from "@/components/item-details";
+import { ItemDetails } from "@/components/admin/item-details";
 import { Link } from "@/i18n/navigation";
 import { canEditItems } from "@/lib/admin/order-edit";
 import { orderMessages } from "@/lib/order-message";

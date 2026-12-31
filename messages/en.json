@@ -317,6 +317,7 @@
       "needsPermission": "Only a super admin can view or change these details."
     },
     "queue": {
+      "contents": "What is in the order",
       "title": "Order queue",
       "lead": "Move orders forward without opening them. Each tab is one stage.",
       "stages": {

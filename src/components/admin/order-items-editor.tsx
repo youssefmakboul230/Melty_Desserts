@@ -1,7 +1,7 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { ItemDetails } from "@/components/item-details";
+import { ItemDetails } from "@/components/admin/item-details";
 import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import { useRouter } from "@/i18n/navigation";
 import type { EditError } from "@/lib/admin/order-edit";

@@ -2,7 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { ItemDetails } from "@/components/item-details";
+import { ItemDetails } from "@/components/admin/item-details";
 import { AreaPicker } from "@/components/store/area-picker";
 import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import type { Point } from "@/components/store/location-picker";

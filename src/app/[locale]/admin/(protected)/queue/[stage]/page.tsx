@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Flash } from "@/components/admin/flash";
+import { ItemDetails } from "@/components/admin/item-details";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
 import { canEditItems } from "@/lib/admin/order-edit";
@@ -33,8 +34,8 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
   const ts = await getTranslations({ locale, namespace: "Status" });
   const db = await staffDb();
   const counts = await Promise.all((Object.keys(STAGES) as Stage[]).map(async (k) => [k, (await db.from("orders").select("id", { count: "exact", head: true }).eq("status", STAGES[k].status)).count ?? 0] as const));
-  const { data } = await db.from("orders").select("id, order_number, customer_name, phone, delivery_zone_name, address_line, payment_method, payment_status, total, created_at, order_items(quantity)").eq("status", STAGES[cur].status).order("created_at", { ascending: true }).limit(200);
-  const rows = (data ?? []) as unknown as { id: string; order_number: string; customer_name: string; phone: string; delivery_zone_name: string; address_line: string; payment_method: string; payment_status: string; total: number; created_at: string; order_items: { quantity: number }[] }[];
+  const { data } = await db.from("orders").select("id, order_number, customer_name, phone, delivery_zone_name, address_line, payment_method, payment_status, total, created_at, order_items(id, product_name_en, product_name_ar, variant_label, quantity)").eq("status", STAGES[cur].status).order("created_at", { ascending: true }).limit(200);
+  const rows = (data ?? []) as unknown as { id: string; order_number: string; customer_name: string; phone: string; delivery_zone_name: string; address_line: string; payment_method: string; payment_status: string; total: number; created_at: string; order_items: { id: string; product_name_en: string; product_name_ar: string | null; variant_label: string | null; quantity: number }[] }[];
   const canMove = permissions.includes("orders.update_status");
   const canEdit = permissions.includes("orders.adjust_price");
   const date = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(iso));
@@ -76,6 +77,16 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
                   </form>
                 )}
               </div>
+              {(cur === "new" || cur === "preparing") && (
+                <details className="w-full border-t border-plum/10 pt-3 text-sm">
+                  <summary className="cursor-pointer font-semibold">{t("contents")}</summary>
+                  <ul className="mt-2 space-y-3">
+                    {r.order_items.map((i) => (
+                      <li key={i.id}><b><span className="tabular-nums">{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-GB").format(i.quantity)} ×</span> {(locale === "ar" ? i.product_name_ar : null) ?? i.product_name_en}</b><ItemDetails label={i.variant_label} qty={i.quantity} locale={locale} /></li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </li>
           ))}
         </ul>

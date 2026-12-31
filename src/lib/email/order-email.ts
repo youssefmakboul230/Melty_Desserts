@@ -1,4 +1,3 @@
-import { eachText, splitItemLabel } from "@/lib/item-label";
 import { formatMoney } from "@/lib/store/money";
 
 /** One order as the owner's email needs it. Numbers and text come from the database, never from the browser. */
@@ -22,12 +21,6 @@ const PAY: Record<string, string> = { UNPAID: "غير مدفوع", AWAITING_VERI
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
-
-/** What is in a box, one kind per line. */
-const inside = (i: { label: string | null; qty: number }): string[] => {
-  const { choices } = splitItemLabel(i.label);
-  return [...(choices.length && i.qty > 1 ? [eachText("ar")] : []), ...choices.map((c) => (c.n === null ? `- ${c.name}` : `${c.n} × ${c.name}`))];
-};
 
 type Row = { label: string; value: string; href?: string; ltr?: boolean };
 
@@ -72,7 +65,7 @@ export function orderEmail(o: OrderEmailInput, siteUrl: string): EmailContent {
   const text = [
     `أوردر جديد رقم ${o.number}`, date, "",
     "المنتجات:",
-    ...o.items.flatMap((i) => [`• ${i.name}${splitItemLabel(i.label).size ? ` (${splitItemLabel(i.label).size})` : ""}${i.sku ? ` [${i.sku}]` : ""}: ${i.qty} × ${money(i.unit)} = ${money(i.total)}`, ...inside(i).map((l) => `  ${l}`)]), "",
+    ...o.items.map((i) => `• ${i.name}${i.label ? ` (${i.label})` : ""}${i.sku ? ` [${i.sku}]` : ""}: ${i.qty} × ${money(i.unit)} = ${money(i.total)}`), "",
     ...textRows(totals), `الإجمالي: ${money(o.total)}`, "",
     ...(o.notes ? [`ملاحظة العميل: ${o.notes}`, ""] : []),
     "العميل:", ...textRows(customer), "",
@@ -89,7 +82,7 @@ export function orderEmail(o: OrderEmailInput, siteUrl: string): EmailContent {
   const section = (title: string, rows: Row[]) => `<h2 style="font-size:16px;margin:24px 0 6px;color:#7b2d5b">${title}</h2><table role="presentation" width="100%" style="border-collapse:collapse;font-size:15px">${htmlRows(rows)}</table>`;
   const th = "padding:8px 4px;border-bottom:2px solid #ecd9e4;color:#7a5c70;font-weight:600;";
   const td = "padding:10px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top;";
-  const items = o.items.map((i) => `<tr><td style="${td}"><strong>${esc(i.name)}</strong>${[splitItemLabel(i.label).size ?? "", ...inside(i)].filter(Boolean).map((l) => `<br><span style="color:#7a5c70;font-size:13px">${esc(l)}</span>`).join("")}${i.sku ? `<br><span dir="ltr" style="color:#a58a9b;font-size:12px">${esc(i.sku)}</span>` : ""}</td><td align="center" style="${td}font-weight:700">${i.qty}</td><td align="left" style="${td}white-space:nowrap">${esc(money(i.unit))}</td><td align="left" style="${td}white-space:nowrap;font-weight:600">${esc(money(i.total))}</td></tr>`).join("");
+  const items = o.items.map((i) => `<tr><td style="${td}"><strong>${esc(i.name)}</strong>${i.label ? `<br><span style="color:#7a5c70;font-size:13px">${esc(i.label)}</span>` : ""}${i.sku ? `<br><span dir="ltr" style="color:#a58a9b;font-size:12px">${esc(i.sku)}</span>` : ""}</td><td align="center" style="${td}font-weight:700">${i.qty}</td><td align="left" style="${td}white-space:nowrap">${esc(money(i.unit))}</td><td align="left" style="${td}white-space:nowrap;font-weight:600">${esc(money(i.total))}</td></tr>`).join("");
   const sums = totals.map((r) => `<tr><td style="padding:4px;color:#7a5c70">${esc(r.label)}</td><td align="left" style="padding:4px">${esc(r.value)}</td></tr>`).join("");
   const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:16px;background:#fbf4f8;font-family:Tahoma,Arial,sans-serif;color:#3d1a30">
