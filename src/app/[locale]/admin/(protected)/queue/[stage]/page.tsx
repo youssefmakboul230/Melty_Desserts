@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
+import { canEditItems } from "@/lib/admin/order-edit";
 import type { OrderStatus } from "@/lib/order-status";
 import { formatMoney } from "@/lib/store/money";
 import { staffDb } from "@/server/admin-data";
@@ -35,6 +36,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
   const { data } = await db.from("orders").select("id, order_number, customer_name, phone, delivery_zone_name, address_line, payment_method, payment_status, total, created_at, order_items(quantity)").eq("status", STAGES[cur].status).order("created_at", { ascending: true }).limit(200);
   const rows = (data ?? []) as unknown as { id: string; order_number: string; customer_name: string; phone: string; delivery_zone_name: string; address_line: string; payment_method: string; payment_status: string; total: number; created_at: string; order_items: { quantity: number }[] }[];
   const canMove = permissions.includes("orders.update_status");
+  const canEdit = permissions.includes("orders.adjust_price");
   const date = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(new Date(iso));
   const errText = sp.err ? (["forbidden", "invalid", "failed", "state"].includes(sp.err) ? to(`errors.${sp.err}`) : to("errors.failed")) : null;
   return (
@@ -63,9 +65,10 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
                 <p className="text-sm text-plum-500">{r.delivery_zone_name}: {r.address_line}</p>
                 <p className="text-xs text-plum-500">{t("wait", { date: date(r.created_at) })} · {t("items", { n: r.order_items.reduce((a, i) => a + i.quantity, 0) })}</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="text-lg font-bold tabular-nums">{formatMoney(Number(r.total), locale)}</span>
                 <Link prefetch={false} href={`/admin/orders/${r.id}`} className="rounded-full border border-plum/30 px-4 py-2 text-sm">{t("open")}</Link>
+                {canEdit && canEditItems({ status: STAGES[cur].status, payment_method: r.payment_method }) && <Link prefetch={false} href={`/admin/orders/${r.id}/edit`} className="rounded-full border border-plum/30 px-4 py-2 text-sm">✎ {to("editItems")}</Link>}
                 {canMove && (
                   <form action={changeStatusAction}>
                     <input type="hidden" name="id" value={r.id} /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="to" value={STAGES[cur].next} /><input type="hidden" name="back" value={cur} />

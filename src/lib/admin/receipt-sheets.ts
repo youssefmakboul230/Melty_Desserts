@@ -35,6 +35,13 @@ export const sheetIds = (s: Sheet): string[] => s.flat().map((p) => p.id);
 export type PrintedBatch = { at: string; ids: string[] };
 export const MAX_BATCHES = 500;
 
+/** Orders whose latest version is on paper. An order edited after its sheet was printed needs a new receipt, so it is not "done". */
+export function printedIds(batches: readonly PrintedBatch[], orders: readonly { id: string; editedAt: string | null }[]): Set<string> {
+  const last = new Map<string, number>();
+  for (const b of batches) for (const id of b.ids) last.set(id, Math.max(last.get(id) ?? 0, Date.parse(b.at)));
+  return new Set(orders.filter((o) => last.has(o.id) && (!o.editedAt || last.get(o.id)! > Date.parse(o.editedAt))).map((o) => o.id));
+}
+
 /** Whatever is in the browser's storage is checked before use; anything odd is dropped. */
 export function parseBatches(raw: string | null): PrintedBatch[] {
   if (!raw) return [];

@@ -178,7 +178,8 @@
         "rejected": "Payment rejected. The customer can upload again.",
         "requested": "New screenshot requested.",
         "proof": "Proof recorded. The order is waiting for verification.",
-        "adjusted": "Price updated."
+        "adjusted": "Price updated.",
+        "edited": "The order was changed and the receipt is updated. Print the new receipt with the button above."
       },
       "errors": {
         "forbidden": "You don't have permission for this.",
@@ -209,7 +210,12 @@
       "mapLinkCopied": "Link copied ✓",
       "distanceKm": "{km} km from the shop",
       "printReceipt": "Print receipt",
-      "pointsDiscount": "Points discount ({points} points)"
+      "pointsDiscount": "Points discount ({points} points)",
+      "editItems": "Edit order",
+      "itemLog": "Item changes",
+      "itemAdded": "added ×{n}",
+      "itemRemoved": "removed ×{n}",
+      "itemChanged": "quantity {from} → {to}"
     },
     "payments": {
       "title": "Payment verification",
@@ -1463,6 +1469,36 @@
         "server": "Something went wrong. Nothing was created.",
         "forbidden": "You are not allowed to create orders.",
         "unavailable": "Ordering is not configured on the server."
+      }
+    },
+    "editOrder": {
+      "title": "Edit order",
+      "back": "Back to the order",
+      "current": "Items in the order",
+      "each": "{price} each",
+      "undoRemove": "Put back",
+      "less": "Less {name}",
+      "more": "More {name}",
+      "qtyOf": "Quantity of {name}",
+      "addTitle": "Add another product",
+      "addHint": "If the customer wants one more of something already in the order, press + next to it above instead.",
+      "newTotal": "After the change",
+      "before": "Total before",
+      "pressAdd": "You chose a product but have not added it yet. Press “Add” first.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "hint": "Customer, address, delivery fee and discount stay as they are. Stock and the receipt update by themselves.",
+      "errors": {
+        "forbidden": "You are not allowed to edit orders.",
+        "invalid": "Check the quantities and try again.",
+        "stock": "There is not enough stock for this quantity. Nothing was changed.",
+        "unavailable": "A product is no longer available, or a box is not complete. Nothing was changed.",
+        "changed": "The order changed since you opened this page. Refresh and try again.",
+        "locked": "This order cannot be edited: it was delivered or cancelled, or the customer already paid by InstaPay. For extra items, create a new order.",
+        "empty": "At least one item must stay. To cancel the whole order, use cancel.",
+        "nochange": "Nothing was changed.",
+        "amount": "The discount would be larger than the order, so nothing was saved.",
+        "failed": "Something went wrong. Nothing was changed."
       }
     },
     "customerMessage": {

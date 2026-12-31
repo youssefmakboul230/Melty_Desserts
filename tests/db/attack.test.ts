@@ -62,7 +62,7 @@ describe.each([["a visitor", false], ["a signed-in non-staff account", true]] as
     const order = (await s.q<{ id: string }>("select id from public.orders limit 1")).rows[0].id;
     await become();
     const calls = [
-      `select public.adjust_order('${order}', 0, null, 'x')`, `select public.adjust_stock('${f.variant}', 5, 'RECEIVE', 'x', null)`, `select public.set_low_stock_threshold('${f.variant}', 1)`,
+      `select public.adjust_order('${order}', 0, null, 'x')`, `select public.edit_order_items('${order}', '[]', '[]')`, `select public.adjust_stock('${f.variant}', 5, 'RECEIVE', 'x', null)`, `select public.set_low_stock_threshold('${f.variant}', 1)`,
       `select public.verify_payment('${order}', 'CONFIRMED', 'x')`, `select public.record_payment_proof('${order}', 'WEBSITE', null, null, null, null, null)`, "select public.place_order('{}'::jsonb)",
       "select public.compute_quote('[]'::jsonb, null, null, null, null)", "select * from public.claim_notifications(1)",
       `select public.loyalty_adjust('${f.customerA}', 100, 'x')`, `select public.loyalty_post('${f.customerA}', null, 'ADJUST', 100, 'x')`, `select public.loyalty_quote('${f.customerA}', 100)`,

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal, flushSync } from "react-dom";
 import { addPrinted, getPrinted, getPrintedServer, removePrinted, subscribePrinted } from "@/components/admin/printed-store";
 import { MiniReceipt, receiptDate, type ReceiptLang, type SheetOrder } from "@/components/admin/mini-receipt";
-import { packSheets, SHEET, sheetIds, type Sheet } from "@/lib/admin/receipt-sheets";
+import { packSheets, printedIds, SHEET, sheetIds, type Sheet } from "@/lib/admin/receipt-sheets";
 
 const PX_TO_MM = 25.4 / 96;
 const PREVIEW = 0.42;
@@ -32,7 +32,7 @@ function SheetPage({ sheet, byId, shopPhone, lang }: { sheet: Sheet; byId: Map<s
 }
 
 /** active: orders still being worked on (these wait for printing). Delivered ones are only here so a printed sheet can be printed again. */
-export function ReceiptSheets({ orders, shopPhone, lang }: { orders: (SheetOrder & { active: boolean })[]; shopPhone: string; lang: ReceiptLang }) {
+export function ReceiptSheets({ orders, shopPhone, lang }: { orders: (SheetOrder & { active: boolean; editedAt: string | null })[]; shopPhone: string; lang: ReceiptLang }) {
   const t = useTranslations("Admin.sheets");
   const locale = useLocale();
   const printed = useSyncExternalStore(subscribePrinted, getPrinted, getPrintedServer);
@@ -58,7 +58,7 @@ export function ReceiptSheets({ orders, shopPhone, lang }: { orders: (SheetOrder
 
   const byId = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
   const pack = (ids: string[]) => packSheets(ids.flatMap((id) => { const h = heights?.get(id); return h && byId.has(id) ? [{ id, height: h }] : []; }));
-  const done = new Set(printed.flatMap((b) => b.ids));
+  const done = printedIds(printed, orders);
   const waiting = orders.filter((o) => o.active && !done.has(o.id)).map((o) => o.id);
   const sheets = pack(waiting);
   const history = printed.filter((b) => b.ids.some((id) => byId.has(id))).slice(0, 30);

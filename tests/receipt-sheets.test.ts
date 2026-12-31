@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLUMN_H, packSheets, parseBatches, SHEET, sheetIds } from "@/lib/admin/receipt-sheets";
+import { COLUMN_H, packSheets, parseBatches, printedIds, SHEET, sheetIds } from "@/lib/admin/receipt-sheets";
 
 const make = (...h: number[]) => h.map((height, i) => ({ id: `o${i}`, height }));
 
@@ -31,5 +31,11 @@ describe("receipts on A4 sheets", () => {
   it("ignores broken saved data", () => {
     expect(parseBatches("{oops")).toEqual([]);
     expect(parseBatches('[{"at":"x","ids":["a"]},{"at":"2026-12-30T10:00:00Z","ids":["a"]},null]')).toEqual([{ at: "2026-12-30T10:00:00Z", ids: ["a"] }]);
+  });
+  it("an order edited after it was printed waits for printing again, until its new receipt is printed", () => {
+    const orders = [{ id: "a", editedAt: "2026-12-31T17:00:00.5+00:00" }, { id: "b", editedAt: null }, { id: "c", editedAt: null }];
+    const old = { at: "2026-12-31T16:00:00.000Z", ids: ["a", "b"] };
+    expect([...printedIds([old], orders)]).toEqual(["b"]);
+    expect([...printedIds([{ at: "2026-12-31T17:05:00.000Z", ids: ["a"] }, old], orders)]).toEqual(["a", "b"]);
   });
 });

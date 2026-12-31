@@ -5,6 +5,7 @@ import { CustomerMessage } from "@/components/admin/customer-message";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Link } from "@/i18n/navigation";
+import { canEditItems } from "@/lib/admin/order-edit";
 import { orderMessages } from "@/lib/order-message";
 import { nextStatuses, type OrderStatus } from "@/lib/order-status";
 import { formatMoney } from "@/lib/store/money";
@@ -39,9 +40,10 @@ export default async function OrderDetailPage({ params, searchParams }: { params
   const steps = nextStatuses(status).filter((s) => s !== "CANCELLED" && s !== "AWAITING_PAYMENT" && s !== "AWAITING_PAYMENT_VERIFICATION" && !(s === "CONFIRMED"));
   const proofs = await Promise.all(d.proofs.map(async (p) => ({ p, url: can("payments.view") ? await proofUrl(p.storage_path as string | null) : null })));
   const hidden = (<><input type="hidden" name="id" value={o.id} /><input type="hidden" name="locale" value={locale} /></>);
-  const okText = sp.ok && ["status", "note", "adjusted", "cancelled", "verified", "rejected", "requested", "proof", "refunded", "collected"].includes(sp.ok) ? (sp.ok === "refunded" ? t("refundDone") : sp.ok === "collected" ? t("collectedDone") : t(`messages.${sp.ok}`)) : null;
+  const okText = sp.ok && ["status", "note", "adjusted", "edited", "cancelled", "verified", "rejected", "requested", "proof", "refunded", "collected"].includes(sp.ok) ? (sp.ok === "refunded" ? t("refundDone") : sp.ok === "collected" ? t("collectedDone") : t(`messages.${sp.ok}`)) : null;
   const errText = sp.err && ["forbidden", "invalid", "failed", "reason", "state", "file", "duplicate", "locked", "amount", "nochange"].includes(sp.err) ? t(`errors.${sp.err}`) : null;
   const canAdjust = can("orders.adjust_price") && status !== "CANCELLED" && status !== "DELIVERED" && !(o.payment_method === "INSTAPAY" && status !== "AWAITING_PAYMENT");
+  const canEdit = can("orders.adjust_price") && canEditItems({ status, payment_method: o.payment_method });
   const canCancel = can("orders.cancel") && status !== "CANCELLED" && status !== "DELIVERED";
   const reasonOf = (r: { label_en: string; label_ar: string }) => (ar ? r.label_ar : r.label_en);
   const cancelledReason = o.cancellation_reason || (d.reasons.find((r) => r.code === o.cancellation_reason_code) ? reasonOf(d.reasons.find((r) => r.code === o.cancellation_reason_code)!) : o.cancellation_reason_code);
@@ -64,6 +66,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
         <h1 className="text-3xl font-bold" dir="ltr">{o.order_number}</h1>
         <StatusBadge value={status} kind="order" locale={locale} /><StatusBadge value={o.payment_status} kind="pay" locale={locale} /><StatusBadge value={o.payment_method} kind="method" locale={locale} />
         <Link prefetch={false} href={`/admin/orders/${o.id}/receipt?print=1`} className={btn}>🖨 {t("printReceipt")}</Link>
+        {canEdit && <Link prefetch={false} href={`/admin/orders/${o.id}/edit`} className="rounded-full border border-plum px-5 py-2 text-sm font-semibold transition hover:bg-plum hover:text-blush">✎ {t("editItems")}</Link>}
       </div>
       <p className="text-sm text-plum-500">{t("placed", { date: date(o.created_at) })}</p>
       <Flash ok={sp.ok} err={sp.err} okText={okText} errText={errText} />
@@ -110,6 +113,10 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               {Number(o.discount) > 0 && <div className="flex justify-between"><dt>{t("discount")}{o.discount_code ? ` (${o.discount_code})` : ""}</dt><dd className="tabular-nums">−{formatMoney(Number(o.discount), locale)}</dd></div>}
               <div className="flex justify-between border-t border-plum/10 pt-2 text-lg font-bold"><dt>{t("total")}</dt><dd className="tabular-nums">{formatMoney(total, locale)}</dd></div>
             </dl>
+            {d.itemChanges.length > 0 && (
+              <div className="space-y-2 border-t border-plum/10 pt-3 text-sm"><h3 className="font-semibold">{t("itemLog")}</h3>
+                <ul className="space-y-2">{d.itemChanges.map((c) => <li key={c.id} className="rounded-xl bg-blush/30 p-3"><p>{(ar ? c.product_name_ar : null) ?? c.product_name_en}: {c.old_quantity === 0 ? t("itemAdded", { n: c.new_quantity }) : c.new_quantity === 0 ? t("itemRemoved", { n: c.old_quantity }) : t("itemChanged", { from: c.old_quantity, to: c.new_quantity })}</p><p className="mt-1 text-xs text-plum-500">{who(c.created_by)} · {date(c.created_at)}</p></li>)}</ul></div>
+            )}
           </section>
 
           <section className={card}>
