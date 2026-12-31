@@ -1040,6 +1040,67 @@ export type Database = {
           },
         ]
       }
+      order_item_changes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_txid: number
+          id: string
+          new_quantity: number
+          old_quantity: number
+          order_id: string
+          order_item_id: string
+          product_name_ar: string | null
+          product_name_en: string
+          unit_price: number
+          variant_label: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_txid?: number
+          id?: string
+          new_quantity: number
+          old_quantity: number
+          order_id: string
+          order_item_id: string
+          product_name_ar?: string | null
+          product_name_en: string
+          unit_price: number
+          variant_label?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_txid?: number
+          id?: string
+          new_quantity?: number
+          old_quantity?: number
+          order_id?: string
+          order_item_id?: string
+          product_name_ar?: string | null
+          product_name_en?: string
+          unit_price?: number
+          variant_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_item_changes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_item_changes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_item_costs: {
         Row: {
           order_item_id: string
@@ -2362,6 +2423,15 @@ export type Database = {
           p_lat?: number
           p_lng?: number
           p_zone: string
+        }
+        Returns: Json
+      }
+      edit_order_items: {
+        Args: {
+          p_add: Json
+          p_items: Json
+          p_order: string
+          p_seen?: string
         }
         Returns: Json
       }
