@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { ItemDetails } from "@/components/admin/item-details";
 import { AreaPicker } from "@/components/store/area-picker";
 import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import type { Point } from "@/components/store/location-picker";
@@ -148,7 +149,7 @@ export function NewOrderForm({ variants, zones, config }: { variants: SellableVa
         <label className={label}>{c("code")}<input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={32} dir="ltr" className={field} /></label>
         {code.trim() && codeIssue && <p role="alert" className="text-sm text-red-700">{codeIssue.code === "CODE_MIN_SUBTOTAL" ? c("codeMin", { amount: formatMoney(codeIssue.min_subtotal ?? 0, locale) }) : c("codeInvalid")}</p>}
         <ul className="divide-y divide-plum/10 text-sm">
-          {shown?.lines.map((l) => <li key={l.key} className="flex justify-between gap-3 py-1.5"><span>{l.name}{l.label ? ` · ${l.label}` : ""} ×{l.qty}{l.choices ? <span className="block text-xs text-plum-500">{l.choices}</span> : null}</span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>)}
+          {shown?.lines.map((l) => <li key={l.key} className="flex justify-between gap-3 py-1.5"><span>{l.name}{l.label ? ` · ${l.label}` : ""} ×{l.qty}<ItemDetails label={l.choices} qty={l.qty} locale={locale} className="text-xs text-plum-500" /></span><span className="tabular-nums">{formatMoney(l.total, locale)}</span></li>)}
         </ul>
         {shown && (
           <dl className="space-y-1 border-t border-plum/10 pt-3 text-sm">

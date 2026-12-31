@@ -4,6 +4,7 @@ import { CopyLink } from "@/components/admin/copy-link";
 import { CustomerMessage } from "@/components/admin/customer-message";
 import { Flash } from "@/components/admin/flash";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { ItemDetails } from "@/components/admin/item-details";
 import { Link } from "@/i18n/navigation";
 import { canEditItems } from "@/lib/admin/order-edit";
 import { orderMessages } from "@/lib/order-message";
@@ -104,7 +105,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
           <section className={card}>
             <h2 className="text-xl font-bold">{t("items")}</h2>
             <ul className="divide-y divide-plum/10 text-sm">
-              {d.items.map((i) => <li key={i.id as string} className="flex justify-between gap-3 py-2"><span>{(ar ? (i.product_name_ar as string) : null) ?? (i.product_name_en as string)}{i.variant_label ? <span className="text-plum-500"> · {i.variant_label as string}</span> : null} <span className="text-plum-500" dir="ltr">×{i.quantity as number} · {i.sku as string}</span></span><span className="tabular-nums">{formatMoney(Number(i.line_total), locale)}</span></li>)}
+              {d.items.map((i) => <li key={i.id as string} className="flex justify-between gap-3 py-2"><span><b>{(ar ? (i.product_name_ar as string) : null) ?? (i.product_name_en as string)}</b> <span className="text-plum-500" dir="ltr">×{i.quantity as number} · {i.sku as string}</span><ItemDetails label={i.variant_label as string | null} qty={i.quantity as number} locale={locale} className="text-plum-700" /></span><span className="tabular-nums">{formatMoney(Number(i.line_total), locale)}</span></li>)}
             </ul>
             <dl className="space-y-1 border-t border-plum/10 pt-3 text-sm">
               <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(Number(o.subtotal), locale)}</dd></div>
