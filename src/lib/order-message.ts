@@ -1,3 +1,4 @@
+import { eachText, splitItemLabel } from "@/lib/item-label";
 import { formatMoney } from "@/lib/store/money";
 
 export type OrderMessageInput = {
@@ -47,7 +48,14 @@ function block(o: OrderMessageInput, locale: "ar" | "en"): string {
     t.hello(o.name),
     opening(o.number),
     "",
-    ...o.items.map((i) => `• ${(locale === "ar" && i.nameAr) || i.nameEn}${i.label ? ` (${i.label})` : ""} × ${i.qty}: ${money(i.total)}`),
+    ...o.items.flatMap((i) => {
+      const { size, choices } = splitItemLabel(i.label);
+      return [
+        `• ${(locale === "ar" && i.nameAr) || i.nameEn}${size ? ` (${size})` : ""} × ${i.qty}: ${money(i.total)}`,
+        ...(choices.length && i.qty > 1 ? [`  ${eachText(locale)}`] : []),
+        ...choices.map((c) => `  - ${c.n === null ? "" : `${c.n} × `}${c.name}`),
+      ];
+    }),
     "",
     `${t.delivery}: ${money(o.deliveryFee)}`,
     ...(o.discount > 0 ? [`${t.discount}: ${money(o.discount)}`] : []),

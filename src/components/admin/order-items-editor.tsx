@@ -1,6 +1,7 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { ItemDetails } from "@/components/item-details";
 import { BoxPicker, boxReady } from "@/components/store/box-picker";
 import { useRouter } from "@/i18n/navigation";
 import type { EditError } from "@/lib/admin/order-edit";
@@ -98,7 +99,7 @@ export function OrderItemsEditor({ order, variants }: { order: EditableOrder; va
               const set = (v: number) => { setQtys((c) => ({ ...c, [i.id]: v })); setError(null); };
               return (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className={`min-w-0 flex-1 basis-52 ${q === 0 ? "line-through opacity-60" : ""}`}><b>{i.name}</b>{i.label && <span className="block text-xs text-plum-500">{i.label}</span>}<span className="block text-xs text-plum-500">{t("each", { price: formatMoney(i.unit, locale) })}</span></span>
+                  <span className={`min-w-0 flex-1 basis-52 ${q === 0 ? "line-through opacity-60" : ""}`}><b>{i.name}</b><ItemDetails label={i.label} qty={q} locale={locale} className="text-xs text-plum-500" /><span className="block text-xs text-plum-500">{t("each", { price: formatMoney(i.unit, locale) })}</span></span>
                   {q === 0
                     ? <button type="button" onClick={() => set(i.qty)} className="rounded-full border border-plum/30 px-4 py-2 font-semibold">{t("undoRemove")}</button>
                     : <><Stepper value={q} min={1} name={i.name} onChange={set} /><button type="button" onClick={() => set(0)} className="px-2 py-2 text-red-700 underline">{n("remove")}</button></>}
@@ -128,7 +129,7 @@ export function OrderItemsEditor({ order, variants }: { order: EditableOrder; va
                 const line = priced?.lines.find((l) => l.key === key);
                 return (
                   <li key={key} className="flex flex-wrap items-center gap-3 py-3">
-                    <span className="min-w-0 flex-1 basis-52"><b>{name}</b>{line?.choices && <span className="block text-xs text-plum-500">{line.choices}</span>}{line && <span className="block text-xs text-plum-500">{t("each", { price: formatMoney(line.unit, locale) })}</span>}</span>
+                    <span className="min-w-0 flex-1 basis-52"><b>{name}</b><ItemDetails label={line?.choices} qty={i.qty} locale={locale} className="text-xs text-plum-500" />{line && <span className="block text-xs text-plum-500">{t("each", { price: formatMoney(line.unit, locale) })}</span>}</span>
                     <Stepper value={i.qty} min={1} name={name} onChange={(v) => setAdded((c) => setQty(c, key, v))} />
                     <button type="button" onClick={() => setAdded((c) => removeItem(c, key))} className="px-2 py-2 text-red-700 underline">{n("remove")}</button>
                     <span className="w-24 text-end font-semibold tabular-nums">{line ? formatMoney(line.total, locale) : "…"}</span>

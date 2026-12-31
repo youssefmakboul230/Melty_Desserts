@@ -25,6 +25,11 @@ describe("order message for manual sending", () => {
     expect(en).not.toMatch(/[\u0600-\u06FF]/);
   });
 
+  it("lists what is in a box one kind per line", () => {
+    const { ar } = orderMessages({ ...order, items: [{ nameAr: "بوكس ميكس", nameEn: "Mix Box", label: "علبة ١٢ قطعة · قلوب دارك – لوز ×2، ورد ميلك – بندق ×1", qty: 2, total: 416 }] })!;
+    expect(ar).toContain(`• بوكس ميكس (علبة ١٢ قطعة) × 2: ${formatMoney(416, "ar")}\n  في كل واحد:\n  - 2 × قلوب دارك – لوز\n  - 1 × ورد ميلك – بندق\n`);
+  });
+
   it("never says confirmed while InstaPay is unpaid or unchecked", () => {
     for (const status of ["AWAITING_PAYMENT", "AWAITING_PAYMENT_VERIFICATION"]) {
       const { ar, en } = orderMessages({ ...order, status, paymentMethod: "INSTAPAY" })!;

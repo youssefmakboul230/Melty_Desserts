@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { ItemDetails } from "@/components/item-details";
 import { PrintButton } from "@/components/print-button";
 import { Logo } from "@/components/store/logo";
 import { formatMoney } from "@/lib/store/money";
@@ -26,7 +27,7 @@ export async function Receipt({ order, locale, autoPrint = false }: { order: Ord
         </div>
         <table className="w-full border-collapse">
           <thead><tr className="border-b border-plum/20 text-plum-500"><th className="py-2 text-start font-semibold">{t("item")}</th><th className="py-2 text-center font-semibold">{t("qty")}</th><th className="py-2 ps-4 text-end font-semibold">{t("price")}</th><th className="py-2 ps-4 text-end font-semibold">{t("amount")}</th></tr></thead>
-          <tbody>{order.items.map((i, n) => <tr key={n} className="border-b border-plum/10"><td className="py-2">{i.name}{i.label ? ` · ${i.label}` : ""}</td><td className="py-2 text-center tabular-nums">{i.qty}</td><td className="whitespace-nowrap py-2 ps-4 text-end tabular-nums">{money(i.unit)}</td><td className="whitespace-nowrap py-2 ps-4 text-end tabular-nums">{money(i.total)}</td></tr>)}</tbody>
+          <tbody>{order.items.map((i, n) => <tr key={n} className="border-b border-plum/10"><td className="py-2 align-top"><b>{i.name}</b><ItemDetails label={i.label} qty={i.qty} locale={locale} className="leading-snug" /></td><td className="py-2 text-center align-top tabular-nums">{i.qty}</td><td className="whitespace-nowrap py-2 ps-4 text-end align-top tabular-nums">{money(i.unit)}</td><td className="whitespace-nowrap py-2 ps-4 text-end align-top tabular-nums">{money(i.total)}</td></tr>)}</tbody>
         </table>
         <dl className="ms-auto max-w-xs space-y-1">
           <div className="flex justify-between"><dt>{tc("subtotal")}</dt><dd>{money(order.subtotal)}</dd></div>

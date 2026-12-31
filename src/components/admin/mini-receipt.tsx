@@ -1,5 +1,6 @@
 "use client";
 import { NextIntlClientProvider, useLocale, useTranslations, type AbstractIntlMessages } from "next-intl";
+import { ItemDetails } from "@/components/item-details";
 import { LogoMark } from "@/components/store/logo";
 import { RECEIPT_W } from "@/lib/admin/receipt-sheets";
 import { formatMoney } from "@/lib/store/money";
@@ -41,7 +42,7 @@ function ReceiptBody({ order: o, shopPhone, scale = 1 }: { order: SheetOrder; sh
       <ul className="border-y border-neutral-400" style={{ margin: "1.2mm 0", padding: "0.8mm 0" }}>
         {o.order_items.map((i, n) => (
           <li key={n} className={line}>
-            <span className="min-w-0"><b className="tabular-nums">{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-GB").format(i.quantity)} ×</b> {(locale === "ar" ? i.product_name_ar : null) ?? i.product_name_en}{i.variant_label ? <> · <bdi>{i.variant_label}</bdi></> : null}{i.quantity > 1 ? ` (${money(i.unit_price)})` : ""}</span>
+            <span className="min-w-0"><b className="tabular-nums">{new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-GB").format(i.quantity)} ×</b> {(locale === "ar" ? i.product_name_ar : null) ?? i.product_name_en}{i.quantity > 1 ? ` (${money(i.unit_price)})` : ""}<ItemDetails label={i.variant_label} qty={i.quantity} locale={locale} /></span>
             <span className="shrink-0 tabular-nums">{money(i.line_total)}</span>
           </li>
         ))}

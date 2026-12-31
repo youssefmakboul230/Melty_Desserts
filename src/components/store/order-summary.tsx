@@ -1,3 +1,4 @@
+import { ItemDetails } from "@/components/item-details";
 import { getTranslations } from "next-intl/server";
 import { formatMoney } from "@/lib/store/money";
 import type { OrderView } from "@/server/orders-public";
@@ -40,7 +41,7 @@ export async function OrderSummary({ order, locale, limited = false }: { order: 
         <h2 className="mb-3 font-display text-xl font-bold">{t("items")}</h2>
         <ul className="divide-y divide-plum/10 text-sm">
           {order.items.map((i, n) => (
-            <li key={n} className="flex justify-between gap-3 py-2"><span>{i.name}{i.label ? <span className="text-plum-300"> · {i.label}</span> : null} <span className="text-plum-300">×{i.qty}</span></span><span className="tabular-nums">{formatMoney(i.total, locale)}</span></li>
+            <li key={n} className="flex justify-between gap-3 py-2"><span>{i.name} <span className="text-plum-300">×{i.qty}</span><ItemDetails label={i.label} qty={i.qty} locale={locale} className="text-plum-500" /></span><span className="tabular-nums">{formatMoney(i.total, locale)}</span></li>
           ))}
         </ul>
         <dl className="mt-3 space-y-1.5 border-t border-plum/10 pt-3 text-sm">
