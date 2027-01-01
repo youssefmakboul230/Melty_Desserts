@@ -38,7 +38,8 @@ export function AddToCart({ variants, name, box, note }: { variants: VariantView
                 <label key={v.id} className={`relative cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${selected ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"} ${out ? "opacity-60" : ""}`}>
                   <input type="radio" name="variant" value={v.id} checked={selected} onChange={() => { setVariantId(v.id); setDone(false); }} className="sr-only" />
                   <span>{v.label ?? v.sku}</span>
-                  {!out && savings && savingOf(v) > 0 && <span className="ms-2 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">{t("common.save", { amount: formatMoney(savingOf(v), locale) })}</span>}
+                  {/* the space keeps the Arabic letters of the two labels from joining */}{" "}
+                  {!out && savings && savingOf(v) > 0 && <span className="ms-1 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">{t("common.save", { amount: formatMoney(savingOf(v), locale) })}</span>}
                   {out && <span className="ms-1 text-xs">({t("common.soldOut")})</span>}
                 </label>
               );
