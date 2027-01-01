@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { absoluteUrl, brandLd, jsonLdString, pageAlternates } from "@/lib/seo";
 import { formatMoney } from "@/lib/store/money";
 import { intervalMs, pickSlides, type HeroSliderConfig } from "@/lib/store/hero-slides";
-import { getActiveProducts, getCategories, withStock } from "@/server/catalog";
+import { BUNDLES_SLUG, getActiveProducts, getCategories, withStock } from "@/server/catalog";
 import { getContent } from "@/server/content";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -30,7 +30,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tb = await getTranslations({ locale, namespace: "Brand" });
 
   const [all, content, categories] = await Promise.all([getActiveProducts(locale), getContent(locale, ["home.hero", "home.hero_slider", "home.offers_banner"]), getCategories(locale)]);
-  const offers = await withStock(all.filter((p) => p.onSale).sort((a, b) => b.maxDiscount - a.maxDiscount).slice(0, 4));
+  const bundlesId = categories.find((c) => c.slug === BUNDLES_SLUG)?.id;
+  const isBundle = (p: { categoryIds: string[] }) => !!bundlesId && p.categoryIds.includes(bundlesId);
+  const bundles = await withStock(all.filter(isBundle).slice(0, 4));
+  const offers = await withStock(all.filter((p) => p.onSale && !isBundle(p)).sort((a, b) => b.maxDiscount - a.maxDiscount).slice(0, 4));
   const best = await withStock(all.filter((p) => p.isBestSeller).slice(0, 4));
   const fresh = await withStock(all.filter((p) => p.isNew).slice(0, 4));
   const hero = (content["home.hero"] ?? {}) as { eyebrow?: string; title?: string; subtitle?: string; cta?: string };
@@ -78,6 +81,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h2 className="font-display text-3xl font-semibold">{t("home.emptyTitle")}</h2>
           <p className="mt-3 text-plum-300">{t("home.emptyBody")}</p>
         </section>
+      )}
+
+      {bundles.length > 0 && (
+        <Section title={t("home.bundles")} href={`/category/${BUNDLES_SLUG}`} viewAll={t("common.viewAll")} id="bundles">
+          <ProductGrid products={bundles} locale={locale} priorityCount={4} />
+        </Section>
       )}
 
       {offers.length > 0 && (

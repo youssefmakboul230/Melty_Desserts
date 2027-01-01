@@ -103,6 +103,8 @@ export async function createBundleAction(f: FormData) {
     if (variant.error || !variant.data) { await undo(); finish("bundles", loc, "err", errKey(variant.error) ?? "failed"); }
     const items = await db.from("bundle_items").insert([...parts].map(([variant_id, quantity]) => ({ bundle_product_id: id, variant_id, quantity })));
     if (items.error) { await undo(); finish("bundles", loc, "err", errKey(items.error) ?? "failed"); }
+    const { data: shelf } = await db.from("categories").select("id").eq("slug", "bundles").maybeSingle();   // the Bundles section of the shop
+    if (shelf) await db.from("product_categories").insert({ product_id: id, category_id: shelf.id });
     if (perms.includes("finance.manage")) {            // suggested cost = what is inside; editable on the product page
       const { data: cs } = await db.from("variant_costs").select("variant_id, cost").in("variant_id", [...parts.keys()]);
       if (cs && cs.length === parts.size) await db.from("variant_costs").insert({ variant_id: variant.data!.id, cost: cs.reduce((n, c) => n + Number(c.cost) * (parts.get(c.variant_id) ?? 0), 0) });

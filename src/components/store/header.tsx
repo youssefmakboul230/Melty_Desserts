@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
+import { BUNDLES_SLUG, getBundlesCategory } from "@/server/catalog";
 import { CartButton } from "./cart-button";
 import { LanguageSwitcher } from "./language-switcher";
 import { HomeLink } from "./home-link";
@@ -9,8 +10,10 @@ import { MobileMenu } from "./mobile-menu";
 
 export async function Header({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Store" });
+  const bundles = await getBundlesCategory(locale).catch(() => undefined);   // the menu must never take a page down
   const links = [
     { href: "/shop", label: t("nav.shop") },
+    ...(bundles ? [{ href: `/category/${BUNDLES_SLUG}`, label: t("nav.bundles") }] : []),
     { href: "/offers", label: t("nav.offers") },
     { href: "/best-sellers", label: t("nav.bestSellers") },
     { href: "/new", label: t("nav.newArrivals") },

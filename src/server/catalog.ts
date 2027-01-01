@@ -101,6 +101,10 @@ export const getCategories = cache(async (locale: string): Promise<CategoryView[
   });
 });
 
+/** The bundles category, when it has something on sale. The menu and the home page show it only then. */
+export const BUNDLES_SLUG = "bundles";
+export const getBundlesCategory = async (locale: string): Promise<CategoryView | undefined> => (await getCategories(locale)).find((c) => c.slug === BUNDLES_SLUG);
+
 /** Public availability (never exact stock). Chunked because the DB function bounds each call to 100 ids. */
 export async function getStockStatus(variantIds: string[]): Promise<Map<string, StockInfo>> {
   const map = new Map<string, StockInfo>();

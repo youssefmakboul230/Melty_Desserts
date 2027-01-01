@@ -1634,6 +1634,7 @@
       "close": "إغلاق",
       "search": "بحث",
       "offers": "العروض",
+      "bundles": "باندلز",
       "bestSellers": "الأكثر مبيعاً",
       "newArrivals": "وصل حديثاً",
       "track": "تتبع طلبك"
@@ -1672,6 +1673,7 @@
       "newArrivals": "وصل حديثاً",
       "categories": "تسوّق حسب القسم",
       "offers": "عروض خاصة",
+      "bundles": "عروض الباندلز",
       "offersEmpty": "",
       "shopAll": "تسوّق كل المنتجات",
       "why": "لماذا ميلتي ديزرتس",

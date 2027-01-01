@@ -1634,6 +1634,7 @@
       "close": "Close",
       "search": "Search",
       "offers": "Offers",
+      "bundles": "Bundles",
       "bestSellers": "Best sellers",
       "newArrivals": "New arrivals",
       "track": "Track order"
@@ -1672,6 +1673,7 @@
       "newArrivals": "New arrivals",
       "categories": "Shop by category",
       "offers": "Special offers",
+      "bundles": "Bundles",
       "offersEmpty": "",
       "shopAll": "Shop all products",
       "why": "Why Melty Desserts",
