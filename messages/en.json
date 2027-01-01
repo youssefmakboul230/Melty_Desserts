@@ -1663,7 +1663,8 @@
       "priceSoon": "Price coming soon",
       "offer": "Offer",
       "pack": "Box of {n} pieces",
-      "packWeight": "Box of {n} pieces · about {grams} g"
+      "packWeight": "Box of {n} pieces · about {grams} g",
+      "save": "Save {amount}"
     },
     "home": {
       "featured": "Featured favorites",

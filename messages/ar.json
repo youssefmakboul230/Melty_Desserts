@@ -1663,7 +1663,8 @@
       "priceSoon": "السعر قريبًا",
       "offer": "عرض",
       "pack": "علبة {n} قطع",
-      "packWeight": "علبة {n} قطع · حوالي {grams} جم"
+      "packWeight": "علبة {n} قطع · حوالي {grams} جم",
+      "save": "وفّر {amount}"
     },
     "home": {
       "featured": "اختياراتنا المميزة",
