@@ -7,6 +7,6 @@ describe("parseMixChoice", () => {
     expect(parseMixChoice("mix-squares-white-hazelnut")).toEqual({ shape: "squares", chocolate: "white", filling: "hazelnut" });
   });
   it("returns null for anything else (the box itself, other boxes, junk)", () => {
-    for (const slug of ["mix-box", "milk-hearts-box", "box-choice-md-almond", "mix-stars-milk-almond", "mix-roses-pink-almond", "mix-roses-milk-"]) expect(parseMixChoice(slug), slug).toBeNull();
+    for (const slug of ["mix-box", "mix-hearts-box", "milk-hearts-box", "box-choice-md-almond", "mix-stars-milk-almond", "mix-roses-pink-almond", "mix-roses-milk-"]) expect(parseMixChoice(slug), slug).toBeNull();
   });
 });

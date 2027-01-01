@@ -111,3 +111,69 @@ describe("mix box", () => {
     expect((await quote([{ variant_id: milkBox, qty: 1, picks: Array(12).fill(one) }])).issues.map((i) => i.code)).toContain("BOX_INCOMPLETE");
   });
 });
+
+describe("one mix box per shape", () => {
+  const SHAPES = ["hearts", "roses", "squares"];
+  const mixSeed = readFileSync("supabase/seed_mix_box.sql", "utf8");
+  const splitSeed = readFileSync("supabase/seed_mix_boxes_by_shape.sql", "utf8");
+  const pick = async (shape: string, choc: string, k: string) => (await s.q<{ id: string }>("select id from public.products where slug = $1", [`mix-${shape}-${choc}-${k}`])).rows[0]?.id;
+  const order = async (variant: string, picks: string[]) => {
+    await s.service();
+    const r = (await s.q<{ r: { order_id: string } }>("select public.place_order($1::jsonb) r", [JSON.stringify({
+      items: [{ variant_id: variant, qty: 1, picks }], zone_id: zone, name: "Sara Ahmed", phone: "+201001234567", address_line: "12 Nile St", payment_method: "COD", locale: "ar" })])).rows[0].r;
+    await s.su();
+    return r.order_id;
+  };
+  const orders = async () => JSON.stringify((await s.q("select to_jsonb(o) o, (select jsonb_agg(to_jsonb(i) order by i.id) from public.order_items i where i.order_id = o.id) items from public.orders o order by o.id")).rows);
+
+  beforeEach(async () => {
+    await db.exec(mixSeed);
+    await db.exec("update public.product_variants set price = 260 where sku = 'MD-BOX-MIX'; insert into public.variant_costs (variant_id, cost) select id, 150 from public.product_variants where sku = 'MD-BOX-MIX'");
+  });
+
+  it("replaces the old box with three, at its price and cost, and running it twice changes nothing", async () => {
+    const view = async () => (await s.q(`select p.slug, p.status, p.pieces, v.price::int price, c.cost::int cost, i.quantity qty, count(distinct o.id)::int choices, count(distinct g.id)::int photos
+      from public.products p join public.product_variants v on v.product_id = p.id join public.inventory i on i.variant_id = v.id left join public.variant_costs c on c.variant_id = v.id
+      left join public.products o on o.is_component and o.shape_id = any (p.mix_shape_ids) left join public.product_images g on g.product_id = p.id
+      where p.slug ~ '^mix-([a-z]+-)?box$' group by 1, 2, 3, 4, 5, 6 order by 1`)).rows;
+    await db.exec(splitSeed);
+    const first = await view();
+    expect(first).toEqual([{ slug: "mix-box", status: "INACTIVE", pieces: 12, price: 260, cost: 150, qty: 100, choices: 48, photos: 0 },
+      ...SHAPES.map((k) => ({ slug: `mix-${k}-box`, status: "ACTIVE", pieces: 12, price: 260, cost: 150, qty: 100, choices: 16, photos: 1 }))].sort((a, b) => a.slug.localeCompare(b.slug)));
+    await db.exec(splitSeed);
+    expect(await view()).toEqual(first);
+  });
+
+  it("each box takes every chocolate of its own shape and refuses the other shapes", async () => {
+    await db.exec(splitSeed);
+    const shown = (await s.q<{ name: string }>("select o.name_en as name from public.products p join public.product_options o on o.id = p.shape_id where p.slug ~ '^mix-[a-z]+-box$' order by p.display_order")).rows;
+    expect(shown.map((x) => x.name)).toEqual(["Hearts", "Roses", "Squares"]);      // the shape filter of the shop finds them
+    for (const k of SHAPES) {
+      const box = await variantOf(`mix-${k}-box`);
+      const own = [...Array(4).fill(await pick(k, "milk", "caramel")), ...Array(4).fill(await pick(k, "dark", "almond")), ...Array(4).fill(await pick(k, "white", "plain"))];
+      expect((await quote([{ variant_id: box, qty: 1, picks: own }])).issues, k).toEqual([]);
+      const other = await pick(SHAPES[(SHAPES.indexOf(k) + 1) % 3], "milk", "almond");
+      expect((await quote([{ variant_id: box, qty: 1, picks: [...own.slice(1), other] }])).issues.map((i) => i.code), k).toContain("BOX_INCOMPLETE");
+    }
+  });
+
+  it("leaves placed orders exactly as they were, and stops selling the old box", async () => {
+    const old = await variantOf("mix-box");
+    const picks = [...Array(6).fill(await pick("hearts", "milk", "almond")), ...Array(6).fill(await pick("roses", "dark", "caramel"))];
+    await order(old, picks);
+    const before = await orders();
+    await db.exec(splitSeed);
+    expect(await orders()).toBe(before);
+    expect((await quote([{ variant_id: old, qty: 1, picks }])).issues.map((i) => i.code)).toContain("UNAVAILABLE");
+  });
+
+  it("can still change the quantity of the old box on an open order", async () => {
+    const id = await order(await variantOf("mix-box"), Array(12).fill(await pick("hearts", "milk", "almond")));
+    await db.exec(splitSeed);
+    const item = (await s.q<{ id: string }>("select id from public.order_items where order_id = $1", [id])).rows[0].id;
+    await s.service();
+    await s.q("select public.edit_order_items($1, $2::jsonb, '[]'::jsonb)", [id, JSON.stringify([{ item_id: item, qty: 2 }])]);
+    await s.su();
+    expect((await s.q<{ quantity: number }>("select quantity from public.order_items where id = $1", [item])).rows[0].quantity).toBe(2);
+  });
+});

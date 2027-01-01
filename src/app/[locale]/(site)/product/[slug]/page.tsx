@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductGallery } from "@/components/store/product-gallery";
@@ -29,6 +29,7 @@ export default async function ProductPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const p = await getProductBySlug(slug, locale);
+  if (!p && slug === "mix-box") redirect(`/${locale}/category/gift-boxes`);   // replaced by one mix box per shape; old links land where those are
   if (!p) notFound();
   const t = await getTranslations({ locale, namespace: "Store" });
   const [all, categories] = await Promise.all([getActiveProducts(locale, true), getCategories(locale)]);

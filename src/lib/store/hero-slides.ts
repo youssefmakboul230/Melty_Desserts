@@ -2,7 +2,7 @@
 export type HeroSliderConfig = { mode?: "featured" | "manual"; product_ids?: string[]; interval_seconds?: number };
 type P = { id: string; isFeatured: boolean; isBestSeller: boolean; displayOrder: number; createdAt: string; categoryIds?: string[]; images?: unknown[] };
 
-export const MIN_SECONDS = 3, MAX_SECONDS = 10, DEFAULT_SECONDS = 4, MAX_SLIDES = 8;
+export const MIN_SECONDS = 3, MAX_SECONDS = 10, DEFAULT_SECONDS = 4, MAX_SLIDES = 9;
 
 export const intervalMs = (c?: HeroSliderConfig): number => {
   const n = Number(c?.interval_seconds);

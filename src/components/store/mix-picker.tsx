@@ -4,11 +4,13 @@ import { useState } from "react";
 import { MIX_CHOCOLATES, MIX_SHAPES, type MixChocolate, type MixShape } from "@/lib/store/mix-choice";
 import type { BoxChoice } from "./box-picker";
 
-/** Step by step: shape (hearts / roses / squares) -> chocolate (milk / dark / white) -> the fillings of that kind, with + and - for each. */
+/** Step by step: shape (hearts / roses / squares; skipped when the box holds one shape) -> chocolate (milk / dark / white) -> the fillings of that kind, with + and - for each. */
 export function MixPicker({ size, choices, value, onChange }: { size: number; choices: BoxChoice[]; value: string[]; onChange: (next: string[]) => void }) {
   const t = useTranslations("Store.box");
-  const [shape, setShape] = useState<MixShape | null>(null);
+  const [pickedShape, setShape] = useState<MixShape | null>(null);
   const [chocolate, setChocolate] = useState<MixChocolate | null>(null);
+  const shapes = MIX_SHAPES.filter((s) => choices.some((c) => c.mix?.shape === s));
+  const shape = shapes.length === 1 ? shapes[0] : pickedShape;
   const byId = new Map(choices.map((c) => [c.id, c]));
   const count = (id: string) => value.filter((x) => x === id).length;
   const inShape = (s: MixShape, c?: MixChocolate) => value.filter((id) => { const m = byId.get(id)?.mix; return m && m.shape === s && (!c || m.chocolate === c); }).length;
@@ -31,14 +33,14 @@ export function MixPicker({ size, choices, value, onChange }: { size: number; ch
         <>
           <p className="text-sm text-plum-500">{t("mix.pickShape")}</p>
           <ul className="grid grid-cols-3 gap-3">
-            {MIX_SHAPES.map((s) => <li key={s}><button type="button" onClick={() => setShape(s)} className={`${card} w-full`}>{badge(inShape(s))}{t(`mix.shape.${s}`)}</button></li>)}
+            {shapes.map((s) => <li key={s}><button type="button" onClick={() => setShape(s)} className={`${card} w-full`}>{badge(inShape(s))}{t(`mix.shape.${s}`)}</button></li>)}
           </ul>
         </>
       )}
 
       {shape && !chocolate && (
         <>
-          <div className="flex flex-wrap items-center gap-3">{back(t("mix.allShapes"), () => setShape(null))}<h3 className="text-lg font-bold">{t(`mix.shape.${shape}`)}</h3></div>
+          <div className="flex flex-wrap items-center gap-3">{shapes.length > 1 && back(t("mix.allShapes"), () => setShape(null))}<h3 className="text-lg font-bold">{t(`mix.shape.${shape}`)}</h3></div>
           <p className="text-sm text-plum-500">{t("mix.pickChocolate")}</p>
           <ul className="grid grid-cols-3 gap-3">
             {MIX_CHOCOLATES.map((c) => <li key={c}><button type="button" onClick={() => setChocolate(c)} className={`${card} w-full`}>{badge(inShape(shape, c))}{t(`mix.chocolate.${c}`)}</button></li>)}
