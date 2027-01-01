@@ -148,8 +148,8 @@ describe("hero slider selection", () => {
     expect(pickSlides(all, { mode: "manual", product_ids: ["c", "ghost", "a"] }).map((p) => p.id)).toEqual(["c", "a"]);
     expect(pickSlides(all, { mode: "manual", product_ids: ["ghost"] }).length).toBe(3);   // nothing valid -> automatic
   });
-  it("caps the slider at 8 products", () => {
-    expect(pickSlides(Array.from({ length: 20 }, (_, i) => mk(String(i), { isFeatured: true, displayOrder: i }))).length).toBe(8);
+  it("caps the slider at 9 products", () => {
+    expect(pickSlides(Array.from({ length: 20 }, (_, i) => mk(String(i), { isFeatured: true, displayOrder: i }))).length).toBe(9);
   });
   it("clamps the interval to 3-10 seconds and defaults to 4", () => {
     expect(intervalMs()).toBe(4000);
