@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { initialVariant, savingOf, showsSavings } from "@/lib/store/size-offer";
 import { flyToCart } from "@/lib/store/fly-to-cart";
 import { formatMoney } from "@/lib/store/money";
 import { metaTrack } from "@/lib/tracking/meta";
@@ -13,7 +14,8 @@ export function AddToCart({ variants, name, box, note }: { variants: VariantView
   const t = useTranslations("Store");
   const locale = useLocale();
   const { add } = useCart();
-  const firstAvailable = variants.find((v) => v.stock?.inStock) ?? variants[0];
+  const firstAvailable = initialVariant(variants);
+  const savings = showsSavings(variants);
   const [variantId, setVariantId] = useState(firstAvailable.id);
   const [rawQty, setQty] = useState(1);
   const [done, setDone] = useState(false);
@@ -36,6 +38,8 @@ export function AddToCart({ variants, name, box, note }: { variants: VariantView
                 <label key={v.id} className={`relative cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${selected ? "border-plum bg-plum text-blush" : "border-plum/25 hover:border-plum"} ${out ? "opacity-60" : ""}`}>
                   <input type="radio" name="variant" value={v.id} checked={selected} onChange={() => { setVariantId(v.id); setDone(false); }} className="sr-only" />
                   <span>{v.label ?? v.sku}</span>
+                  {/* the space keeps the Arabic letters of the two labels from joining */}{" "}
+                  {!out && savings && savingOf(v) > 0 && <span className="ms-1 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">{t("common.save", { amount: formatMoney(savingOf(v), locale) })}</span>}
                   {out && <span className="ms-1 text-xs">({t("common.soldOut")})</span>}
                 </label>
               );
