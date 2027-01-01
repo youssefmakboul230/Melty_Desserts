@@ -1,8 +1,8 @@
 -- Cookie pops bundle: two 8-piece jars, 210 EGP for the customer.
 -- Run once, after the photo in public/img is live. Running it again changes nothing. Orders are never touched.
 --
--- The list price is what two jars cost one by one at list price (2 x 155 = 310) and the sale price is 210. The customer pays the lower of
--- the sale price and the site offer, so 210 stays 210 under the 20% offer (310 less 20% is 248) and after that offer ends.
+-- 300 before the discount, 210 after it (both set by the owner). The customer pays the lower of the sale price and the site offer, so 210
+-- stays 210 under the 20% offer (300 less 20% is 240) and after that offer ends.
 do $$
 declare jar public.product_variants; pid constant uuid := 'b7d3f0a1-5c28-4e6b-9a47-3e1d8c5f2b60'; vid uuid;
 begin
@@ -15,7 +15,7 @@ begin
     (pid, 'en', 'Cookie Pops Offer: 2 Jars', 'Two jars of cookie pops, 8 pieces in each jar (16 in total). Chocolate chip cookie balls, half dipped in milk chocolate.'),
     (pid, 'ar', 'عرض كوكي بوبس: 2 برطمان', 'برطمانين كوكي بوبس، كل برطمان فيه 8 قطع (16 قطعة في العرض). كور كوكيز بحبيبات الشوكولاتة، نصها متغطّي شوكولاتة بالحليب.');
   insert into public.product_variants (product_id, sku, label_en, label_ar, price, sale_price)
-    values (pid, 'MD-COOKIE-POPS-2JARS', '2 jars · 8 pops each', '2 برطمان · كل برطمان 8 كرات', jar.price * 2, 210) returning id into vid;
+    values (pid, 'MD-COOKIE-POPS-2JARS', '2 jars · 8 pops each', '2 برطمان · كل برطمان 8 كرات', 300, 210) returning id into vid;
   insert into public.bundle_items (bundle_product_id, variant_id, quantity) values (pid, jar.id, 2);
   insert into public.variant_costs (variant_id, cost) select vid, cost * 2 from public.variant_costs where variant_id = jar.id;
   update public.inventory set quantity = 100 where variant_id = vid;      -- like the other products, not a real count
