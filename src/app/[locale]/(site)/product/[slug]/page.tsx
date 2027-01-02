@@ -9,6 +9,8 @@ import { TrackEvent } from "@/components/tracking/track-event";
 import { Link } from "@/i18n/navigation";
 import { absoluteUrl, breadcrumbLd, jsonLdString, pageAlternates } from "@/lib/seo";
 import { parseMixChoice } from "@/lib/store/mix-choice";
+import { formatMoney } from "@/lib/store/money";
+import { getFreeDeliveryFrom } from "@/server/delivery";
 import { getActiveProducts, getCategories, getProductBySlug, withStock } from "@/server/catalog";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -32,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
   if (!p && slug === "mix-box") redirect(`/${locale}/category/gift-boxes`);   // replaced by one mix box per shape; old links land where those are
   if (!p) notFound();
   const t = await getTranslations({ locale, namespace: "Store" });
-  const [all, categories] = await Promise.all([getActiveProducts(locale, true), getCategories(locale)]);
+  const [all, categories, freeFrom] = await Promise.all([getActiveProducts(locale, true), getCategories(locale), getFreeDeliveryFrom()]);
   const related = await withStock(all.filter((o) => o.id !== p.id && o.categoryIds.some((c) => p.categoryIds.includes(c))).slice(0, 4));
   const category = categories.find((c) => p.categoryIds.includes(c.id));
 
@@ -94,6 +96,7 @@ export default async function ProductPage({ params }: Props) {
             <AddToCart variants={p.variants} name={p.name} box={box} note={mix && (
               <Link href={`/product/${mix.slug}`} className="block rounded-2xl border-2 border-dashed border-plum/40 px-4 py-3 text-sm font-semibold transition hover:bg-blush-50">{t("product.mixHint")} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span></Link>
             )} />
+            {freeFrom !== null && <p className="rounded-2xl bg-blush-50 px-4 py-3 text-sm font-semibold">🚚 {t("freeDelivery.strip", { amount: formatMoney(freeFrom, locale) })}</p>}
             {weightNotes.length > 0 && <p className="text-sm text-plum-500">{weightNotes.join(" · ")}</p>}
             {details.length > 0 && (
               <div className="divide-y divide-plum/15 rounded-3xl bg-blush-50 px-5">
