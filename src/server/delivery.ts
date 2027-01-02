@@ -16,6 +16,23 @@ export const getDeliveryZones = cache(async (locale: string): Promise<ZoneView[]
   }));
 });
 
+/**
+ * The order amount that makes delivery free in EVERY area, for the shop pages shown before an area is chosen. Null = nothing to promise:
+ * if one active area has no amount, or the lookup fails, the pages stay silent. With different amounts the highest is the one true everywhere.
+ */
+export const getFreeDeliveryFrom = cache(async (): Promise<number | null> => {
+  try {
+    const config = await getDeliveryConfig();
+    if (config.mode === "DISTANCE") return config.freeFrom;
+    const { data } = await createAnonClient().from("delivery_zones").select("free_delivery_threshold").eq("is_active", true)
+      .order("free_delivery_threshold", { ascending: false, nullsFirst: true }).limit(1);
+    const top = data?.[0]?.free_delivery_threshold;
+    return top == null ? null : Number(top);
+  } catch {
+    return null;
+  }
+});
+
 export type DeliveryConfig = { mode: "ZONE" | "DISTANCE"; baseFee: number; perKm: number; minFee: number; maxKm: number | null; freeFrom: number | null };
 
 /** What the checkout page needs to know about delivery pricing. The shop's coordinates are NOT included: distance is computed in the database. */

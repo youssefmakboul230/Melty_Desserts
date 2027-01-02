@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { lineKey } from "@/lib/store/cart-core";
+import { freeDeliveryProgress } from "@/lib/store/free-delivery";
 import { formatMoney } from "@/lib/store/money";
 import { metaTrack } from "@/lib/tracking/meta";
 import { getCartViewAction, type CartView } from "@/server/cart-actions";
@@ -11,7 +12,7 @@ import { ProductImage } from "./product-image";
 
 const EMPTY_VIEW: CartView = { lines: [], subtotal: 0, hasIssues: false };
 
-export function CartPage() {
+export function CartPage({ freeFrom }: { freeFrom: number | null }) {
   const t = useTranslations("Store");
   const locale = useLocale();
   const { items, ready, setQuantity, remove } = useCart();
@@ -74,6 +75,7 @@ export function CartPage() {
       </div>
     );
   }
+  const free = freeFrom === null ? null : freeDeliveryProgress(view?.subtotal ?? 0, freeFrom);
   const count = lines.filter((l) => l.available).reduce((n, l) => n + l.qty, 0);
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
@@ -122,7 +124,13 @@ export function CartPage() {
           <span>{t("cart.subtotal")} <span className="text-sm text-blush/70">({t("cart.items", { count })})</span></span>
           <span className="text-2xl font-bold tabular-nums">{formatMoney(view?.subtotal ?? 0, locale)}</span>
         </div>
-        <p className="text-sm text-blush/80">{t("cart.deliveryNote")}</p>
+        {free && (
+          <div className="space-y-2 rounded-2xl bg-blush/15 p-3">
+            <p role="status" className="text-sm font-semibold">{free.reached ? t("freeDelivery.reached") : t("freeDelivery.remaining", { amount: formatMoney(free.remaining, locale) })}</p>
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-blush/25"><div className="h-full rounded-full bg-blush transition-[width] duration-500" style={{ width: `${free.percent}%` }} /></div>
+          </div>
+        )}
+        <p className="text-sm text-blush/80">{free?.reached ? t("freeDelivery.codeNote") : t("cart.deliveryNote")}</p>
         {view?.hasIssues
           ? <button type="button" disabled className="w-full cursor-not-allowed rounded-full bg-blush px-6 py-3 font-semibold text-plum opacity-60">{t("cart.checkout")}</button>
           : <Link href="/checkout" className="block w-full rounded-full bg-blush px-6 py-3 text-center font-semibold text-plum transition hover:bg-white">{t("cart.checkout")}</Link>}

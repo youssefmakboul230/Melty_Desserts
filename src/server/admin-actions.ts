@@ -224,7 +224,7 @@ const pricingSchema = z.object({
   base_fee: money, per_km: money, min_fee: money, max_km: optNum(5000).refine((v) => v === null || v > 0), free_from: optNum(1_000_000).refine((v) => v === null || v > 0),
 }).refine((d) => d.mode !== "DISTANCE" || (d.shop_lat !== null && d.shop_lng !== null));
 
-/** Delivery pricing mode: fixed fee per area, or base + per-km from the shop. Free delivery stays off unless a threshold is entered. */
+/** Delivery pricing mode: fixed fee per area, or base + per-km from the shop. Free delivery stays off unless a threshold is entered; by area, it is written to every area. */
 export async function saveDeliveryPricingAction(f: FormData) {
   const loc = locale.catch("en").parse(f.get("locale"));
   const raw = { mode: str(f, "mode"), shop_lat: str(f, "shop_lat"), shop_lng: str(f, "shop_lng"), base_fee: str(f, "base_fee") || "0", per_km: str(f, "per_km") || "0", min_fee: str(f, "min_fee") || "0", max_km: str(f, "max_km"), free_from: str(f, "free_from") };
@@ -234,6 +234,12 @@ export async function saveDeliveryPricingAction(f: FormData) {
     const { data, error } = await (await staffDb()).from("business_settings").update({ value: p.data, updated_by: u.id }).eq("key", "delivery_pricing").select("key");
     const k = dbError(error); if (k) done("settings/delivery", loc, "err", k);
     if (!data?.length) done("settings/delivery", loc, "err", "failed");
+    if (p.data.mode === "ZONE") {      // the price of an order is worked out from the area's own row
+      const from = p.data.free_from;
+      const zones = (await staffDb()).from("delivery_zones").update({ free_delivery_threshold: from });
+      const { error: zoneError } = await (from === null ? zones.not("free_delivery_threshold", "is", null) : zones.or(`free_delivery_threshold.is.null,free_delivery_threshold.neq.${from}`));
+      const zk = dbError(zoneError); if (zk) done("settings/delivery", loc, "err", zk);
+    }
   });
   done("settings/delivery", loc, "ok", "pricing");
 }

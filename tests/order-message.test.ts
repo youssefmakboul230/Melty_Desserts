@@ -33,6 +33,12 @@ describe("order message for manual sending", () => {
     }
   });
 
+  it("says free delivery instead of a zero", () => {
+    const { ar, en } = orderMessages({ ...order, deliveryFee: 0 })!;
+    expect(ar).toContain("التوصيل: مجاني");
+    expect(en).toContain("Delivery: Free");
+  });
+
   it("shows a discount when there is one and nothing for a cancelled order", () => {
     const { ar, en } = orderMessages({ ...order, discount: 20 })!;
     expect(ar).toContain("الخصم");

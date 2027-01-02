@@ -266,7 +266,7 @@
         "maxKm": "Max delivery distance (km, optional)",
         "formula": "Fee = base fee + (fee per km × km), rounded to whole pounds, never below the minimum. Leave the max distance empty for no limit.",
         "freeFrom": "Free delivery from (EGP, optional)",
-        "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free for orders at or above it.",
+        "freeFromHint": "Leave empty to always charge delivery. Enter an amount to make delivery free in every area for orders at or above it. The shop then shows the offer by itself.",
         "freeSwitch": "Free delivery for big orders",
         "freeOffHint": "Off: delivery is always charged."
       },
@@ -1621,6 +1621,12 @@
     }
   },
   "Store": {
+    "freeDelivery": {
+      "strip": "Free delivery on orders from {amount}",
+      "remaining": "Add {amount} more for free delivery",
+      "reached": "This order gets free delivery 🎉",
+      "codeNote": "Any discount code is applied at checkout."
+    },
     "skip": "Skip to content",
     "nav": {
       "home": "Home",
