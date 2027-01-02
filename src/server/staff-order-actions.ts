@@ -6,6 +6,7 @@ import { hashToken, makeOrderToken } from "@/lib/checkout/token";
 import { requirePermission } from "@/server/auth";
 import type { QuoteIssue } from "@/server/checkout";
 import { kickOrderEmails } from "@/server/email/order-emails";
+import { kickOrderPushes } from "@/server/push/order-push";
 import { createAdminClient } from "@/server/supabase-admin";
 import { kickNotifications } from "@/server/whatsapp/kick";
 
@@ -46,6 +47,7 @@ export async function createStaffOrderAction(input: unknown): Promise<StaffOrder
   const r = data as { order_id: string; order_number: string };
   await db.from("order_access_tokens").upsert({ order_id: r.order_id, token_hash: await hashToken(await makeOrderToken(r.order_number, secret)) }, { onConflict: "order_id" });
   kickNotifications();
+  kickOrderPushes();
   kickOrderEmails();
   return { ok: true, id: r.order_id };
 }

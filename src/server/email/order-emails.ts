@@ -4,17 +4,15 @@ import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { orderEmail, type OrderEmailInput } from "@/lib/email/order-email";
+import { processOrderNotices, type NoticeResult } from "@/server/order-notices";
 import { createAdminClient } from "@/server/supabase-admin";
 
 type Db = SupabaseClient;
 export type EmailConfig = { apiKey: string; to: string[]; from: string; siteUrl: string };
-export type EmailResult = { sent: number; retry: number };
 
-/** Rows live in the existing `notifications` table: internal channel, one row per order (dedupe_key is unique), so an order is never emailed twice. */
+/** One row per order in `notifications`, so an order is never emailed twice (see order-notices.ts). */
 export const OWNER_EMAIL_KEY = "owner_order_email";
 const WINDOW_MS = 48 * 3600_000;          // older orders are not emailed, so switching this on never sends the whole history
-const LEASE_MS = 5 * 60_000;              // a send that crashed is taken over after this long
-const RETRY_MINUTES = [1, 5, 15, 60];     // then every hour until the order leaves the 48-hour window
 
 /** Null until RESEND_API_KEY and ORDER_EMAIL_TO exist: nothing is sent and nothing is recorded. */
 export function emailConfig(): EmailConfig | null {
@@ -64,54 +62,15 @@ async function send(cfg: EmailConfig, o: OrderRow): Promise<string | null> {
   }
 }
 
-type Note = { id: string; order_id: string | null; status: string; attempts: number; next_attempt_at: string | null; claimed_at: string | null };
-
 /** Emails the owner every recent order that has not been emailed yet, and retries failures. Safe to run from several places at once. */
-export async function processOrderEmails(db: Db, cfg: EmailConfig, limit = 4, now = Date.now()): Promise<EmailResult> {
-  const out: EmailResult = { sent: 0, retry: 0 };
-  const since = new Date(now - WINDOW_MS).toISOString();
-  const [orders, notes] = await Promise.all([
-    db.from("orders").select("id").gte("created_at", since).order("created_at", { ascending: false }).limit(1000),
-    db.from("notifications").select("id, order_id, status, attempts, next_attempt_at, claimed_at").eq("template_key", OWNER_EMAIL_KEY).gte("created_at", since).order("created_at", { ascending: false }).limit(1000),
-  ]);
-  if (orders.error || notes.error) throw new Error(`order emails: ${(orders.error ?? notes.error)!.message}`);
-  const known = new Map(((notes.data ?? []) as Note[]).map((n) => [n.order_id, n]));
-  const due = ((orders.data ?? []) as { id: string }[]).filter(({ id }) => {
-    const n = known.get(id);
-    if (!n) return true;
-    if (n.status === "FAILED") return !n.next_attempt_at || Date.parse(n.next_attempt_at) <= now;
-    return n.status === "SENDING" && (!n.claimed_at || Date.parse(n.claimed_at) < now - LEASE_MS);
-  });
-  // Orders never tried go first, oldest first, so a few failing ones cannot hold back new ones.
-  due.reverse().sort((a, b) => Number(known.has(a.id)) - Number(known.has(b.id)));
-
-  for (const { id } of due.slice(0, limit)) {
-    const note = await claim(db, id, known.get(id), now);
-    if (!note) continue;                                   // another run has it
-    const { data: order } = await db.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle();
-    const error = order ? await send(cfg, order as OrderRow) : "order_not_loaded";
-    if (error) {
-      out.retry++;
-      console.error("order email failed", error);
-      const wait = RETRY_MINUTES[Math.min(note.attempts, RETRY_MINUTES.length) - 1];
-      await db.from("notifications").update({ status: "FAILED", last_error: error, claimed_at: null, next_attempt_at: new Date(now + wait * 60_000).toISOString() }).eq("id", note.id);
-    } else {
-      out.sent++;
-      await db.from("notifications").update({ status: "SENT", last_error: null, claimed_at: null, next_attempt_at: null, sent_at: new Date(now).toISOString() }).eq("id", note.id);
-    }
-  }
-  return out;
-}
-
-/** First try: insert the row (the unique key lets one run win). Retry: update it only if nobody else counted an attempt since we read it. */
-async function claim(db: Db, orderId: string, seen: Note | undefined, now: number): Promise<{ id: string; attempts: number } | null> {
-  const claimed_at = new Date(now).toISOString();
-  const q = seen
-    ? db.from("notifications").update({ status: "SENDING", claimed_at, attempts: seen.attempts + 1 }).eq("id", seen.id).eq("attempts", seen.attempts)
-    : db.from("notifications").insert({ order_id: orderId, channel: "WEBSITE", template_key: OWNER_EMAIL_KEY, locale: "ar", status: "SENDING", claimed_at, attempts: 1, dedupe_key: `${orderId}:${OWNER_EMAIL_KEY}` });
-  const { data, error } = await q.select("id, attempts").maybeSingle();
-  if (error && error.code !== "23505") throw new Error(`order emails: ${error.message}`);
-  return data as { id: string; attempts: number } | null;
+export function processOrderEmails(db: Db, cfg: EmailConfig, limit = 4, now = Date.now()): Promise<NoticeResult> {
+  return processOrderNotices(db, {
+    key: OWNER_EMAIL_KEY, since: now - WINDOW_MS,
+    deliver: async (orderId) => {
+      const { data: order } = await db.from("orders").select("*, order_items(*)").eq("id", orderId).maybeSingle();
+      return order ? send(cfg, order as OrderRow) : "order_not_loaded";
+    },
+  }, limit, now);
 }
 
 /** Right after an order is saved: email it without making anyone wait. The scheduled run is the safety net. */

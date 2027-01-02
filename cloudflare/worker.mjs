@@ -1,5 +1,5 @@
 // Entry point of the deployed Worker: the OpenNext app plus a scheduled job.
-// Every minute Cloudflare calls scheduled(), which runs ONE of four jobs in turn: order emails to the owner, queued WhatsApp messages, queued Meta events, the daily
+// Every minute Cloudflare calls scheduled(), which runs ONE of four jobs in turn: new-order phone notifications and emails to the owner, queued WhatsApp messages, queued Meta events, the daily
 // storage maintenance (that endpoint only does its work once a day). One at a time, because all calls made by a run share the 50 outgoing
 // requests that Workers Free allows.
 // The job does nothing until a CRON_SECRET secret exists, so deploying this changes nothing by itself.
