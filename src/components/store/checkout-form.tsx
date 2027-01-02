@@ -12,6 +12,7 @@ import { loyaltyOfferAction, type LoyaltyOffer } from "@/server/loyalty-actions"
 import type { DeliveryConfig, ZoneView } from "@/server/delivery";
 import { AreaPicker } from "./area-picker";
 import { useCart } from "./cart-provider";
+import { CheckoutHelp } from "./checkout-help";
 import type { Point } from "./location-picker";
 import { readOrderRefs, rememberOrder } from "./order-refs";
 
@@ -21,7 +22,7 @@ type Method = "COD" | "INSTAPAY";
 
 const field = "w-full rounded-2xl border border-plum/20 bg-white px-4 py-3 text-base outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 aria-[invalid=true]:border-red-600";
 
-export function CheckoutForm({ zones, config }: { zones: ZoneView[]; config: DeliveryConfig }) {
+export function CheckoutForm({ zones, config, whatsapp }: { zones: ZoneView[]; config: DeliveryConfig; whatsapp: string | null }) {
   const t = useTranslations("Store.checkout");
   const locale = useLocale() as "en" | "ar";
   const router = useRouter();
@@ -145,6 +146,7 @@ export function CheckoutForm({ zones, config }: { zones: ZoneView[]; config: Del
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-8">
+        {whatsapp && <CheckoutHelp digits={whatsapp} />}
         <section role="group" aria-labelledby="co-h1" className="space-y-4 rounded-3xl bg-white p-6 shadow-sm shadow-plum/5">
           <h2 id="co-h1" className="font-display text-xl font-bold">{t("contact")}</h2>
           <label className="flex flex-col gap-1.5 text-sm font-medium">{t("name")}
@@ -243,6 +245,7 @@ export function CheckoutForm({ zones, config }: { zones: ZoneView[]; config: Del
           {busy ? t("placing") : t("place")}
         </button>
         <p className="text-center text-xs text-plum-300">{t("terms")}</p>
+        {whatsapp && <CheckoutHelp digits={whatsapp} />}
       </aside>
     </form>
   );

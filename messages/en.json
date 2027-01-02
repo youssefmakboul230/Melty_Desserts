@@ -1843,6 +1843,11 @@
       "place": "Place order",
       "placing": "Placing your order…",
       "terms": "By placing your order you confirm the details above are correct.",
+      "help": {
+        "question": "Any question before you order?",
+        "action": "Chat with us on WhatsApp",
+        "message": "Hello Melty Desserts! I am at checkout and I have a question."
+      },
       "errors": {
         "invalid": "Please check the highlighted details and try again.",
         "issues": "Some items in your cart changed. Please review them and try again.",
