@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { normalizeShopifyOrder, verifyShopifyHmac, type ShopifyOrderPayload } from "@/lib/shopify/webhook";
 import { kickOrderEmails } from "@/server/email/order-emails";
+import { kickOrderPushes } from "@/server/push/order-push";
 import { createAdminClient } from "@/server/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
     console.error("shopify webhook: import failed", error.message);
     return NextResponse.json({ error: "import failed" }, { status: 500 });                   // 500: Shopify retries later
   }
+  kickOrderPushes();
   kickOrderEmails();
   return NextResponse.json({ ok: true, ...(data as object) });
 }

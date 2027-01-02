@@ -338,6 +338,21 @@
       "back": "Admin home",
       "soon": "Soon"
     },
+    "push": {
+      "offTitle": "Get every new order on this phone",
+      "offBody": "A notification arrives as soon as an order is placed, even when the site is closed. You can turn it on for several phones.",
+      "enable": "Turn on notifications",
+      "working": "One moment…",
+      "on": "Order notifications are on for this device",
+      "test": "Send a test",
+      "turnOff": "Turn off",
+      "sent": "Sent. If it does not show within a minute, check that your phone settings allow notifications from the browser.",
+      "denied": "Notifications from this site are blocked on this device. Tap the icon next to the address, then Permissions, then Notifications, choose Allow, and open this page again.",
+      "ios": "On iPhone: tap Share, then Add to Home Screen, open Melty from the new icon and turn notifications on from here.",
+      "unsupported": "This browser does not support notifications. Open this page in Chrome.",
+      "failed": "Notifications could not be turned on. Please try again shortly.",
+      "testFailed": "The test could not be sent. Please try again shortly."
+    },
     "sections": {
       "erp": "ERP System",
       "catalog": "Catalog",

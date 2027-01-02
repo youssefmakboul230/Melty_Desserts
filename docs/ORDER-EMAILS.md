@@ -21,3 +21,13 @@ Resend's free plan allows 100 emails a day and 3,000 a month.
 Look at the latest rows: `select status, attempts, last_error, created_at from notifications where template_key = 'owner_order_email' order by created_at desc limit 10;`
 - No rows: a secret is missing.
 - `http_401...`: the API key is wrong. `http_403...`: `ORDER_EMAIL_TO` is not the Resend account's own address and no domain is verified. `http_429...`: the daily limit is used up.
+
+# Notifications on the phone
+
+The same new orders also appear as a notification on every phone or computer where a staff member turned it on.
+
+- Turn on: open `/ar/admin` on the device, tap "شغّل الإشعارات" and allow notifications. A test arrives at once. Repeat on each device. On iPhone, first Share > Add to Home Screen and open it from that icon.
+- Turn off: same place, "إيقاف". Signing out does not turn it off; stopping the staff account does.
+- No setup, secret or table: devices are `push_device` rows in `notifications`, and the sender key is derived from `SUPABASE_SECRET_KEY`. If that key is replaced, open the admin home once on each device to renew it.
+- Code: `src/server/push/`. Runs right after the order is saved and again from `/api/email/process`; each order is sent once per device and failures are retried for 24 hours.
+- Nothing arrives? `select template_key, status, attempts, last_error, created_at from notifications where template_key in ('push_device', 'owner_order_push') order by created_at desc limit 20;` No `push_device` row: it is not turned on. `SENT` but not shown: notifications for the browser are off in the phone's own settings.
